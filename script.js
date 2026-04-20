@@ -52,24 +52,14 @@ document.querySelectorAll('.carousel').forEach(carousel => {
     mouseOverCarousel = true;
   });
 
-  carousel.addEventListener('mouseleave', () => {
-    mouseOverCarousel = false;
-    const activeImg = carousel.querySelector('.carousel-images img.active');
-    if (activeImg) {
-      activeImg.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
-    }
-  });
-
-  // Global mouse tracking
   document.addEventListener('mousemove', (e) => {
     const activeImg = carousel.querySelector('.carousel-images img.active');
     if (!activeImg) return;
 
     if (mouseOverCarousel) {
-      // Mouse is ON the carousel: pop out, no rotation
       activeImg.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1.06) translateZ(30px)';
+      activeImg.style.filter = 'drop-shadow(0px 8px 16px rgba(0,0,0,0.4))';
     } else {
-      // Mouse is anywhere else: rotate to face it
       const rect = activeImg.getBoundingClientRect();
       const imgCenterX = rect.left + rect.width / 2;
       const imgCenterY = rect.top + rect.height / 2;
@@ -77,17 +67,29 @@ document.querySelectorAll('.carousel').forEach(carousel => {
       const dx = e.clientX - imgCenterX;
       const dy = e.clientY - imgCenterY;
 
-      // Use actual distance and angle for correct rotation on both axes
-      const distance = Math.sqrt(dx * dx + dy * dy);
-      const maxDist = 800;
-      const strength = Math.min(distance / maxDist, 1) * 25;
+      const maxDist = 600;
+      const rotateY =  (dx / maxDist) * 25;
+      const rotateX = -(dy / maxDist) * 25;
 
-      // const maxDist = 400;
-      
-      const rotateX = (dx / maxDist) * 25;   // left/right → Y axis
-      const rotateY = -(dy / maxDist) * 25;  // up/down → X axis
+      // Shadow goes opposite to mouse direction, gets stronger with distance
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      const shadowStrength = Math.min(distance / maxDist, 1);
+      const shadowX = -(dx / maxDist) * 20 * shadowStrength;
+      const shadowY = -(dy / maxDist) * 20 * shadowStrength;
+      const shadowBlur = 8 + shadowStrength * 20;
+      const shadowOpacity = 0.2 + shadowStrength * 0.4;
 
       activeImg.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1)`;
+      activeImg.style.filter = `drop-shadow(${shadowX}px ${shadowY}px ${shadowBlur}px rgba(0,0,0,${shadowOpacity}))`;
+    }
+  });
+
+  carousel.addEventListener('mouseleave', () => {
+    mouseOverCarousel = false;
+    const activeImg = carousel.querySelector('.carousel-images img.active');
+    if (activeImg) {
+      activeImg.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+      activeImg.style.filter = 'drop-shadow(0px 4px 8px rgba(0,0,0,0.2))';
     }
   });
 });
