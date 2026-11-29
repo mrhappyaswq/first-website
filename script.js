@@ -1,3 +1,6 @@
+// Toggle image tilt effect globally
+const enableImgTilt = false;
+
 // Set current year in footer
 document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -53,6 +56,8 @@ document.querySelectorAll('.carousel').forEach(carousel => {
   });
 
   document.addEventListener('mousemove', (e) => {
+    if (!enableImgTilt) return;
+
     const activeImg = carousel.querySelector('.carousel-images img.active');
     if (!activeImg) return;
 
