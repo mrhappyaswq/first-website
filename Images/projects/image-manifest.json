@@ -1,0 +1,406 @@
+[
+  {
+    "source": "71679035046__8148B1CA-9AAE-4093-AACB-9E2C0D274DC4.HEIC",
+    "path": "Images/projects/stock-neural-network/stock-neural-network-trading-simulation-01.jpg",
+    "project": "stock-neural-network",
+    "alt": "Stock trading simulation showing the neural network training environment",
+    "width": 1800,
+    "height": 1350
+  },
+  {
+    "source": "IMG_0163.HEIC",
+    "path": "Images/projects/formula-sae/formula-sae-race-car-outdoors.jpg",
+    "project": "formula-sae",
+    "alt": "Formula SAE race car with exposed rear electronics and drivetrain",
+    "width": 1350,
+    "height": 1800,
+    "note": "Formula SAE team photo; belongs with About/team context, outside the 11 personal projects."
+  },
+  {
+    "source": "IMG_064442CE9BAB-1.jpeg",
+    "path": "Images/projects/swift-apps/swift-apps-routine-tracker.jpg",
+    "project": "swift-apps",
+    "alt": "Routine tracker app showing morning, afternoon, and night routines",
+    "width": 828,
+    "height": 1792
+  },
+  {
+    "source": "IMG_1221.heic",
+    "path": "Images/projects/stock-neural-network/stock-neural-network-gme-price-analysis.jpg",
+    "project": "stock-neural-network",
+    "alt": "GME stock price chart with predicted minimum and maximum values",
+    "width": 1800,
+    "height": 1350
+  },
+  {
+    "source": "IMG_2393 2.HEIC",
+    "path": "Images/projects/stock-neural-network/stock-neural-network-trading-simulation-02.jpg",
+    "project": "stock-neural-network",
+    "alt": "Neural network stock trading simulation on a monitor",
+    "width": 1800,
+    "height": 1350
+  },
+  {
+    "source": "IMG_2941.HEIC",
+    "path": "Images/projects/stock-neural-network/stock-neural-network-performance-dashboard-01.jpg",
+    "project": "stock-neural-network",
+    "alt": "Trading simulation with a balance history graph and performance pie chart",
+    "width": 1350,
+    "height": 1800
+  },
+  {
+    "source": "IMG_2942.HEIC",
+    "path": "Images/projects/stock-neural-network/stock-neural-network-performance-dashboard-02.jpg",
+    "project": "stock-neural-network",
+    "alt": "Close view of the stock trading simulation performance graphs",
+    "width": 1350,
+    "height": 1800
+  },
+  {
+    "source": "IMG_8699.HEIC",
+    "path": "Images/projects/led-lamp/led-lamp-led-strip-layout.jpg",
+    "project": "led-lamp",
+    "alt": "Addressable LED strips arranged on the lamp enclosure template",
+    "width": 1350,
+    "height": 1800
+  },
+  {
+    "source": "IMG_8765.HEIC",
+    "path": "Images/projects/led-lamp/led-lamp-mirrored-panel-assembly.jpg",
+    "project": "led-lamp",
+    "alt": "Assembling the mirrored enclosure and LED strips",
+    "width": 1350,
+    "height": 1800
+  },
+  {
+    "source": "IMG_8766.HEIC",
+    "path": "Images/projects/led-lamp/led-lamp-workbench-assembly.jpg",
+    "project": "led-lamp",
+    "alt": "Mirrored LED lamp enclosure and wiring during assembly on a workbench",
+    "width": 1350,
+    "height": 1800
+  },
+  {
+    "source": "IMG_9114.HEIC",
+    "path": "Images/projects/led-lamp/led-lamp-purple-red-finished-01.jpg",
+    "project": "led-lamp",
+    "alt": "Finished mirrored LED lamp glowing purple with red and white lights",
+    "width": 1350,
+    "height": 1800
+  },
+  {
+    "source": "IMG_9115.HEIC",
+    "path": "Images/projects/led-lamp/led-lamp-purple-red-finished-02.jpg",
+    "project": "led-lamp",
+    "alt": "Front view of the finished lamp in a purple and red lighting mode",
+    "width": 1350,
+    "height": 1800
+  },
+  {
+    "source": "IMG_9116.HEIC",
+    "path": "Images/projects/led-lamp/led-lamp-multicolor-infinity-reflections.jpg",
+    "project": "led-lamp",
+    "alt": "Close view of red and blue LEDs repeating inside the mirrored lamp",
+    "width": 1350,
+    "height": 1800
+  },
+  {
+    "source": "IMG_9117.HEIC",
+    "path": "Images/projects/led-lamp/led-lamp-blue-dark-room-01.jpg",
+    "project": "led-lamp",
+    "alt": "Blue mirrored LED lamp tilted on a desk in a dark room",
+    "width": 1350,
+    "height": 1800
+  },
+  {
+    "source": "IMG_9118 2.HEIC",
+    "path": "Images/projects/led-lamp/led-lamp-blue-dark-room-02.jpg",
+    "project": "led-lamp",
+    "alt": "Closer view of the lamp glowing blue in a dark room",
+    "width": 1350,
+    "height": 1800
+  },
+  {
+    "source": "IMG_9119.HEIC",
+    "path": "Images/projects/led-lamp/led-lamp-blue-cube-front.jpg",
+    "project": "led-lamp",
+    "alt": "Front corner view of the blue illuminated mirrored cube",
+    "width": 1350,
+    "height": 1800
+  },
+  {
+    "source": "IMG_9120 2.HEIC",
+    "path": "Images/projects/led-lamp/led-lamp-blue-cube-close.jpg",
+    "project": "led-lamp",
+    "alt": "Close view of blue LED reflections inside the cube",
+    "width": 1350,
+    "height": 1800
+  },
+  {
+    "source": "IMG_9121.HEIC",
+    "path": "Images/projects/led-lamp/led-lamp-blue-cube-lit-room.jpg",
+    "project": "led-lamp",
+    "alt": "Mirrored cube illuminated blue with its enclosure visible",
+    "width": 1350,
+    "height": 1800
+  },
+  {
+    "source": "IMG_9122.HEIC",
+    "path": "Images/projects/led-lamp/led-lamp-blue-cube-wide.jpg",
+    "project": "led-lamp",
+    "alt": "Wide desk view of the blue illuminated cube",
+    "width": 1350,
+    "height": 1800
+  },
+  {
+    "source": "IMG_9123.HEIC",
+    "path": "Images/projects/led-lamp/led-lamp-purple-handheld-01.jpg",
+    "project": "led-lamp",
+    "alt": "Handheld mirrored LED lamp with purple lighting",
+    "width": 1350,
+    "height": 1800
+  },
+  {
+    "source": "IMG_9124.HEIC",
+    "path": "Images/projects/led-lamp/led-lamp-purple-handheld-02.jpg",
+    "project": "led-lamp",
+    "alt": "Alternate angle of the purple illuminated mirrored lamp",
+    "width": 1350,
+    "height": 1800
+  },
+  {
+    "source": "IMG_9125.HEIC",
+    "path": "Images/projects/led-lamp/led-lamp-purple-handheld-03.jpg",
+    "project": "led-lamp",
+    "alt": "Mirrored lamp tilted to show the repeating purple LED reflections",
+    "width": 1350,
+    "height": 1800
+  },
+  {
+    "source": "IMG_9126.HEIC",
+    "path": "Images/projects/led-lamp/led-lamp-blue-infinity-close.jpg",
+    "project": "led-lamp",
+    "alt": "Close view looking into the blue infinity mirror reflections",
+    "width": 1350,
+    "height": 1800
+  },
+  {
+    "source": "IMG_9127.HEIC",
+    "path": "Images/projects/led-lamp/led-lamp-purple-overhead-01.jpg",
+    "project": "led-lamp",
+    "alt": "Overhead view of the purple mirrored lamp on a desk",
+    "width": 1350,
+    "height": 1800
+  },
+  {
+    "source": "IMG_9128.HEIC",
+    "path": "Images/projects/led-lamp/led-lamp-purple-overhead-02.jpg",
+    "project": "led-lamp",
+    "alt": "Alternate overhead view of the purple mirrored lamp",
+    "width": 1350,
+    "height": 1800
+  },
+  {
+    "source": "IMG_9129.HEIC",
+    "path": "Images/projects/led-lamp/led-lamp-purple-overhead-03.jpg",
+    "project": "led-lamp",
+    "alt": "Purple mirrored lamp with repeated LED reflections seen from above",
+    "width": 1350,
+    "height": 1800
+  },
+  {
+    "source": "IMG_9130 3.HEIC",
+    "path": "Images/projects/led-lamp/led-lamp-red-infinity-close.jpg",
+    "project": "led-lamp",
+    "alt": "Close view of repeating red LED reflections inside the lamp",
+    "width": 1350,
+    "height": 1800
+  },
+  {
+    "source": "IMG_9472.HEIC",
+    "path": "Images/projects/formula-sae/formula-sae-race-car-workshop.jpg",
+    "project": "formula-sae",
+    "alt": "Formula SAE race car being worked on in the team workshop",
+    "width": 1350,
+    "height": 1800,
+    "note": "Formula SAE team photo; belongs with About/team context, outside the 11 personal projects."
+  },
+  {
+    "source": "IMG_9807.HEIC",
+    "path": "Images/projects/formula-sae/formula-sae-rtk-gps-gnss-trajectory-monitor-01.jpg",
+    "project": "formula-sae",
+    "alt": "GNSS trajectory monitor showing recorded positions at a 50 centimeter scale",
+    "width": 1800,
+    "height": 1350,
+    "note": "User confirmed Formula SAE / RTK GPS."
+  },
+  {
+    "source": "IMG_9828.HEIC",
+    "path": "Images/projects/formula-sae/formula-sae-rtk-gps-gnss-trajectory-monitor-02.jpg",
+    "project": "formula-sae",
+    "alt": "GNSS trajectory monitor showing recorded positions at a 2.5 meter scale",
+    "width": 1350,
+    "height": 1800,
+    "note": "User confirmed Formula SAE / RTK GPS."
+  },
+  {
+    "source": "image000003.JPG",
+    "path": "Images/projects/eagle-scout/eagle-scout-after-new-planter-completed.jpg",
+    "project": "eagle-scout",
+    "alt": "New dark red planter box built for the church garden.",
+    "width": 647,
+    "height": 485,
+    "caption": "After \u2014 completed replacement planter",
+    "shortLabel": "After \u00b7 New planter"
+  },
+  {
+    "source": "image000005.JPG",
+    "path": "Images/projects/eagle-scout/eagle-scout-after-new-planters-volunteers.jpg",
+    "project": "eagle-scout",
+    "alt": "Scouts working with soil in the new dark red replacement boxes.",
+    "width": 647,
+    "height": 485,
+    "caption": "After \u2014 filling the new planters",
+    "shortLabel": "After \u00b7 New planters"
+  },
+  {
+    "source": "image000006.JPG",
+    "path": "Images/projects/eagle-scout/eagle-scout-before-old-planter-garden.jpg",
+    "project": "eagle-scout",
+    "alt": "Vegetables growing in an aging lighter wood planter box.",
+    "width": 647,
+    "height": 485,
+    "caption": "Before \u2014 old planter awaiting replacement",
+    "shortLabel": "Before \u00b7 Old planter"
+  },
+  {
+    "source": "image000009.JPG",
+    "path": "Images/projects/eagle-scout/eagle-scout-before-old-planter-damaged-corner.jpg",
+    "project": "eagle-scout",
+    "alt": "Split, separating corner of an old lighter wood planter box.",
+    "width": 686,
+    "height": 915,
+    "caption": "Before \u2014 failing corner on an old planter",
+    "shortLabel": "Before \u00b7 Damaged corner"
+  },
+  {
+    "project": "car-finder",
+    "path": "Images/projects/car-finder/car-finder-python-search-code.jpg",
+    "alt": "Python source code for searching car listings and comparing prices.",
+    "source": "FBCar-Code.jpeg"
+  },
+  {
+    "project": "car-finder",
+    "path": "Images/projects/car-finder/car-finder-phone-deal-alerts.jpg",
+    "alt": "Phone notifications listing car deals found by the car buying assistant.",
+    "source": "FBCar-Phone.jpeg"
+  },
+  {
+    "project": "northstar",
+    "path": "Images/projects/northstar/northstar-mac-app-store-listing.jpg",
+    "alt": "NorthStar: Focus Tool listing on the Mac App Store.",
+    "source": "Northstar-App-Store.jpeg"
+  },
+  {
+    "project": "northstar",
+    "path": "Images/projects/northstar/northstar-nested-tasks-and-favorites.jpg",
+    "alt": "NorthStar recursive task list with nested tasks and favorite stars.",
+    "source": "Northstar-Tasks.jpeg"
+  },
+  {
+    "project": "northstar",
+    "path": "Images/projects/northstar/northstar-app-settings.jpg",
+    "alt": "NorthStar settings for appearance and task behavior.",
+    "source": "Northstar-Settings.jpeg"
+  },
+  {
+    "project": "swift-apps",
+    "path": "Images/projects/swift-apps/swift-apps-outline-goal-dashboard.jpg",
+    "alt": "Outline goal tracker dashboard showing goals and progress.",
+    "source": "Outline-MainView.jpeg"
+  },
+  {
+    "project": "swift-apps",
+    "path": "Images/projects/swift-apps/swift-apps-outline-goal-milestones.jpg",
+    "alt": "Outline goal tracker displaying nested milestones and subtasks.",
+    "source": "Outline-Milestones.jpeg"
+  },
+  {
+    "project": "swift-apps",
+    "path": "Images/projects/swift-apps/swift-apps-outline-daily-schedule.jpg",
+    "alt": "Outline daily schedule showing color-coded time blocks.",
+    "source": "Outline-DailySchedule.jpeg"
+  },
+  {
+    "project": "swift-apps",
+    "path": "Images/projects/swift-apps/swift-apps-outline-monthly-calendar.jpg",
+    "alt": "Outline monthly calendar with daily goal completion marks.",
+    "source": "Outline-MonthSchedule.jpeg"
+  },
+  {
+    "project": "swift-apps",
+    "path": "Images/projects/swift-apps/swift-apps-outline-weekly-schedule.jpg",
+    "alt": "Outline weekly schedule showing tasks for each day.",
+    "source": "Outline-Schedule.jpeg"
+  },
+  {
+    "source": "IMG_1169.jpg",
+    "path": "Images/projects/drone/drone-owen-soldering-quadcopter.jpg",
+    "project": "drone",
+    "usage": [
+      "about",
+      "drone"
+    ],
+    "alt": "Owen soldering the electronics on his quadcopter drone",
+    "caption": "Building my quadcopter \u2014 soldering the electronics",
+    "width": 828,
+    "height": 1070
+  },
+  {
+    "source": "BrkLt-PCB-Far.jpeg",
+    "source_url": "https://herscheyman.com/Images/BrkLt-PCB-Far.jpeg",
+    "path": "Images/projects/brake-light-pcb/brake-light-pcb-kicad-board-layout.jpg",
+    "project": "brake-light-pcb",
+    "alt": "Brake light circuit board layout in KiCad",
+    "caption": "Brake light circuit board layout in KiCad",
+    "width": 1800,
+    "height": 1080
+  },
+  {
+    "source": "BrkLt-PCB-ActualBoard.jpeg",
+    "source_url": "https://herscheyman.com/Images/BrkLt-PCB-ActualBoard.jpeg",
+    "path": "Images/projects/brake-light-pcb/brake-light-pcb-manufactured-board.jpg",
+    "project": "brake-light-pcb",
+    "alt": "Manufactured brake light circuit board",
+    "caption": "Manufactured brake light circuit board",
+    "width": 1350,
+    "height": 1800
+  },
+  {
+    "source": "BrkLt-PCB-Close.jpeg",
+    "source_url": "https://herscheyman.com/Images/BrkLt-PCB-Close.jpeg",
+    "path": "Images/projects/brake-light-pcb/brake-light-pcb-trace-layout-close-up.jpg",
+    "project": "brake-light-pcb",
+    "alt": "Close-up of the brake light PCB traces and component layout",
+    "caption": "Close-up of the brake light PCB traces and component layout",
+    "width": 1098,
+    "height": 794
+  },
+  {
+    "source": "BrkLt-PCB-Schematic.jpeg",
+    "source_url": "https://herscheyman.com/Images/BrkLt-PCB-Schematic.jpeg",
+    "path": "Images/projects/brake-light-pcb/brake-light-pcb-circuit-schematic.jpg",
+    "project": "brake-light-pcb",
+    "alt": "Brake light circuit schematic in KiCad",
+    "caption": "Brake light circuit schematic in KiCad",
+    "width": 1066,
+    "height": 652
+  },
+  {
+    "source": "IMG_1162.PNG",
+    "path": "Images/projects/ps2-keyboard/ps2-keyboard-arduino-emulator-wiring.jpg",
+    "project": "ps2-keyboard",
+    "alt": "Arduino connected to the computer and PS/2 adapter wiring",
+    "caption": "Arduino PS/2 keyboard emulator \u2014 adapter wiring and laptop connection"
+  }
+]
