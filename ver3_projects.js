@@ -1,4 +1,4 @@
-// Project descriptions supplied by Owen. Paths are relative to ver3_test.html.
+// Project descriptions supplied by Owen. Paths are relative to index.html.
 const P = [
   {
     "id": "ps2-keyboard",
@@ -416,6 +416,14 @@ const P = [
       }
     ]
   }
+];
+const SKILLS = [
+  { name: "Embedded firmware", projects: ["weather-station", "ps2-keyboard", "led-lamp"] },
+  { name: "Electronics & prototyping", projects: ["brake-light-pcb", "drone", "led-lamp", "pc-build"] },
+  { name: "Digital logic", projects: ["risc-v-cpu"] },
+  { name: "Swift app development", projects: ["northstar", "swift-apps"] },
+  { name: "Python & automation", projects: ["car-finder", "stock-neural-network"] },
+  { name: "Project leadership", projects: ["eagle-scout"] }
 ];
 const A = {
   "n": "Formula SAE",
