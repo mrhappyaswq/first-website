@@ -358,7 +358,7 @@ background:repeating-linear-gradient(135deg,var(--surface) 0 14px,var(--stripe,#
 <header class="hero" id="about">
  <div class="wrap">
   <div class="hero-welcome">
-   <h1>Hello, welcome and thank you for visiting my website.</h1>
+   <h1><button type="button" id="hello" aria-label="Hello, Exclude this browser from analytics" style="background:none;border:0;padding:0;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;vertical-align:baseline;cursor:pointer">Hello,</button> welcome and thank you for visiting my website.</h1>
    <p class="sub">Here you can learn more about me and my projects.</p>
    <a class="scroll" href="#work">See what I’ve built <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
   </div>
@@ -824,6 +824,6 @@ addEventListener('keydown',e=>{
  }
 });
 </script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6014ec0d336a49f8ae42f4f942e66149"}'></script><!-- End Cloudflare Web Analytics -->
+<script src="analytics.js"></script>
 </body>
 </html>
