@@ -51,7 +51,10 @@ button:focus-visible,input:focus-visible{outline:2px solid #ffffff80;outline-off
 .t.drag{transition:none}
 .t b{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;opacity:.42;transition:opacity 1s}
 .t.lite b{background:#000}
-#board.whole b{opacity:0}
+.t u{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;border:1.5px solid #fff;opacity:0;transition:opacity .3s}
+.t.lite u{border-color:#000}
+.rings .t.home u{opacity:.5;transition:opacity .9s .5s}
+#board.whole b,#board.whole u{opacity:0}
 #board.whole i{transform:scale(1.025);border-radius:0;transition:transform 1.8s,border-radius 1.8s}
 #bar,#done{position:absolute;left:0;right:0;bottom:calc(var(--b) + 6px);display:flex;align-items:center;justify-content:space-between;padding:0 10px;max-width:560px;margin:auto;color:var(--soft);transition:opacity 1s,visibility 1s}
 #done{flex-direction:column;gap:6px;color:var(--ink)}
@@ -121,6 +124,7 @@ input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margi
  <div class="top"><h1 class="serif">Settings</h1><button data-close>Done</button></div>
  <div class="set"><h2 id="l1">Extra dimming</h2><input type="range" id="dimr" min="0" max="80" aria-labelledby="l1"><p>Goes darker than your phone's lowest brightness.</p></div>
  <div class="set"><h2>Tile shape</h2><div class="seg" data-k="shape"></div></div>
+ <div class="set"><h2>Ring on tiles in the right spot</h2><div class="seg" data-k="rings"></div><p>A small ring fades in when a tile you move is home.</p></div>
  <div class="set"><h2>Sound</h2><div class="seg" data-k="sound"></div><input type="range" id="volr" min="5" max="100" aria-label="Volume"></div>
  <div class="set"><h2>Soft notes when tiles move</h2><div class="seg" data-k="notes"></div></div>
  <div class="set"><h2>Fade to black after</h2><div class="seg" data-k="sleep"></div><p>Screen and sound sink away slowly. A tap brings them back, and your puzzle is kept.</p></div>
@@ -246,7 +250,7 @@ const ANCHOR = {
 
 /* ---------- saved state ---------- */
 const KEY = 'evenfall1';
-let S = { pal: 'Deep night', shape: 'mix', dim: 0, sound: 'off', vol: 50, notes: 'off', sleep: 0, game: null, seen: [] };
+let S = { pal: 'Deep night', shape: 'mix', dim: 0, sound: 'off', vol: 50, notes: 'off', rings: 'on', sleep: 0, game: null, seen: [] };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
@@ -351,12 +355,12 @@ function build(reveal) {
   tiles = spots.map((s, id) => {
     const lab = blend(labs, (s.x - mnX) / (mxX - mnX), (s.y - mnY) / (mxY - mnY)), el = document.createElement('div'), i = document.createElement('i');
     const color = toHex(lab); i.style.background = color; el.className = 't' + (lab[0] > .6 ? ' lite' : ''); el.append(i);
-    if (g.fixed.includes(id)) el.append(document.createElement('b'));
+    el.append(document.createElement(g.fixed.includes(id) ? 'b' : 'u'));
     board.append(el);
     return { el, color, id };
   });
   if (reveal) { g.order.forEach((id, i) => { tiles[i].pos = i; }); } else g.order.forEach((id, pos) => tiles[id].pos = pos);
-  tiles.forEach(place);
+  tiles.forEach(place); if (!reveal) rings();
   $('pname').textContent = g.name; $('bar').classList.remove('off'); $('done').classList.add('off');
   paintHome({ c: g.c }); screen('play');
   if (reveal) startT = setTimeout(() => {
@@ -364,7 +368,7 @@ function build(reveal) {
     startT = setTimeout(() => {
       tiles.forEach(t => t.el.style.transitionDuration = '1.9s');
       g.order.forEach((id, pos) => { tiles[id].pos = pos; place(tiles[id]); });
-      startT = setTimeout(() => { tiles.forEach(t => t.el.style.transitionDuration = ''); busy = false; }, 1950);
+      startT = setTimeout(() => { tiles.forEach(t => t.el.style.transitionDuration = ''); busy = false; rings(); }, 1950);
     }, 900);
   }, 1900);
 }
@@ -390,13 +394,17 @@ function nearest(e) {
   return m < spots[0].h ? k : -1;
 }
 const tileAt = pos => tiles[S.game.order[pos]], loose = pos => pos >= 0 && !S.game.fixed.includes(pos);
+function rings() {
+  board.classList.toggle('rings', S.rings == 'on');
+  tiles.forEach(t => t.el.classList.toggle('home', t.color == tiles[t.pos].color));
+}
 function lift(t) { if (held) held.el.classList.remove('up'); held = t; if (t) t.el.classList.add('up'); }
 function swap(a, b) {
   const g = S.game, p = a.pos, q = b.pos;
   g.order[p] = b.id; g.order[q] = a.id; a.pos = q; b.pos = p;
   lift(null);
   for (const t of [a, b]) { t.el.classList.add('move'); setTimeout(() => t.el.classList.remove('move'), 620); place(t); }
-  save(); note(q);
+  save(); note(q); rings();
   if (g.order.every((id, pos) => tiles[id].color == tiles[pos].color)) finish();
 }
 function finish() {
@@ -465,12 +473,12 @@ addEventListener('keydown', e => { if (e.key == 'Escape') shut(); });
 
 const OPTS = { shape: [['mix', 'A mix'], ['pane', 'Panes'], ['pebble', 'Pebbles'], ['hex', 'Honeycomb']],
   sound: [['off', 'Off'], ['rain', 'Rain'], ['waves', 'Waves'], ['hush', 'Deep hush'], ['hum', 'Night hum']],
-  notes: [['off', 'Off'], ['on', 'On']], sleep: [[0, 'Never'], [10, '10 min'], [20, '20 min'], [30, '30 min'], [45, '45 min']] };
+  notes: [['off', 'Off'], ['on', 'On']], rings: [['off', 'Off'], ['on', 'On']], sleep: [[0, 'Never'], [10, '10 min'], [20, '20 min'], [30, '30 min'], [45, '45 min']] };
 document.querySelectorAll('.seg').forEach(seg => {
   const k = seg.dataset.k;
   seg.innerHTML = OPTS[k].map(([v, t], i) => `<button data-i="${i}">${t}</button>`).join('');
   const m = () => [...seg.children].forEach((b, i) => b.setAttribute('aria-pressed', OPTS[k][i][0] == S[k]));
-  seg.onclick = e => { const b = e.target.closest('button'); if (!b) return; S[k] = OPTS[k][b.dataset.i][0]; save(); m(); if (k == 'sound') startSound(); if (k == 'notes') note(9); if (k == 'sleep') since = Date.now(); };
+  seg.onclick = e => { const b = e.target.closest('button'); if (!b) return; S[k] = OPTS[k][b.dataset.i][0]; save(); m(); if (k == 'sound') startSound(); if (k == 'notes') note(9); if (k == 'rings' && tiles.length) rings(); if (k == 'sleep') since = Date.now(); };
   m();
 });
 const dim = () => $('dim').style.opacity = S.dim / 100;
