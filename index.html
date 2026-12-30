@@ -9,14 +9,14 @@
 <link rel="canonical" href="https://herscheyman.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Owen Herschelman">
-<meta property="og:title" content="Owen Herschelman – Things I’ve built">
+<meta property="og:title" content="Owen Herschelman: Things I’ve built">
 <meta property="og:description" content="Welcome! Learn more about me and explore my electronics, apps, and other projects.">
 <meta property="og:url" content="https://herscheyman.com/">
 <meta property="og:image" content="https://herscheyman.com/Images/projects/led-lamp/led-lamp-blue-cube-lit-room.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:alt" content="Owen’s mirrored LED lamp project">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Owen Herschelman – Things I’ve built">
+<meta name="twitter:title" content="Owen Herschelman: Things I’ve built">
 <meta name="twitter:description" content="Welcome! Learn more about me and explore my electronics, apps, and other projects.">
 <meta name="twitter:image" content="https://herscheyman.com/Images/projects/led-lamp/led-lamp-blue-cube-lit-room.jpg">
 <meta name="twitter:image:alt" content="Owen’s mirrored LED lamp project">
@@ -351,6 +351,10 @@ background:repeating-linear-gradient(135deg,var(--surface) 0 14px,var(--stripe,#
 .photo-expand{position:absolute;top:10px;left:10px;z-index:4;width:36px;height:36px;display:grid;place-items:center;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:8px;background:rgba(10,22,32,.72);backdrop-filter:blur(10px);color:#f5fbff;font:24px/1 system-ui;cursor:zoom-in}
 .photo-expand:hover{background:rgba(29,55,74,.96);border-color:#a8daff}
 @media(prefers-reduced-motion:reduce){.photo-tray{transition:none}}
+
+/* Phones: the dark mode button scrolls away instead of covering text, cards fit their content, and the contact links sit together below the email button. */
+@media(max-width:899px){.tog{position:absolute}.rail{align-items:flex-start}}
+@media(max-width:599px){.contact .cta{max-width:325px}}
 </style>
 </head>
 <body>
@@ -377,12 +381,14 @@ background:repeating-linear-gradient(135deg,var(--surface) 0 14px,var(--stripe,#
   </div>
   <figure class="ph hero-photo" id="about-photo">
    <button class="about-photo-open" type="button" aria-label="Enlarge photo of Owen soldering his quadcopter"><img src="Images/projects/drone/drone-owen-soldering-quadcopter.jpg" alt="Owen soldering the electronics on his quadcopter drone" width="828" height="1070" fetchpriority="high" decoding="async"></button>
-   <figcaption>Building my quadcopter — soldering the electronics</figcaption>
+   <figcaption>Building my quadcopter: soldering the electronics</figcaption>
   </figure>
  </div>
 </header>
 
 <main>
+<!-- The résumé links to herscheyman.com/#projects, so keep this id. -->
+<div id="projects"></div>
 <section class="work" id="work" aria-labelledby="wh">
  <div class="wrap">
   <div class="work-head"><h2 id="wh">Things I’ve built</h2>
@@ -418,7 +424,7 @@ background:repeating-linear-gradient(135deg,var(--surface) 0 14px,var(--stripe,#
   <div class="cta">
    <a class="mail" href="mailto:oehersch@gmail.com">Email me</a>
    <div class="soc"><a class="btn" href="https://github.com/mrhappyaswq" target="_blank" rel="noopener noreferrer">GitHub</a><a class="btn" href="https://www.linkedin.com/in/owen-herschelman-331a1a21b/" target="_blank" rel="noopener noreferrer">LinkedIn</a></div>
-   <a class="btn resume-link" href="https://docs.google.com/document/d/1FuJ1LZMf2VhDEqaB-IbcEEUYpakMgwASkcFgDrri0aE/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Résumé</a>
+   <a class="btn resume-link" href="https://docs.google.com/document/d/1FuJ1LZMf2VhDEqaB-IbcEEUYpakMgwASkcFgDrri0aE/export?format=pdf">Résumé</a>
   </div>
   </div>
   <div class="project-gallery" aria-labelledby="gallery-title"><div class="gallery-heading"><h3 id="gallery-title">Click on an image to see the project</h3><button class="btn gallery-motion" type="button" aria-pressed="false" aria-controls="photo-mosaic">Pause motion</button></div><div class="mosaic" id="photo-mosaic" data-m></div></div>
@@ -437,7 +443,7 @@ background:repeating-linear-gradient(135deg,var(--surface) 0 14px,var(--stripe,#
  <div class="lbin"><div class="lightbox-media"><div id="lbs"></div><button class="gb gp" id="lprev" aria-label="Previous photo">‹</button><button class="gb gn" id="lnext" aria-label="Next photo">›</button><div class="photo-tray" id="lightbox-tray" role="group" aria-label="Choose an enlarged photo"></div></div><p class="lbc" id="lbc" aria-live="polite"></p></div>
 </div>
 
-<script src="ver3_projects.js?v=cd22bb3356ce"></script>
+<script src="ver3_projects.js?v=6b96f2111310"></script>
 <script>
 const IC={
 drone:'<path d="M6 6l12 12M18 6L6 18"/><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/>',
@@ -454,7 +460,7 @@ const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const $=s=>document.querySelector(s),N=P.length;
 const stage=$('#stage'),work=$('#work'),panel=$('#panel'),ell=$('#ell');
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,photoAutoDelay=4000;
-let cur=-1,hover=false,started=false,t0=0,ang=0,speed=0,last=0,W=0,H=0,rx=0,ry=0;
+let cur=-1,hover=false,started=false,t0=0,ang=Math.PI/2+3*Math.PI/N,speed=0,last=0,W=0,H=0,rx=0,ry=0;
 
 const nodes=P.map((p,i)=>{
  const b=document.createElement('button');b.className='node';b.setAttribute('aria-label',p.n+': open details');
@@ -523,7 +529,7 @@ function frame(ts){
  speed+=(target-speed)*Math.min(dt*4,1);ang+=speed*dt;
  nodes.forEach((n,i)=>{
   const p=reduce?1:ease(Math.max(0,Math.min(1,(ts-t0-i*130)/1100)));
-  const a=ang+i*2*Math.PI/N,depth=(Math.sin(a)+1)/2;
+  const a=ang-i*2*Math.PI/N,depth=(Math.sin(a)+1)/2;
   const x=W/2+rx*Math.cos(a)+(1-p)*n.sx*W*.55,y=H/2+ry*Math.sin(a)+(1-p)*n.sy*H*.7;
   const sc=(.82+.26*depth)*(.4+.6*p);
   n.b.style.transform=`translate(${x-55}px,${y-45}px) rotate(${(1-p)*-140}deg) scale(${sc})`;
@@ -676,11 +682,11 @@ const lb=$('#lb'),gal=$('#gal'),panelPlay=$('#panel-play'),panelCaption=$('#gcap
 let panelPhotoPaused=false,nextPanelPhotoAt=0;
 const sl=(p,k,full=false)=>{const photo=p.photos[k],figure=`<figure class="ph" style="margin:0"><img src="${photo.src}" alt="${photo.alt}" decoding="async"></figure>`;return `<div class="sl">${full?figure:`<button class="photo-open" type="button" aria-label="View photo: ${photo.alt}" ${p.photos.length>1?'aria-expanded="false"':''}>${figure}</button>`}</div>`;};
 function photoGroup(){return gp<0?A:P[gp];}
-function renderLb(){const group=photoGroup(),photo=group.photos[gi];$('#lbs').innerHTML=sl(group,gi,true);$('#lbc').textContent=`${photo.label||group.n} · ${gi+1} / ${NS} — ${photoCaption(photo)}`;updatePhotoTray($('#lightbox-tray'),gi);}
+function renderLb(){const group=photoGroup(),photo=group.photos[gi];$('#lbs').innerHTML=sl(group,gi,true);$('#lbc').textContent=`${photo.label||group.n} · ${gi+1} / ${NS} · ${photoCaption(photo)}`;updatePhotoTray($('#lightbox-tray'),gi);}
 function showGal(i){
  if(!NS)return;
  nextPanelPhotoAt=performance.now()+photoAutoDelay;
- gi=(i+NS)%NS;panelCaption.textContent=`${gi+1} / ${NS} — ${photoCaption(photoGroup().photos[gi])}`;$('#slides').style.transform=`translateX(${-gi*100}%)`;
+ gi=(i+NS)%NS;panelCaption.textContent=`${gi+1} / ${NS} · ${photoCaption(photoGroup().photos[gi])}`;$('#slides').style.transform=`translateX(${-gi*100}%)`;
  [...$('#slides').children].forEach((slide,j)=>{slide.inert=j!==gi;slide.setAttribute('aria-hidden',j===gi?'false':'true');});
  updatePhotoTray($('#panel-tray'),gi);
  $('#gprev').hidden=NS<2;$('#gnext').hidden=NS<2;$('#panel-tray').hidden=NS<2;

@@ -250,7 +250,7 @@
     "alt": "New dark red planter box built for the church garden.",
     "width": 647,
     "height": 485,
-    "caption": "After \u2014 completed replacement planter",
+    "caption": "After: completed replacement planter",
     "shortLabel": "After \u00b7 New planter"
   },
   {
@@ -260,7 +260,7 @@
     "alt": "Scouts working with soil in the new dark red replacement boxes.",
     "width": 647,
     "height": 485,
-    "caption": "After \u2014 filling the new planters",
+    "caption": "After: filling the new planters",
     "shortLabel": "After \u00b7 New planters"
   },
   {
@@ -270,7 +270,7 @@
     "alt": "Vegetables growing in an aging lighter wood planter box.",
     "width": 647,
     "height": 485,
-    "caption": "Before \u2014 old planter awaiting replacement",
+    "caption": "Before: old planter awaiting replacement",
     "shortLabel": "Before \u00b7 Old planter"
   },
   {
@@ -280,7 +280,7 @@
     "alt": "Split, separating corner of an old lighter wood planter box.",
     "width": 686,
     "height": 915,
-    "caption": "Before \u2014 failing corner on an old planter",
+    "caption": "Before: failing corner on an old planter",
     "shortLabel": "Before \u00b7 Damaged corner"
   },
   {
@@ -352,7 +352,7 @@
       "drone"
     ],
     "alt": "Owen soldering the electronics on his quadcopter drone",
-    "caption": "Building my quadcopter \u2014 soldering the electronics",
+    "caption": "Building my quadcopter: soldering the electronics",
     "width": 828,
     "height": 1070
   },
@@ -401,6 +401,6 @@
     "path": "Images/projects/ps2-keyboard/ps2-keyboard-arduino-emulator-wiring.jpg",
     "project": "ps2-keyboard",
     "alt": "Arduino connected to the computer and PS/2 adapter wiring",
-    "caption": "Arduino PS/2 keyboard emulator \u2014 adapter wiring and laptop connection"
+    "caption": "Arduino PS/2 keyboard emulator: adapter wiring and laptop connection"
   }
 ]

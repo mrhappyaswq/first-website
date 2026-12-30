@@ -190,7 +190,7 @@ footer {
 }
 
 .carousel-images img.active {
-  /* CHANGED: no longer needs position: relative — the fixed-height
+  /* CHANGED: no longer needs position: relative; the fixed-height
      parent now controls box size, so this only needs to be visible */
   opacity: 1;
   pointer-events: auto;
