@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Breakpoint</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="description" content="Learn, practise and run Python, Java, C++, C and Rust on your phone.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f1f6f1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Breakpoint">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preload" href="fonts/next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app"><p style="padding:80px 20px">Loading. If this stays here, update iOS (16.4 or later is needed) and open the app again.</p></div>
+<script type="module">
+import { start } from './js/app.js';
+start().catch(e => { document.getElementById('app').textContent = 'The app could not start: ' + e.message; console.error(e); });
+</script>
+</body>
+</html>
