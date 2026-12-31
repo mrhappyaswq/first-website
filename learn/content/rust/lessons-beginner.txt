@@ -1,0 +1,1842 @@
+Rust lessons, Beginner. The format is explained in tools/AUTHORING.md.
+
+=== lesson rust-b01
+title: Your first program
+level: beginner
+topic: Basics
+minutes: 5
+summary: Print lines of text and leave notes in your code.
+--- explain
+A **program** is a list of instructions for the computer. This is a whole Rust program:
+
+```
+fn main() {
+    println!("Hello");
+}
+```
+
+It shows the word Hello on the screen. Here is what each part does:
+
+- `fn main()` marks the place where the program starts. `fn` is short for **function**, a group of instructions with a name.
+- The curly braces `{ }` hold the instructions. Rust does them from top to bottom.
+- `println!` shows text and then ends the line. The `!` marks it as a **macro**, a kind of instruction that the compiler turns into more code.
+- The quotes mark the start and end of the text. They are not shown.
+- The semicolon `;` ends the instruction.
+
+Before anything runs, a program called the **compiler** checks your code and translates it for the machine. If it finds a mistake, nothing runs. You get a message that tells you where to look.
+
+A **comment** is a note for people. The compiler skips everything from `//` to the end of the line:
+
+```
+// Greet the user
+println!("Hello"); // this part is skipped too
+```
+
+`println!()` with nothing in the brackets shows an empty line.
+--- example
+fn main() {
+    // My first Rust program
+    println!("Good evening!");
+    println!("First Rust checks the code.");
+    println!("Then it runs it.");
+    println!();
+    println!("There is an empty line above.");
+}
+--- output
+Good evening!
+First Rust checks the code.
+Then it runs it.
+
+There is an empty line above.
+--- note
+Rust is the one language in this app that needs internet. When you press Run or Check, your code is sent to the Rust Playground, a public website that compiles and runs it. Without internet you can still read the lesson and answer the quiz.
+--- mistakes
+**Leaving out the `!`.** The compiler then looks for a function called `println` and does not find one.
+
+```error
+println("Hello");
+```
+
+**Forgetting a semicolon.** Rust has to see where one instruction ends and the next one begins. The message says that it expected `;` and shows the place.
+
+```error
+println!("One")
+println!("Two");
+```
+
+**Using single quotes for text.** Text needs double quotes: `"Hello"`. Single quotes are for one single character, such as `'H'`.
+
+=== quiz rust-b01-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+fn main() {
+    println!("Sun");
+    println!();
+    // println!("Rain");
+    println!("Snow"); // println!("Fog");
+}
+--- choices
+( ) Sun
+Snow
+:: `println!()` with empty brackets still ends a line, so there is an empty line between the two words.
+( ) Sun
+
+Rain
+Snow
+:: The line with Rain starts with `//`, so the compiler skips it.
+(x) Sun
+
+Snow
+( ) Sun
+
+Snow
+Fog
+:: Everything after `//` is skipped, also when it stands behind an instruction.
+--- explain
+`println!("Sun");` shows the first word and `println!();` shows an empty line. The line with Rain is a comment and shows nothing. In the last line, only the part before `//` counts.
+
+=== quiz rust-b01-q2
+type: compiles
+outcome: compile-error
+match: E0423
+--- prompt
+Does this program compile?
+--- code
+fn main() {
+    println("Ready");
+}
+--- choices
+( ) Yes, it shows Ready
+:: It would with `println!`. Without the `!`, the compiler looks for a function called `println`, and there is none.
+(x) No, `println` needs a `!` after its name
+( ) No, the text needs single quotes
+:: It is the other way round. Text needs double quotes, and single quotes hold one single character.
+( ) No, one instruction is not enough for a program
+:: A program may be as short as you like. Even `fn main() {}` compiles. It does nothing when it runs.
+--- explain
+`println!` is a macro, and you use a macro by writing `!` after its name. The compiler even tells you how to repair this mistake: "use `!` to invoke the macro".
+
+=== exercise rust-b01-x
+title: A shopping list
+--- prompt
+Write a program that shows exactly this. The second line is empty.
+
+```text
+Shopping list:
+
+- bread
+- apples
+```
+--- starter
+fn main() {
+    // Add the missing lines below this one
+    println!("Shopping list:");
+}
+--- hint
+Every line needs its own `println!`. The empty line needs one too.
+--- hint
+`println!();` shows the empty line, and `println!("- bread");` shows the first item. Each instruction ends with a semicolon.
+--- solution
+fn main() {
+    println!("Shopping list:");
+    println!();
+    println!("- bread");
+    println!("- apples");
+}
+--- tests
+@ Shows the title, an empty line and two items
+=> Shopping list:
+=>
+=> - bread
+=> - apples
+
+=== lesson rust-b02
+title: Variables, mut and shadowing
+level: beginner
+topic: Variables and types
+minutes: 7
+summary: Store a value under a name, change it with mut, or use the name again.
+--- explain
+A **variable** is a name for a value. You create one with `let`:
+
+```
+let cups = 3;
+println!("Cups: {cups}");
+```
+```output
+Cups: 3
+```
+
+Curly braces inside the quotes are a **placeholder**. `println!` puts the value of `cups` there. An empty pair takes its value from behind the text, so `println!("Cups: {}", cups);` shows the same.
+
+In Rust, a variable keeps its first value unless you say that it may change. The word for that is `mut`, short for mutable, which means "can change":
+
+```
+let mut lives = 3;
+lives = lives - 1;
+println!("{lives}");
+```
+```output
+2
+```
+
+Read `=` as "gets". Rust works out the right side first (`3 - 1`), then stores the result in `lives`. The extra word helps the reader: without `mut`, you know that the value will not change later.
+
+You may also use `let` again with a name that exists already. That creates a **new** variable, and it hides the old one. This is called **shadowing**:
+
+```
+let price = 20;
+let price = price + 5;
+println!("{price}");
+```
+```output
+25
+```
+
+No `mut` is needed, because nothing changes: these are two variables with the same name. That is why the new one may even hold a different kind of value, such as text instead of a number.
+--- example
+fn main() {
+    let name = "Ada";
+    let mut stamps = 4;
+    println!("{name} has {stamps} stamps.");
+
+    stamps = stamps + 3;
+    println!("Now it is {stamps}.");
+
+    let stamps = "a full book";
+    println!("Later: {stamps}");
+}
+--- output
+Ada has 4 stamps.
+Now it is 7.
+Later: a full book
+--- mistakes
+**Forgetting `mut`.** The compiler says that it cannot assign twice to an immutable variable. Write `let mut score = 10;` here.
+
+```error
+let score = 10;
+println!("{score}");
+score = 15;
+println!("{score}");
+```
+
+**Calculating inside the placeholder.** Between the braces there is only room for a name. Leave them empty and put the calculation behind the text: `println!("{}", score + 5);`.
+
+```error
+let score = 10;
+println!("{score + 5}");
+```
+
+**Leaving out the braces.** `println!("score")` shows the word score. `println!("{score}")` shows the value.
+
+=== quiz rust-b02-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+fn main() {
+    let mut x = 5;
+    x = x + 1;
+    let x = x + 10;
+    println!("{x}");
+}
+--- choices
+( ) 15
+:: `x = x + 1;` counts too. It raises `x` to 6 before the next line uses it.
+(x) 16
+( ) 6
+:: The second `let` creates a new `x`. From there on, the name means the new variable.
+( ) x
+:: With braces around the name, `println!` shows the value, not the name.
+--- explain
+`x` starts at 5 and changes to 6. Then `let x = x + 10;` takes the old value 6, adds 10, and stores 16 in a new variable that is also called `x`.
+
+=== quiz rust-b02-q2
+type: mcq
+output: 31
+--- prompt
+You want to store 30 under the name `age` and change it later. Which line is right?
+--- choices
+( ) `let age = 30;`
+:: This compiles, but later changes do not. Without `mut` the value is fixed.
+( ) `mut age = 30;`
+:: `mut` alone does not create a variable. Every new variable starts with `let`.
+( ) `let age mut = 30;`
+:: These are the right words in the wrong order. `mut` stands before the name.
+(x) `let mut age = 30;`
+--- verify
+let mut age = 30;
+age = age + 1;
+println!("{age}");
+--- explain
+`let` creates the variable, `mut` allows changes, and then comes the name. You write `mut` only here. Later changes look like `age = 31;`.
+
+=== quiz rust-b02-q3
+type: compiles
+outcome: compile-error
+match: E0308
+--- prompt
+Does this program compile?
+--- code
+fn main() {
+    let mut size = 10;
+    println!("{size}");
+    size = "large";
+    println!("{size}");
+}
+--- choices
+( ) Yes, it shows 10 and then large
+:: That works with a second `let`, because it creates a new variable. A plain `=` keeps the old one, and that one holds a number.
+(x) No, `mut` allows a new value but not a new kind of value
+( ) No, `mut` must be written in line 4 too
+:: `mut` belongs to the line that creates the variable. You write it once.
+( ) No, a variable can be shown only once
+:: You can show a variable as often as you like. Showing it does not change it.
+--- explain
+`size` was created with a number, so it can only ever hold numbers. `mut` lets you store another number in it. For text, create a new variable: `let size = "large";`.
+
+=== exercise rust-b02-x
+title: Tickets for the show
+--- prompt
+A small theater has 50 tickets. First 8 are sold, then 15 more. Show the number of tickets at the start and after each sale:
+
+```text
+Tickets: 50
+Tickets: 42
+Tickets: 27
+```
+
+Use one variable and let Rust do the subtraction. Do not type 42 or 27 yourself.
+--- starter
+fn main() {
+    let tickets = 50;
+    println!("Tickets: {tickets}");
+
+    // 8 tickets are sold. Show the new number.
+
+    // 15 more are sold. Show the new number.
+}
+--- hint
+The value of `tickets` has to change. Which word is missing in the line that creates it?
+--- hint
+`tickets = tickets - 8;` takes 8 away. After that, repeat the `println!` line.
+--- solution
+fn main() {
+    let mut tickets = 50;
+    println!("Tickets: {tickets}");
+
+    tickets = tickets - 8;
+    println!("Tickets: {tickets}");
+
+    tickets = tickets - 15;
+    println!("Tickets: {tickets}");
+}
+--- tests
+@ Shows the number after each sale
+=> Tickets: 50
+=> Tickets: 42
+=> Tickets: 27
+--- explain
+One `mut` is enough, in the line that creates the variable. Shadowing would work as well: `let tickets = tickets - 8;`. For a value that goes up and down over time, most people choose `mut`.
+
+=== lesson rust-b03
+title: Numbers
+level: beginner
+topic: Numbers
+minutes: 8
+summary: Calculate with whole numbers and decimals, and convert one into the other.
+--- explain
+Every value has a **type**, the kind of value that it is. Two number types are enough for a start:
+
+- `i32` is a whole number, such as 7 or -20. It goes up to about 2 billion.
+- `f64` is a number with a decimal point, such as 2.5.
+
+`+` and `-` work as you expect. `*` is times and `/` is divided by. `%` gives what is left over after dividing:
+
+```
+println!("{}", 7 / 2);
+println!("{}", 7 % 2);
+println!("{}", 7.0 / 2.0);
+```
+```output
+3
+1
+3.5
+```
+
+Look at the first result. A whole number divided by a whole number gives a whole number. The part after the point is cut off, not rounded.
+
+Rust never mixes the two types by itself. You convert with `as`:
+
+```
+let cookies = 7;
+let kids = 2;
+let each = cookies as f64 / kids as f64;
+println!("{each}");
+```
+```output
+3.5
+```
+
+The other way, `2.9 as i32` gives 2. Again the part after the point is cut off.
+
+Every type has a limit. You can choose the type yourself, with a colon after the name. `u8` holds 0 to 255:
+
+```error
+let mut level: u8 = 250;
+level = level + 10;
+println!("{level}");
+```
+
+A result that does not fit is called **overflow**. Here the program stops with an error message, which is called a **panic**. This app runs Rust as a **debug build**, the kind you use while you write a program. A **release build**, the fast kind for users, does not check. It wraps around, and 250 + 10 becomes 4.
+--- example
+fn main() {
+    let minutes = 135;
+    let hours = minutes / 60;
+    let rest = minutes % 60;
+    println!("{hours} h {rest} min");
+
+    let decimal = minutes as f64 / 60.0;
+    println!("{decimal} hours");
+}
+--- output
+2 h 15 min
+2.25 hours
+--- mistakes
+**Mixing whole numbers and decimals.** Rust does not guess which type you want. Write `3.0` instead of `3`, or convert with `as f64`.
+
+```error
+let price = 2.5;
+println!("{}", price * 3);
+```
+
+**Converting too late.** In `(7 / 2) as f64` the division has already cut off the half, so the result is 3. Convert the numbers first: `7 as f64 / 2 as f64`.
+
+**Expecting `as` to check the value.** It does not. If a whole number is too big for the new type, you get a wrong number and no message. With `let big = 300;`, the result of `big as u8` is 44.
+
+=== quiz rust-b03-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+fn main() {
+    let photos = 23;
+    let per_page = 4;
+    println!("{}", photos / per_page);
+    println!("{}", photos % per_page);
+}
+--- choices
+(x) 5
+3
+( ) 5.75
+3
+:: Both numbers are whole numbers, so `/` gives a whole number. The .75 is cut off.
+( ) 6
+3
+:: Rust does not round up. It cuts off everything after the point.
+( ) 5
+0.75
+:: `%` gives the photos that are left over, not the part after the point.
+--- explain
+Five full pages use 5 times 4 = 20 photos. That is the result of `/`. Then 23 - 20 = 3 photos are left over, and that is the result of `%`.
+
+=== quiz rust-b03-q2
+type: blank
+--- prompt
+Which calculation makes this program show 2.5?
+--- code
+fn main() {
+    let apples = 5;
+    let kids = 2;
+    let each = ____;
+    println!("{each}");
+}
+--- choices
+( ) apples / kids
+:: Two whole numbers give a whole number, so this is 2.
+( ) (apples / kids) as f64
+:: The conversion comes too late. The division has already cut off the half, and 2 stays 2.
+(x) apples as f64 / kids as f64
+( ) apples as f64 / kids
+:: This divides a decimal by a whole number. Rust does not mix them, so it does not compile.
+--- output
+2.5
+--- explain
+Convert both numbers first, then divide. `as` is done before `/`, so no brackets are needed.
+
+=== quiz rust-b03-q3
+type: compiles
+outcome: compile-error
+match: E0277
+--- prompt
+Does this program compile?
+--- code
+fn main() {
+    let width = 2.5;
+    let rows = 4;
+    println!("{}", width * rows);
+}
+--- choices
+( ) Yes, it shows 10
+:: Many languages turn the 4 into 4.0 for you. Rust wants you to write it: `width * rows as f64`.
+( ) Yes, it shows 8
+:: Rust does not cut off the 2.5 to make it fit either. It never converts a number without being asked.
+( ) No, a calculation cannot stand inside `println!`
+:: It can, behind the text. Only the braces have no room for one.
+(x) No, `width` is a decimal and `rows` is a whole number
+--- explain
+Rust has no `*` for a decimal and a whole number. The compiler says that it cannot multiply a float by an integer. Float is another word for a decimal number, and integer for a whole number.
+
+=== exercise rust-b03-x
+title: Eggs from the farm
+--- prompt
+A farm packs its eggs into boxes, and a few people carry them. Use the three variables to show:
+
+1. how many boxes can be filled
+2. how many eggs are left over
+3. how many eggs each person gets on average, as a decimal number
+
+```text
+Full boxes: 12
+Left over: 6
+Per person: 37.5
+```
+
+Tomorrow the numbers will be different, so let Rust do the calculating.
+--- starter
+fn main() {
+    let eggs = 150;
+    let box_size = 12;
+    let people = 4;
+
+    // Replace each 0 with a calculation
+    println!("Full boxes: {}", 0);
+    println!("Left over: {}", 0);
+    println!("Per person: {}", 0);
+}
+--- hint
+`/` between two whole numbers gives the full boxes. Which sign gives what is left over?
+--- hint
+For the average, convert both numbers before you divide: `eggs as f64 / people as f64`.
+--- solution
+fn main() {
+    let eggs = 150;
+    let box_size = 12;
+    let people = 4;
+
+    println!("Full boxes: {}", eggs / box_size);
+    println!("Left over: {}", eggs % box_size);
+    let average = eggs as f64 / people as f64;
+    println!("Per person: {average}");
+}
+--- tests
+@ Shows boxes, left over eggs and the average
+=> Full boxes: 12
+=> Left over: 6
+=> Per person: 37.5
+--- explain
+`/` and `%` belong together. The first tells you how many full groups there are, the second what remains. The average needs decimals, so both numbers are converted before the division.
+
+=== lesson rust-b04
+title: Text: &str and String
+level: beginner
+topic: Strings and slices
+minutes: 8
+summary: Work with text, build new text from pieces, and tell the two text types apart.
+--- explain
+Text is also called a **string**. Rust has two types for it, and you will see both all the time.
+
+Text in quotes in your code is a **`&str`**, called a string slice. It is a view of text that is stored somewhere else. You can read it, but you cannot make it longer.
+
+A **`String`** has its own text, and that text can grow. You make one from text in quotes:
+
+```
+let mut note = String::from("Buy milk");
+note.push_str(" and eggs");
+println!("{note}");
+```
+```output
+Buy milk and eggs
+```
+
+`push_str` is a **method**, an instruction that belongs to a value. You write it behind the value, with a dot. Some methods change the value, others give you an answer:
+
+```
+let city = "Lisbon";
+println!("{}", city.len());
+println!("{}", city.to_uppercase());
+println!("{}", city.contains("bon"));
+```
+```output
+6
+LISBON
+true
+```
+
+`len` counts **bytes**, the units in which text is stored. An English letter takes one byte, but `é` takes two. If you want the number of characters, use `city.chars().count()`.
+
+To build text from pieces, use `format!`. It has placeholders like `println!`, but it shows nothing. It gives you a new `String`:
+
+```
+let name = "Iris";
+let number = 7;
+let badge = format!("{name}-{number}");
+println!("{badge}");
+```
+```output
+Iris-7
+```
+--- example
+fn main() {
+    let first = "Noor";
+    let last = "Hassan";
+    let full = format!("{first} {last}");
+    println!("{full}");
+
+    let mut greeting = String::from("Hi, ");
+    greeting.push_str(first);
+    greeting.push('!'); // one character
+    println!("{greeting}");
+    println!("Bytes: {}", greeting.len());
+}
+--- output
+Noor Hassan
+Hi, Noor!
+Bytes: 9
+--- mistakes
+**Storing text in quotes in a `String`.** The types do not match, because text in quotes is a `&str`. Write `String::from("Kim")` or `"Kim".to_string()`.
+
+```error
+let name: String = "Kim";
+println!("{name}");
+```
+
+**Joining two texts with `+`.** `"Hi " + "Kim"` does not compile. `+` needs a `String` on its left side. `format!` works with both types.
+
+**Expecting `to_uppercase` to change the text.** It leaves the old text as it is and gives you a new one. Store the result: `let big = city.to_uppercase();`.
+
+**Asking for a letter by its number.** `name[0]` does not compile. A character can take more than one byte, so Rust does not guess what you mean. A later lesson shows how to get single characters.
+
+=== quiz rust-b04-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+fn main() {
+    let mut word = String::from("sun");
+    word.push_str("set");
+    let big = word.to_uppercase();
+    println!("{word} {big} {}", word.len());
+}
+--- choices
+( ) SUNSET SUNSET 6
+:: `to_uppercase` does not change `word`. It gives a new text, which is stored in `big`.
+( ) sun SUNSET 3
+:: `push_str` changes `word` itself. That is why `word` needs `mut`.
+(x) sunset SUNSET 6
+( ) sunset SUNSET 8
+:: The quotes in the code only mark the start and end of the text. `len` does not count them.
+--- explain
+`push_str` adds to `word`, so it holds `sunset`. `to_uppercase` leaves it alone and gives a new `String`. The text has six letters of one byte each, so `len` gives 6.
+
+=== quiz rust-b04-q2
+type: compiles
+outcome: compile-error
+match: E0599
+--- prompt
+Does this program compile?
+--- code
+fn main() {
+    let mut word = "snow";
+    word.push_str("man");
+    println!("{word}");
+}
+--- choices
+( ) Yes, it shows snowman
+:: It would if `word` were a `String`. Text in quotes is a `&str`, and `mut` does not turn it into something that can grow.
+(x) No, `word` is a `&str`, and that has no `push_str`
+( ) Yes, it shows snow man
+:: `push_str` never adds a space by itself. And here `word` is a `&str`, which does not have this method at all.
+( ) No, `push_str` needs single quotes
+:: `push` takes one character in single quotes. `push_str` takes text in double quotes.
+--- explain
+Only a `String` can grow. Write `let mut word = String::from("snow");` and the program shows snowman. The compiler says that it found no method called `push_str` for `&str`.
+
+=== quiz rust-b04-q3
+type: blank
+--- prompt
+Fill in the blank so the program shows `<Soap: 3>`.
+--- code
+fn main() {
+    let item = "Soap";
+    let price = 3;
+    let label = ____("{item}: {price}");
+    println!("<{label}>");
+}
+--- accept
+format!
+--- output
+<Soap: 3>
+--- wrong
+println!
+:: This shows the text on the screen right away. There is nothing left to store in `label`.
+String::from
+:: This takes the text exactly as it is. The braces are not filled in, so you see `<{item}: {price}>`.
+format
+:: The `!` is missing. `format!` is a macro, like `println!`.
+--- explain
+`format!` fills in the placeholders and gives you the finished text as a `String`. Use it whenever you want to keep a text instead of showing it.
+
+=== exercise rust-b04-x
+title: Make a user name
+--- prompt
+A website makes a user name out of a first name, a point, a last name and a year, all in lowercase letters. Build it from the three variables. The program should show the user name and its length in bytes:
+
+```text
+mara.quinn1998
+Length: 14
+```
+--- starter
+fn main() {
+    let first = "Mara";
+    let last = "Quinn";
+    let year = 1998;
+
+    // Build the user name from the variables
+    let user = String::from("?");
+
+    println!("{user}");
+    println!("Length: {}", user.len());
+}
+--- hint
+`format!` can put all three variables into one text. Write the point between two placeholders.
+--- hint
+There is a method `to_lowercase()`. It works like `to_uppercase()` and gives you a new text: `let user = text.to_lowercase();`.
+--- solution
+fn main() {
+    let first = "Mara";
+    let last = "Quinn";
+    let year = 1998;
+
+    let text = format!("{first}.{last}{year}");
+    let user = text.to_lowercase();
+
+    println!("{user}");
+    println!("Length: {}", user.len());
+}
+--- tests
+@ Shows the user name and its length
+=> mara.quinn1998
+=> Length: 14
+--- explain
+`format!` puts text and numbers together, so the year needs no conversion. You can also write both steps in one line: `format!("{first}.{last}{year}").to_lowercase()`.
+
+=== lesson rust-b05
+title: Making decisions with if
+level: beginner
+topic: Conditions
+minutes: 8
+summary: Run code only when something is true, and let if choose a value for you.
+--- explain
+A **condition** is a question with the answer `true` or `false`. The type of these two values is `bool`. You ask with `==` (equal), `!=` (not equal), `<`, `>`, `<=` (at most) and `>=` (at least).
+
+`if` runs a block of code only when its condition is true:
+
+```
+let age = 16;
+if age >= 18 {
+    println!("Full price");
+} else if age >= 6 {
+    println!("Half price");
+} else {
+    println!("Free");
+}
+```
+```output
+Half price
+```
+
+Rust checks from top to bottom and runs the first block that fits. It skips the others. `else` catches everything that is left.
+
+`&&` means and, `||` means or. `!` turns an answer around. So `age >= 6 && age < 18` is true for 16.
+
+In Rust, `if` can also give you a value. The last thing in each block, written without a semicolon, is the value of that block:
+
+```
+let degrees = 3;
+let coat = if degrees < 10 { "yes" } else { "no" };
+println!("Coat: {coat}");
+```
+```output
+Coat: yes
+```
+
+Both blocks must give the same type. And the `else` is required, because `coat` needs a value in every case. The semicolon at the end belongs to `let`.
+--- example
+fn main() {
+    let battery = 15;
+    let charging = false;
+
+    if battery > 80 {
+        println!("Plenty left.");
+    } else if battery > 20 || charging {
+        println!("Fine for now.");
+    } else {
+        println!("Find a charger!");
+    }
+
+    let icon = if charging { "+" } else { "-" };
+    println!("[{icon}] {battery}%");
+}
+--- output
+Find a charger!
+[-] 15%
+--- mistakes
+**Using a number as a condition.** In Rust, 0 does not count as false. Write the whole question: `if count > 0`.
+
+```error
+let count = 3;
+if count {
+    println!("Not empty");
+}
+```
+
+**Writing `=` instead of `==`.** `=` stores a value and `==` compares two values. The compiler stops you if you mix them up in an `if`.
+
+**Putting the widest condition first.** If `points > 10` stands above `points > 100`, the second block never runs. Start with the strictest condition.
+
+**Ending the value with a semicolon.** In `if rain { "in"; } else { "out"; }` both texts are thrown away, so there is nothing to store. Leave out the semicolons after the values.
+
+=== quiz rust-b05-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+fn main() {
+    let points = 120;
+    if points > 10 {
+        println!("bronze");
+    } else if points > 100 {
+        println!("gold");
+    }
+    println!("done");
+}
+--- choices
+( ) gold
+done
+:: 120 is more than 100, but Rust does not get that far. The first condition is already true.
+( ) bronze
+gold
+done
+:: Two separate `if` would do that. An `else if` is only checked when everything above it was false.
+( ) bronze
+:: The last `println!` stands behind the whole `if`, so it runs in every case.
+(x) bronze
+done
+--- explain
+The first true condition wins, and the rest of the chain is skipped. To give gold a chance, `points > 100` has to come first.
+
+=== quiz rust-b05-q2
+type: compiles
+outcome: compile-error
+match: E0308
+--- prompt
+Does this program compile?
+--- code
+fn main() {
+    let member = true;
+    let fee = if member { 5 } else { "ten" };
+    println!("{fee}");
+}
+--- choices
+(x) No, one block gives a number and the other gives text
+( ) Yes, it shows 5
+:: `member` is true, but the compiler does not go by that. It checks both blocks, because `fee` needs one type.
+( ) No, an `if` cannot stand behind `=`
+:: It can. That is how you let `if` choose a value.
+( ) No, there must be a semicolon after the 5
+:: It is the other way round. With a semicolon the block would give no value at all.
+--- explain
+Every variable has one type, and it is fixed before the program runs. Here it would be a number in one case and text in the other. The compiler says that `if` and `else` have incompatible types. With `10` instead of `"ten"` it works.
+
+=== quiz rust-b05-q3
+type: blank
+--- prompt
+18 to 24 degrees is pleasant. Fill in the blank so that 30 degrees is too much.
+--- code
+fn main() {
+    let degrees = 30;
+    if degrees >= 18 ____ degrees <= 24 {
+        println!("Pleasant");
+    } else {
+        println!("Too cold or too hot");
+    }
+}
+--- accept
+&&
+--- output
+Too cold or too hot
+--- wrong
+||
+:: This means or. 30 is at least 18, so one side is true, and that is enough. Every number would be pleasant.
+and
+:: This is Python. Rust writes `&&`.
+&
+:: One `&` is a different operator. It is applied before the comparisons, and this line does not compile. Use two.
+--- explain
+Both sides must be true, so you need and, which is `&&`. Rust has no short form like `18 <= degrees <= 24`. You write the variable twice.
+
+=== exercise rust-b05-x
+title: Two parcels
+--- prompt
+A parcel service has three prices:
+
+- up to 2 kg: 4 coins
+- up to 10 kg: 9 coins
+- anything heavier: 15 coins
+
+Two parcels are waiting. Let an `if` choose the price of each one. The program should show:
+
+```text
+Parcel 1: 4 coins
+Parcel 2: 15 coins
+Together: 19 coins
+```
+--- starter
+fn main() {
+    let weight1 = 2;
+    let weight2 = 11;
+
+    // Replace each 0 with an if that gives the price
+    let price1 = 0;
+    let price2 = 0;
+
+    println!("Parcel 1: {price1} coins");
+    println!("Parcel 2: {price2} coins");
+    println!("Together: {} coins", price1 + price2);
+}
+--- hint
+Up to 2 kg includes 2 itself. Which sign fits, `<` or `<=`?
+--- hint
+The first price starts like this: `let price1 = if weight1 <= 2 { 4 } else if weight1 <= 10 { 9 }`. The last case and a semicolon are still missing.
+--- solution
+fn main() {
+    let weight1 = 2;
+    let weight2 = 11;
+
+    let price1 = if weight1 <= 2 {
+        4
+    } else if weight1 <= 10 {
+        9
+    } else {
+        15
+    };
+    let price2 = if weight2 <= 2 {
+        4
+    } else if weight2 <= 10 {
+        9
+    } else {
+        15
+    };
+
+    println!("Parcel 1: {price1} coins");
+    println!("Parcel 2: {price2} coins");
+    println!("Together: {} coins", price1 + price2);
+}
+--- tests
+@ Shows both prices and the sum
+=> Parcel 1: 4 coins
+=> Parcel 2: 15 coins
+=> Together: 19 coins
+--- explain
+Because each `if` gives a value, you can store the prices and add them. You had to write the same `if` twice. In the lesson about functions you will learn how to write it once and use it for every parcel.
+
+=== lesson rust-b06
+title: Loops: while and loop
+level: beginner
+topic: Loops
+minutes: 8
+summary: Repeat code while a condition is true, or until you say stop.
+--- explain
+A **loop** repeats a block of code. `while` checks its condition before every round and stops as soon as it is false:
+
+```
+let mut water = 5;
+while water > 2 {
+    println!("Water: {water}");
+    water -= 1;
+}
+println!("Refill!");
+```
+```output
+Water: 5
+Water: 4
+Water: 3
+Refill!
+```
+
+`water -= 1` is short for `water = water - 1`. `+=`, `*=` and `/=` work the same way.
+
+The second kind is called `loop`. It has no condition and goes round until it reaches `break`. And `break` can hand out a value, which you can store:
+
+```
+let mut n = 1;
+let first = loop {
+    n *= 2;
+    if n > 50 {
+        break n;
+    }
+};
+println!("{first}");
+```
+```output
+64
+```
+
+In words: double `n` until it is more than 50, then put that number into `first`. The semicolon after the last brace ends the `let`.
+
+`break` also works in a `while`, but only without a value. A `while` can end because its condition is false, and then there would be no value to store.
+
+Use `while` when you can say in advance how long to go on. Use `loop` when you only find out in the middle of a round.
+--- example
+fn main() {
+    let mut savings = 100;
+    let mut weeks = 0;
+    while savings < 200 {
+        savings += 30;
+        weeks += 1;
+    }
+    println!("{weeks} weeks: {savings} coins");
+
+    let mut number = 50;
+    let found = loop {
+        if number % 8 == 0 {
+            break number;
+        }
+        number += 1;
+    };
+    println!("Next multiple of 8: {found}");
+}
+--- output
+4 weeks: 220 coins
+Next multiple of 8: 56
+--- mistakes
+**Nothing in the loop changes the condition.** Then it is true forever, and the program never ends. Some line must bring the loop closer to its end, such as `water -= 1;`.
+
+**Writing `let` inside the loop.** `let total = total + 10;` creates a new variable in every round, and it is gone when the round ends. The outer `total` stays 0. Without `let` (and with `mut` outside) it adds up.
+
+```
+let total = 0;
+let mut round = 0;
+while round < 2 {
+    let total = total + 10;
+    println!("Inside: {total}");
+    round += 1;
+}
+println!("After: {total}");
+```
+```output
+Inside: 10
+Inside: 10
+After: 0
+```
+
+**Counting one round too many.** If `i` starts at 0, `while i <= 5` runs six times: 0, 1, 2, 3, 4, 5. For five rounds, use `<`.
+
+=== quiz rust-b06-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+fn main() {
+    let mut n = 10;
+    while n > 3 {
+        n -= 3;
+    }
+    println!("{n}");
+}
+--- choices
+( ) 4
+:: At 4 the condition `n > 3` is still true, so there is one more round.
+( ) 3
+:: `n` goes 10, 7, 4, 1. It jumps over the 3.
+(x) 1
+( ) -2
+:: At 1 the condition is false. The loop ends before anything else is taken away.
+--- explain
+The condition is checked before each round: 10, 7 and 4 are more than 3, so the block runs three times. Then `n` is 1 and the loop stops.
+
+=== quiz rust-b06-q2
+type: blank
+--- prompt
+`result` should get the first amount that reaches 100. Fill in the blank.
+--- code
+fn main() {
+    let mut cents = 30;
+    let result = loop {
+        cents += 20;
+        if cents >= 100 {
+            ____;
+        }
+    };
+    println!("{result}");
+}
+--- accept
+break cents
+--- output
+110
+--- wrong
+break
+:: This ends the loop but hands out no value, so `result` has nothing to show.
+return cents
+:: `return` leaves the whole function `main`, not only the loop. And `main` gives nothing back.
+break result
+:: `result` has no value yet. It is waiting for the one that comes out of the loop.
+--- explain
+`break cents` does two things: it ends the loop, and it hands out the value of `cents`. The amounts are 50, 70, 90 and 110, and 110 is the first one that reaches 100.
+
+=== quiz rust-b06-q3
+type: bug
+bugline: 5
+--- prompt
+Three days with 10 coins each should give 30, but this program shows 0. Which line has the bug?
+--- code
+fn main() {
+    let mut total = 0;
+    let mut day = 1;
+    while day <= 3 {
+        let total = total + 10;
+        day += 1;
+    }
+    println!("{total}");
+}
+--- fixed
+fn main() {
+    let mut total = 0;
+    let mut day = 1;
+    while day <= 3 {
+        total = total + 10;
+        day += 1;
+    }
+    println!("{total}");
+}
+--- output
+30
+--- actual
+0
+--- explain
+`let` in line 5 creates a second variable called `total`. It is gone at the closing brace of the loop, so every round starts from the outer `total`, which is still 0. Without `let`, the line changes the outer variable. You can also write `total += 10;`.
+
+The compiler gives you a clue here: it warns that this `total` is never used.
+
+=== exercise rust-b06-x
+title: Fold the paper
+--- prompt
+A sheet of paper is 1 unit thick. Every fold makes it twice as thick. Fold it until it is thicker than 100 units. Show the thickness after every fold, and the number of folds at the end:
+
+```text
+2
+4
+8
+16
+32
+64
+128
+Folds: 7
+```
+--- starter
+fn main() {
+    let mut thickness = 1;
+    let mut folds = 0;
+
+    // Fold until the paper is thicker than 100
+
+    println!("Folds: {folds}");
+}
+--- hint
+You go on as long as the thickness is 100 or less. What has to happen in every round?
+--- hint
+In every round, double the thickness with `thickness *= 2;`, count with `folds += 1;`, then show the thickness.
+--- solution
+fn main() {
+    let mut thickness = 1;
+    let mut folds = 0;
+
+    while thickness <= 100 {
+        thickness *= 2;
+        folds += 1;
+        println!("{thickness}");
+    }
+
+    println!("Folds: {folds}");
+}
+--- tests
+@ Shows every thickness and the number of folds
+=> 2
+=> 4
+=> 8
+=> 16
+=> 32
+=> 64
+=> 128
+=> Folds: 7
+--- explain
+At 64 the condition is still true, so there is one more fold, to 128. Then the condition is false and the loop ends. A `loop` with `if thickness > 100 { break; }` at the end of the round would do the same.
+
+=== lesson rust-b07
+title: for loops and ranges
+level: beginner
+topic: Loops
+minutes: 8
+summary: Repeat something a known number of times without being off by one.
+--- explain
+When you know how many rounds you need, use `for`. It goes through a **range** of numbers, one number per round:
+
+```
+for day in 1..4 {
+    println!("Day {day}");
+}
+```
+```output
+Day 1
+Day 2
+Day 3
+```
+
+`1..4` starts at 1 and stops **before** 4. With `=` the end is included, so `1..=4` gives 1, 2, 3, 4.
+
+`day` is a new variable in every round. It gets the next number by itself, so you cannot forget to count. After the loop it is gone.
+
+A range can also run backwards with `rev`, or in bigger steps with `step_by`. Put round brackets around the range first:
+
+```
+for n in (1..=3).rev() {
+    println!("{n}");
+}
+println!("Go!");
+```
+```output
+3
+2
+1
+Go!
+```
+
+To add numbers up, create the total before the loop and change it inside:
+
+```
+let mut total = 0;
+for n in 1..=4 {
+    total += n;
+}
+println!("{total}");
+```
+```output
+10
+```
+
+`break` ends a `for` loop early. `continue` skips the rest of this round and goes on with the next one. If you do not need the number, call it `_`, as in `for _ in 0..3`.
+--- example
+fn main() {
+    let mut total = 0;
+    for week in 1..=3 {
+        total += week * 5;
+        println!("Week {week}: {total} coins");
+    }
+
+    for minute in (0..60).step_by(15) {
+        print!("{minute} "); // same line
+    }
+    println!();
+}
+--- output
+Week 1: 5 coins
+Week 2: 15 coins
+Week 3: 30 coins
+0 15 30 45
+--- mistakes
+**Expecting the last number.** `1..10` ends at 9. If 10 should be included, write `1..=10`.
+
+**Counting down with `5..1`.** This range is empty. You get no error, the loop does nothing. Write `(1..=5).rev()`.
+
+```
+for n in 5..1 {
+    println!("{n}");
+}
+println!("Done");
+```
+```output
+Done
+```
+
+**Creating the total inside the loop.** Then it starts at 0 again in every round, and it no longer exists after the loop.
+
+=== quiz rust-b07-q1
+type: mcq
+output: 5
+--- prompt
+How many rounds does this loop make?
+
+```
+for _ in 3..=7 {
+    println!("Hop");
+}
+```
+--- choices
+( ) 4
+:: 7 - 3 is 4, and that would be right for `3..7`. With `..=` the 7 counts as well.
+( ) 7
+:: 7 is the last number, not the number of rounds. The range does not start at 1.
+(x) 5
+( ) 3
+:: 3 is the first number. It says where the range starts, not how long it is.
+--- verify
+let mut rounds = 0;
+for _ in 3..=7 {
+    rounds += 1;
+}
+println!("{rounds}");
+--- explain
+The numbers are 3, 4, 5, 6 and 7. For `a..b` the number of rounds is `b - a`. For `a..=b` it is one more.
+
+=== quiz rust-b07-q2
+type: output
+--- prompt
+What does this program show?
+--- code
+fn main() {
+    for n in 1..=6 {
+        if n % 2 == 0 {
+            continue;
+        }
+        print!("{n} ");
+    }
+    println!();
+}
+--- choices
+( ) 2 4 6
+:: `continue` skips the rest of the round. So the even numbers are the ones that are not shown.
+(x) 1 3 5
+( ) 1
+:: That would be `break`, which ends the whole loop. `continue` only ends this round.
+( ) 1 2 3 4 5 6
+:: For 2, 4 and 6 the round ends before it reaches `print!`.
+--- explain
+`n % 2 == 0` is true for even numbers. For them, `continue` jumps straight to the next round, and only the odd numbers reach `print!`.
+
+=== quiz rust-b07-q3
+type: blank
+--- prompt
+Fill in the blank so the program shows `5 4 3 2`.
+--- code
+fn main() {
+    for n in ____ {
+        print!("{n} ");
+    }
+    println!();
+}
+--- accept
+(2..=5).rev()
+(2..6).rev()
+--- output
+5 4 3 2
+--- wrong
+5..=2
+:: A range only counts upwards. From 5 up to 2 there is nothing, so the loop makes no rounds.
+2..=5.rev()
+:: Without round brackets, `rev` belongs to the 5 alone, and a number has no such method.
+(2..5).rev()
+:: `2..5` stops before 5, so backwards it starts at 4.
+--- explain
+Write the range from small to big, put round brackets around it, and turn it around with `rev`. With `=` the 5 is included.
+
+=== exercise rust-b07-x
+title: Every third house
+--- prompt
+You deliver newspapers in a street with the houses 1 to 15. Every third house gets one: 3, 6, 9 and so on. Show these houses, and at the end the number of newspapers:
+
+```text
+House 3
+House 6
+House 9
+House 12
+House 15
+Newspapers: 5
+```
+--- starter
+fn main() {
+    let houses = 15;
+    let mut papers = 0;
+
+    // Go through the houses
+
+    println!("Newspapers: {papers}");
+}
+--- hint
+A `for` loop can go through all house numbers. The last house belongs to the street, so which form of the range do you need?
+--- hint
+`house % 3 == 0` is true for every third house. Inside that `if`, show the house and add 1 to `papers`.
+--- solution
+fn main() {
+    let houses = 15;
+    let mut papers = 0;
+
+    for house in 1..=houses {
+        if house % 3 == 0 {
+            println!("House {house}");
+            papers += 1;
+        }
+    }
+
+    println!("Newspapers: {papers}");
+}
+--- tests
+@ Shows five houses and the number of newspapers
+=> House 3
+=> House 6
+=> House 9
+=> House 12
+=> House 15
+=> Newspapers: 5
+--- explain
+The `=` matters here. With `1..houses` the loop would stop at 14, and house 15 would get no newspaper. You can also do it without `if`: `for house in (3..=houses).step_by(3)`.
+
+=== lesson rust-b08
+title: Functions
+level: beginner
+topic: Functions
+minutes: 9
+summary: Give a piece of work a name, hand it values and get an answer back.
+--- explain
+A **function** is a group of instructions with a name. You write it once and use it as often as you like. `main` is one. Here is a second one:
+
+```
+fn area(width: i32, height: i32) -> i32 {
+    width * height
+}
+
+fn main() {
+    let room = area(4, 5);
+    println!("{room}");
+    println!("{}", area(2, 3));
+}
+```
+```output
+20
+6
+```
+
+- `width` and `height` are **parameters**, variables that get their values from the caller. Each one needs a type.
+- `-> i32` is the type of the answer. Leave it out if there is no answer.
+- The last line has no semicolon. Its value is the **return value**, the answer that goes back. So `area(4, 5)` turns into 20.
+
+That missing semicolon is important. With a semicolon the value is thrown away and the function gives back nothing. Rust writes this nothing as `()`. The compiler then says that it expected `i32` and found `()`.
+
+`return` leaves a function early:
+
+```
+fn ticket(age: i32) -> i32 {
+    if age < 6 {
+        return 0;
+    }
+    12
+}
+
+fn main() {
+    println!("{}", ticket(4));
+    println!("{}", ticket(30));
+}
+```
+```output
+0
+12
+```
+
+A function sees only its own parameters and variables, not those of other functions. Names are written in lowercase letters, with `_` between words. The order of the functions in the file does not matter.
+--- example
+fn to_minutes(hours: i32, minutes: i32) -> i32 {
+    hours * 60 + minutes
+}
+
+fn label(total: i32) -> String {
+    if total >= 120 {
+        return String::from("long");
+    }
+    String::from("short")
+}
+
+fn main() {
+    let film = to_minutes(2, 15);
+    let clip = to_minutes(0, 48);
+    println!("{film} min: {}", label(film));
+    println!("{clip} min: {}", label(clip));
+}
+--- output
+135 min: long
+48 min: short
+--- mistakes
+**A semicolon after the last value.** The function promises an `i32`, but the semicolon throws it away. The message even says which semicolon to remove.
+
+```error
+fn double(n: i32) -> i32 {
+    n * 2;
+}
+```
+
+**Showing the answer instead of giving it back.** `println!` puts it on the screen, but the caller gets nothing to go on with. Give the value back, and let the caller decide whether to show it.
+
+**Leaving out the type of a parameter.** Rust works out the types of most variables by itself, but never those of parameters. Write `n: i32`, not only `n`.
+
+=== quiz rust-b08-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+fn fee(days: i32) -> i32 {
+    if days > 10 {
+        return 20;
+    }
+    days * 3
+}
+
+fn main() {
+    println!("{} {}", fee(5), fee(30));
+}
+--- choices
+( ) 15 90
+:: For 30 days, `return 20;` ends the function. The last line is not reached any more.
+( ) 20 20
+:: 5 is not more than 10, so the first call skips the `if` block and goes on to the last line.
+( ) 0 20
+:: The last line has no semicolon, so its value goes back to the caller, even without the word `return`.
+(x) 15 20
+--- explain
+For 5 days the condition is false, so the function reaches `days * 3` and gives back 15. For 30 days it leaves early with 20.
+
+=== quiz rust-b08-q2
+type: mcq
+outcome: compile-error
+match: E0308
+output: 5
+--- prompt
+`half` is not finished yet. Which line has to go in there so that the program shows 5?
+--- code
+fn half(n: i32) -> i32 {
+    // the missing line
+}
+
+fn main() {
+    println!("{}", half(10));
+}
+--- choices
+( ) `n / 2;`
+:: The semicolon throws the value away. The function would give back `()`, but it promises an `i32`.
+(x) `n / 2`
+( ) `-> n / 2`
+:: The arrow stands only in the first line of a function, in front of the type.
+( ) `println!("{}", n / 2)`
+:: This shows the answer inside the function and gives nothing back. `main` waits for an `i32`.
+--- verify
+fn half(n: i32) -> i32 {
+    n / 2
+}
+
+fn main() {
+    println!("{}", half(10));
+}
+--- explain
+The last line of a function without a semicolon is its return value. `return n / 2;` would work too, but most people write the short form at the end of a function.
+
+=== quiz rust-b08-q3
+type: output
+--- prompt
+What does this program show?
+--- code
+fn add_ten(mut n: i32) {
+    n += 10;
+    println!("inside: {n}");
+}
+
+fn main() {
+    let n = 5;
+    add_ten(n);
+    println!("outside: {n}");
+}
+--- choices
+(x) inside: 15
+outside: 5
+( ) inside: 15
+outside: 15
+:: The two variables have the same name, but they are not the same variable. The function gets a copy of the number.
+( ) inside: 5
+outside: 5
+:: `n += 10;` does change the parameter, and the function shows it after that.
+( ) inside: 15
+:: When `add_ten` is finished, `main` goes on after the call and reaches its own `println!`.
+--- explain
+`add_ten(n)` copies the number 5 into the parameter. The function changes its own copy, and the `n` in `main` keeps its value. If you want the new number outside, give it back as the return value.
+
+=== exercise rust-b08-x
+title: The volume knob
+--- prompt
+The volume of a radio goes from 0 to 100. Write `limit(level)`. It gives back:
+
+- the level itself if it lies in this range
+- 0 for anything lower
+- 100 for anything higher
+
+So `limit(40)` is 40, `limit(-5)` is 0 and `limit(130)` is 100.
+--- starter
+fn limit(level: i32) -> i32 {
+    // Give back a number from 0 to 100
+    level
+}
+
+fn main() {
+    println!("{}", limit(130));
+}
+--- hint
+There are three cases: too low, too high, and in between. An `if` with `else if` and `else` covers them all.
+--- hint
+The function can end with the `if` itself: `if level < 0 { 0 } else if level > 100 { 100 }`, and one more `else`. Write no semicolons after the values.
+--- solution
+fn limit(level: i32) -> i32 {
+    if level < 0 {
+        0
+    } else if level > 100 {
+        100
+    } else {
+        level
+    }
+}
+
+fn main() {
+    println!("{}", limit(130));
+}
+--- tests
+@ Keeps a level inside the range
+println!("{}", limit(40));
+=> 40
+@ Raises a level below 0
+println!("{}", limit(-5));
+=> 0
+@ Lowers a level above 100
+println!("{}", limit(130));
+=> 100
+@ Keeps 0 and 100 as they are
+println!("{} {}", limit(0), limit(100));
+=> 0 100
+--- explain
+The `if` is the last thing in the function, so its value is the return value. Two early `return` lines work as well. Rust also has a method for exactly this job: `level.clamp(0, 100)`.
+
+=== lesson rust-b09
+title: Tuples and arrays
+level: beginner
+topic: Collections
+minutes: 9
+summary: Keep several values together under one name.
+--- explain
+A **tuple** holds a few values that belong together. They may have different types. You reach them by their position, or you take the tuple apart with `let`:
+
+```
+let runner = ("Bo", 27, 3.5);
+println!("{} ran {} km", runner.0, runner.2);
+
+let (name, age, km) = runner;
+println!("{name}, {age}: {km} km");
+```
+```output
+Bo ran 3.5 km
+Bo, 27: 3.5 km
+```
+
+Positions start at 0. A function that has two answers can give back a tuple.
+
+An **array** is a row of values of the same type. Its length is fixed:
+
+```
+let temps = [12, 15, 9];
+println!("{}", temps[0]);
+println!("{}", temps.len());
+println!("{temps:?}");
+```
+```output
+12
+3
+[12, 15, 9]
+```
+
+The number in square brackets is the **index**. It starts at 0 as well, so the last of three items is `temps[2]`. An index that does not exist ends in a panic.
+
+`{temps:?}` with `:?` shows the whole array. It is made for programmers who want a quick look inside.
+
+`for` goes through all the items:
+
+```
+let mut sum = 0;
+for t in [12, 15, 9] {
+    sum += t;
+}
+println!("{sum}");
+```
+```output
+36
+```
+
+With `let mut` you can replace an item: `temps[1] = 16;`. You cannot add or remove any.
+
+Two types are worth knowing. `[i32; 3]` is an array of three `i32` values. And an index has the type `usize`, a whole number that is never negative. `len()` gives you a `usize` too.
+--- example
+fn change(cents: i32) -> (i32, i32) {
+    (cents / 100, cents % 100)
+}
+
+fn main() {
+    let (euros, rest) = change(1250);
+    println!("{euros} euros, {rest} cents");
+
+    let mut steps = [4200, 6100, 5300];
+    steps[1] = 7000;
+    let mut total = 0;
+    for s in steps {
+        total += s;
+    }
+    println!("{steps:?} = {total}");
+}
+--- output
+12 euros, 50 cents
+[4200, 7000, 5300] = 16500
+--- mistakes
+**Counting from 1.** Three items have the positions 0, 1 and 2, so `temps[3]` is one too far. Here the compiler sees it and refuses. When the index is only known later, the program panics while it runs.
+
+```error
+let temps = [12, 15, 9];
+println!("{}", temps[3]);
+```
+
+**Using square brackets on a tuple.** It is `runner.0`, not `runner[0]`.
+
+**Mixing types in an array.** `[1, "two"]` does not compile. Values of different types belong in a tuple.
+
+**Showing an array with `{}`.** Empty braces are for values with one normal way to show them, such as numbers and text. For arrays and tuples, use `{:?}`.
+
+=== quiz rust-b09-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+fn main() {
+    let prices = [4, 8, 15];
+    println!("{} {}", prices[1], prices.len());
+}
+--- choices
+( ) 4 3
+:: Counting starts at 0. The 4 is `prices[0]`, and index 1 is the second item.
+(x) 8 3
+( ) 8 2
+:: 2 is the index of the last item. `len` gives the number of items, and that is one more.
+( ) 15 3
+:: The 15 is the third item, and its index is 2.
+--- explain
+The items have the positions 0, 1 and 2. `prices[1]` is the second one, 8. There are three items, so `len()` is 3.
+
+=== quiz rust-b09-q2
+type: output
+--- prompt
+What does this program show?
+--- code
+fn main() {
+    let (a, b) = (3, 7);
+    let (a, b) = (b, a);
+    println!("{a} {b}");
+}
+--- choices
+( ) 3 7
+:: The second `let` creates two new variables, and they get the old values the other way round.
+( ) 7 7
+:: You would get this from `a = b;` and then `b = a;`. Here the tuple on the right is finished before the new names get anything.
+( ) (7, 3)
+:: The brackets on the left take the tuple apart, so `a` and `b` each hold one number.
+(x) 7 3
+--- explain
+First Rust builds the tuple on the right from the old values: `(7, 3)`. Then the new `a` gets 7 and the new `b` gets 3. This is a short way to swap two values.
+
+=== quiz rust-b09-q3
+type: compiles
+outcome: compile-error
+match: E0277
+--- prompt
+Does this program compile?
+--- code
+fn main() {
+    let colors = ["red", "green", "blue"];
+    let position: i32 = 1;
+    println!("{}", colors[position]);
+}
+--- choices
+(x) No, an index must be a `usize`, not an `i32`
+( ) Yes, it shows green
+:: In many languages any whole number will do. Rust wants a `usize`, because a position can never be negative.
+( ) Yes, it shows red
+:: Index 1 is the second item, so it would not be red either. But this stops earlier: an `i32` cannot be an index.
+( ) No, an index must be a number and not a variable
+:: A variable is fine if it has the right type.
+--- explain
+Without the `: i32`, Rust would choose `usize` for `position` by itself, because it is used as an index. If you need another type in the rest of the program, convert it: `colors[position as usize]`.
+
+=== exercise rust-b09-x
+title: Coldest and warmest
+--- prompt
+A weather station measures the temperature five times a day. Write `extremes(temps)`. It gives back a tuple with the lowest and the highest value, in this order.
+
+For `[4, 9, 12, 7, 5]` the answer is `(4, 12)`. Remember that there are days with only minus degrees.
+--- starter
+fn extremes(temps: [i32; 5]) -> (i32, i32) {
+    // Find the lowest and the highest value
+    (0, 0)
+}
+
+fn main() {
+    let day = [4, 9, 12, 7, 5];
+    println!("{:?}", extremes(day));
+}
+--- hint
+Keep the lowest and the highest value so far in two variables. Go through the array and compare each temperature with both. What is a good value to start with?
+--- hint
+Start both variables with `temps[0]`. Then `if t < low { low = t; }` takes care of the lowest value, and a second `if` takes care of the highest.
+--- solution
+fn extremes(temps: [i32; 5]) -> (i32, i32) {
+    let mut low = temps[0];
+    let mut high = temps[0];
+    for t in temps {
+        if t < low {
+            low = t;
+        }
+        if t > high {
+            high = t;
+        }
+    }
+    (low, high)
+}
+
+fn main() {
+    let day = [4, 9, 12, 7, 5];
+    println!("{:?}", extremes(day));
+}
+--- tests
+@ Finds the lowest and the highest value
+println!("{:?}", extremes([4, 9, 12, 7, 5]));
+=> (4, 12)
+@ Works when it is below zero all day
+println!("{:?}", extremes([-3, -8, -1, -5, -4]));
+=> (-8, -1)
+@ Works when it gets colder all day
+println!("{:?}", extremes([9, 7, 5, 3, 1]));
+=> (1, 9)
+@ Works when nothing changes
+println!("{:?}", extremes([6, 6, 6, 6, 6]));
+=> (6, 6)
+--- explain
+Both variables start with the first temperature, a value that was really measured. If `high` started at 0, the highest value of a day with only minus degrees would come out as 0.

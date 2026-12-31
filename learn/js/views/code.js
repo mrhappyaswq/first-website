@@ -8,14 +8,7 @@ import { langReady, packExists } from '../downloads.js';
 import { ensureLanguage } from './download.js';
 import { makeConsole, describe } from '../console.js';
 import { makeZip } from '../zip.js';
-
-const KEYS = {
-  python: ': ( ) [ ] " \' = _ , . # { } + - * / % < > ! \\ @ & |',
-  java: '; ( ) { } [ ] " \' = < > . , + - * / % ! & | _ : ? @ \\',
-  cpp: '; ( ) { } [ ] < > " \' = & * : , . + - / % ! | _ # ? ~ ^ \\',
-  c: '; ( ) { } [ ] " \' = * & < > , . + - / % ! | _ # : ? ~ ^ \\',
-  rust: '; ( ) { } & : < > " \' = ! , . | _ # [ ] * + - / % ? \\',
-};
+import { symbolKeys } from '../keys.js';
 
 let ui = null;            // built once, then kept so the editor remembers its place
 let file = null;          // the open file. file.scratch means it is a snippet that has not been edited yet
@@ -68,15 +61,7 @@ export function openSnippet({ code, lang, title = 'snippet', stdin = '', expecte
 function drawHead() {
   clear(ui.name, h('span', { class: 'badge ' + file.lang }, LANGS[file.lang].badge), h('span', { class: 'file-name' }, file.name), icon('down', 18));
 }
-function drawKeys() {
-  const key = (label, act, extra = {}) => h('button', { class: 'key', onmousedown: e => e.preventDefault(), onclick: act, ...extra }, label);
-  const cmd = (name, ic, label) => key(icon(ic, 20), () => ui.editor.command(name), { 'aria-label': label });
-  clear(ui.keys,
-    h('div', { class: 'keys-scroll' }, cmd('indent', 'tab', 'Indent'), cmd('left', 'left', 'Move left'), cmd('right', 'right', 'Move right'),
-      KEYS[file.lang].split(' ').map(k => key(k, () => { ui.editor.type(k); })), cmd('undo', 'undo', 'Undo'), cmd('redo', 'redo', 'Redo')),
-    key(icon('keyboard', 22), () => ui.editor.blur(), { class: 'key key-fixed', 'aria-label': 'Hide keyboard' }),
-    key(icon('play', 20), () => { ui.editor.blur(); toggleRun(); }, { class: 'key key-fixed key-run', 'aria-label': 'Run' }));
-}
+const drawKeys = () => clear(ui.keys, symbolKeys(file.lang, ui.editor, toggleRun));
 function drawInput() {
   const online = LANGS[file.lang].online;
   ui.input.disabled = online;
@@ -95,6 +80,7 @@ function drawRun(running) {
 
 async function toggleRun() {
   if (isRunning()) { stop(); return; }
+  flush();                           // whatever the program does next, the code is safe
   showPanel('output');
   const job = file, lang = LANGS[job.lang];
   if (!lang.online && !langReady(job.lang) && !await ensureLanguage(job.lang)) return;

@@ -5,12 +5,19 @@ import { initDownloads } from './downloads.js';
 import * as today from './views/today.js';
 import * as code from './views/code.js';
 import * as settings from './views/settings.js';
+import * as learn from './views/learn.js';
+import * as lesson from './views/lesson.js';
+import * as solve from './views/solve.js';
+import * as practice from './views/practice.js';
+import * as mock from './views/mock.js';
 
 const TABS = [
   { id: 'today', name: 'Today', icon: 'today', view: today },
+  { id: 'learn', name: 'Learn', icon: 'learn', view: learn },
+  { id: 'practice', name: 'Practice', icon: 'practice', view: practice },
   { id: 'code', name: 'Code', icon: 'code', view: code },
 ];
-const EXTRA = { settings };
+const EXTRA = { settings, lesson, solve, mock, question: { render: practice.renderQuestion }, session: { render: practice.renderSession } };
 
 const view = h('main', { id: 'view', tabindex: '-1' });
 const bar = h('nav', { class: 'tabs', 'aria-label': 'Main' }, TABS.map(t =>
@@ -28,8 +35,13 @@ async function show() {
   if (here) places.set(here, view.scrollTop);
   closeSheet();
   leave?.(); leave = null; here = hash;
-  const page = await screen.render(rest);
-  if (here !== hash) { page.leave?.(); return; }        // another screen was opened meanwhile
+  let page;
+  try { page = await screen.render(rest); } catch (e) {
+    console.error(e);
+    page = { el: h('div', { class: 'page' }, h('header', { class: 'page-head' }, h('h1', {}, 'This page did not load')), h('p', {}, e.message), h('a', { class: 'btn', href: '#/today' }, 'Go to Today')), title: 'Problem' };
+  }
+  if (!page) return;                                     // the screen moved on by itself
+  if (here !== hash) { page.leave?.(); return; }         // another screen was opened meanwhile
   document.body.dataset.screen = name;
   view.className = page.fill ? 'fill' : '';
   clear(view, page.el);

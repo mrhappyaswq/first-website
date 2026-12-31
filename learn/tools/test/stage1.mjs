@@ -39,6 +39,10 @@ r = await run('leak = 1\nprint("set")');
 r = await run('print("leak" in globals())');
 check('each run starts clean', r.text.trim() === 'False', r.text);
 
+r = await run('import sys, io, os\nsys.stdout = io.StringIO()\nos.chdir("/")');
+r = await run('import os\nprint("visible", os.getcwd())');
+check('a program cannot break the next one', r.text.trim() === 'visible /home/user', r.text);
+
 r = await run('import asyncio\nasync def work(n, t):\n    await asyncio.sleep(t)\n    print("done", n)\n    return n\nasync def main():\n    return await asyncio.gather(work(1, .05), work(2, .01))\nprint(asyncio.run(main()))\nprint("after")');
 check('asyncio.run waits for its result', r.text.trim() === 'done 2\ndone 1\n[1, 2]\nafter', r.text);
 

@@ -28,7 +28,7 @@ await newFile('java');
 let r = await download('4.6 MB');
 check('Java: hello world', r.text.trim() === 'Hello, world!', r.text + r.foot);
 r = await run('import java.util.*;\n\npublic class Greeter {\n  public static void main(String[] args) {\n    Scanner in = new Scanner(System.in);\n    System.out.print("Name? ");\n    String name = in.nextLine();\n    System.out.println("Hi " + name);\n    int[] a = new int[2];\n    a[name.length()] = 1;\n  }\n}\n', 'Sam');
-check('Java: reads input, names the file after the class, explains the crash', r.text.includes('Name? Sam\nHi Sam') && r.text.includes('Index 3 out of bounds for length 2'), r.text + r.foot);
+check('Java: reads input, names the file after the class, explains the crash', r.text.includes('Name? Sam\nHi Sam') && r.text.includes('Index 3 out of bounds for length 2') && r.text.includes('at Greeter.main(Greeter.java:10)') && r.foot.includes('Go to line 10'), r.text + r.foot);
 r = await run('public class Main {\n  public static void main(String[] args) {\n    int x = 5\n  }\n}\n');
 check('Java: compile error with line', r.text.includes("';' expected") && r.foot.includes('did not compile') && r.foot.includes('Go to line 3'), r.text + r.foot);
 await setCode(page, 'public class Main {\n  public static void main(String[] args) {\n    while (true) { }\n  }\n}\n');

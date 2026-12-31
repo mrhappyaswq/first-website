@@ -1,0 +1,2204 @@
+C++ lessons, Beginner. The format is explained in tools/AUTHORING.md.
+
+=== lesson cpp-b01
+title: Your first program
+level: beginner
+topic: Basics
+minutes: 6
+summary: Show text on the screen and know what each line of a program is for.
+--- explain
+A **program** is a list of instructions. This is a whole C++ program. It shows one line of text:
+
+```
+#include <iostream>
+
+int main() {
+  std::cout << "The shop is open.\n";
+}
+```
+
+- `#include <iostream>` fetches the part of C++ that can show and read text.
+- `int main() { }` is where the program starts. Your instructions go between the curly brackets and run from top to bottom.
+- `std::cout` is the way to the screen. The arrows `<<` send whatever is on their right to it.
+- The quotes mark the start and end of the text. They are not shown.
+- `\n` starts a new line. Without it, the next text continues on the same line.
+- The semicolon `;` ends an instruction.
+
+Everything after `//` on a line is a **comment**, a note for people. C++ skips it:
+
+```
+// Greet the customer
+std::cout << "Hello!\n";  // skipped too
+```
+
+These lessons often show only a few lines, like the two above. They belong inside the curly brackets of `main`.
+
+Before anything runs, a tool called the **compiler** translates your whole program for the computer. If it cannot understand a line, it reports an error and nothing runs until you fix it.
+--- example
+#include <iostream>
+
+// A sign for the kitchen door
+int main() {
+  std::cout << "KITCHEN\n";
+  std::cout << "\n";
+  std::cout << "Soup today: ";
+  std::cout << "tomato\n";
+}
+--- output
+KITCHEN
+
+Soup today: tomato
+--- mistakes
+**Leaving out a semicolon.** The compiler stops with `expected ';' after expression` and points to the place where it is missing.
+
+```error
+std::cout << "One\n"
+std::cout << "Two\n";
+```
+
+**Leaving out `std::`.** The full name is `std::cout`. With only `cout`, the compiler says `use of undeclared identifier 'cout'`, which means "I do not know this name". The letters `std` are short for standard: the tools that come with C++ live under that name.
+
+**Writing `/n` instead of `\n`.** The slash has to lean the other way. With `/n` the program runs, but it shows the characters /n and does not start a new line.
+
+=== quiz cpp-b01-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+#include <iostream>
+
+int main() {
+  std::cout << "Red";
+  std::cout << "Green\n";
+  std::cout << "Blue\n";
+}
+--- choices
+( ) Red
+Green
+Blue
+:: A new instruction does not start a new line. Only `\n` does, and there is none after Red.
+( ) RedGreenBlue
+:: The `\n` after Green starts a new line, so Blue appears below.
+(x) RedGreen
+Blue
+( ) Red Green
+Blue
+:: C++ adds no space between two texts. If you want one, put it inside the quotes.
+--- explain
+`"Red"` has no `\n`, so Green continues on the same line. After Green there is a `\n`, so Blue starts on a new line.
+
+=== quiz cpp-b01-q2
+type: mcq
+--- prompt
+Which line shows the word Ready and then starts a new line?
+--- choices
+( ) `std::cout << "Ready/n";`
+:: The slash leans the wrong way. This shows the text Ready/n.
+( ) `std::cout << Ready\n;`
+:: Without quotes, the compiler looks for something named Ready and reports an error.
+( ) `std::cout << "Ready\n"`
+:: The semicolon at the end is missing, so this does not compile.
+(x) `std::cout << "Ready\n";`
+--- explain
+Text goes in quotes, `\n` goes inside the text, and a semicolon ends the instruction.
+
+=== exercise cpp-b01-x
+title: Print a train ticket
+--- prompt
+Write a program that shows exactly these four lines:
+
+```text
+* * * * * * * *
+Oslo to Bergen
+Seat 14, window
+* * * * * * * *
+```
+
+The first line is already there.
+--- starter
+#include <iostream>
+
+int main() {
+  std::cout << "* * * * * * * *\n";
+  // Add three more lines here
+
+}
+--- hint
+Each line of the ticket needs its own instruction. Copy the one that is there and change the text between the quotes.
+--- hint
+The second line of the ticket is `std::cout << "Oslo to Bergen\n";`. The other two look the same, with different text.
+--- solution
+#include <iostream>
+
+int main() {
+  std::cout << "* * * * * * * *\n";
+  std::cout << "Oslo to Bergen\n";
+  std::cout << "Seat 14, window\n";
+  std::cout << "* * * * * * * *\n";
+}
+--- tests
+@ Shows the whole ticket
+=> * * * * * * * *
+=> Oslo to Bergen
+=> Seat 14, window
+=> * * * * * * * *
+--- explain
+One long text with four `\n` in it would show the same ticket. One instruction per line is easier to read and to change.
+
+=== lesson cpp-b02
+title: Variables and types
+level: beginner
+topic: Variables and types
+minutes: 8
+summary: Keep numbers, characters and yes-or-no values under a name.
+--- explain
+A **variable** is a name for a value that your program keeps. In C++ every variable also has a **type**, which says what kind of value it can hold. Write the type, then the name, then the first value in curly brackets:
+
+```
+int seats{48};
+double price{3.5};
+char platform{'B'};
+bool late{false};
+```
+
+- `int` holds whole numbers.
+- `double` holds numbers with a decimal point.
+- `char` holds one character, in single quotes.
+- `bool` holds `true` or `false`. `std::cout` shows them as 1 and 0.
+
+You can send several things to `std::cout` in a row, such as a text and a variable:
+
+```
+int seats{48};
+std::cout << "Seats: " << seats << "\n";
+```
+
+Later, `=` gives a variable a new value. C++ works out the right side first, then stores the result:
+
+```
+int seats{48};
+seats = seats - 2;
+std::cout << seats << "\n";
+```
+```output
+46
+```
+
+With `auto`, the compiler chooses the type from the first value. `auto price{3.5};` creates a `double`. After that, the type never changes.
+
+You will also see `int seats = 48;`. That works too, but curly brackets are stricter. `int seats{7.5};` does not compile, while `int seats = 7.5;` drops the .5 and stores 7.
+--- example
+#include <iostream>
+
+int main() {
+  int stars{4};
+  double distance{2.5};
+  char room{'C'};
+  auto nights{3};
+
+  std::cout << "Stars: " << stars << "\n";
+  std::cout << "Room " << room << "\n";
+  std::cout << distance << " km to the sea\n";
+
+  nights = nights + 1;
+  std::cout << "Nights: " << nights << "\n";
+}
+--- output
+Stars: 4
+Room C
+2.5 km to the sea
+Nights: 4
+--- mistakes
+**Reading a variable that never got a value.** `int total;` creates the variable but stores nothing in it. Reading it now is **undefined behavior**: C++ makes no promise about what happens. You may see a strange number, or a different one each time. Write `int total{};` to start at 0.
+
+```ub
+int total;
+std::cout << total << "\n";
+```
+
+**Writing the type a second time.** A line with a type creates a new variable, and here the name is already taken. To change a value, write `age = 35;` without the type.
+
+```error
+int age{34};
+int age{35};
+```
+
+**Using double quotes for a `char`.** `char room{"C"};` does not compile. Double quotes make text. Single quotes make one character: `'C'`.
+
+=== quiz cpp-b02-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+#include <iostream>
+
+int main() {
+  int liters = 7.9;
+  std::cout << liters << "\n";
+}
+--- choices
+( ) 7.9
+:: The type decides what fits. An `int` has no place for the part after the point.
+(x) 7
+( ) 8
+:: C++ does not round here. It drops everything after the point.
+( ) It does not compile
+:: That happens with curly brackets, as in `int liters{7.9};`. With `=`, C++ accepts the line and drops the .9.
+--- explain
+An `int` holds only whole numbers, so 7.9 becomes 7. Many compilers show a warning about it. With curly brackets this quiet loss becomes an error, and that is why these lessons use them.
+
+=== quiz cpp-b02-q2
+type: blank
+--- prompt
+Fill in the blank so that the temperature changes and the program shows 21.
+--- code
+int temperature{18};
+____ = 21;
+std::cout << temperature << "\n";
+--- accept
+temperature
+--- output
+21
+--- wrong
+int temperature
+:: With the type in front, this line tries to create a second variable with the same name. The compiler reports a redefinition.
+auto temperature
+:: `auto` creates a new variable too, and the name is already taken.
+Temperature
+:: Capital letters matter. There is no variable called `Temperature`.
+--- explain
+The type is only written once, when the variable is created. After that, the name alone is enough.
+
+=== quiz cpp-b02-q3
+type: mcq
+output: 2
+--- prompt
+What happens in the second line?
+
+```
+auto count{5};
+count = 2.8;
+```
+--- choices
+( ) `count` becomes 2.8, because `auto` adapts to each new value
+:: `auto` looks only at the first value. From then on the type is fixed, and here it is `int`.
+( ) `count` becomes 3, because C++ rounds
+:: Turning a `double` into an `int` never rounds. It drops the part after the point.
+( ) It creates a second variable that is also called `count`
+:: Creating a variable needs a type or `auto` in front. This line has neither, so it changes the variable that exists.
+(x) `count` becomes 2, because its type is `int`
+--- verify
+auto count{5};
+count = 2.8;
+std::cout << count << "\n";
+--- explain
+The first value, 5, is a whole number, so `count` is an `int` from then on. Storing 2.8 in an `int` keeps only the 2.
+
+=== exercise cpp-b02-x
+title: One life less
+--- prompt
+A game has a player called `K`, a score of `12.5` and `3` lives. Create one variable for each, with a type that fits.
+
+Then the player loses a life. Change that variable, do not create a new one. At the end, show the values from your variables:
+
+```text
+Player K
+Score: 12.5
+Lives: 2
+```
+--- starter
+#include <iostream>
+
+int main() {
+  // Create three variables
+
+  // The player loses a life
+
+  std::cout << "Player \n";
+}
+--- hint
+Look at the three values: a single character, a number with a decimal point, and a whole number. Each kind has its own type.
+--- hint
+To take one life away, use the old value on the right side: `lives = lives - 1;`
+--- hint
+A line can mix text and variables: `std::cout << "Player " << player << "\n";`
+--- solution
+#include <iostream>
+
+int main() {
+  char player{'K'};
+  double score{12.5};
+  int lives{3};
+
+  lives = lives - 1;
+
+  std::cout << "Player " << player << "\n";
+  std::cout << "Score: " << score << "\n";
+  std::cout << "Lives: " << lives << "\n";
+}
+--- tests
+@ Shows the player, the score and the lives
+=> Player K
+=> Score: 12.5
+=> Lives: 2
+
+=== lesson cpp-b03
+title: Numbers
+level: beginner
+topic: Numbers
+minutes: 8
+summary: Calculate, share things out evenly, and avoid the whole-number division trap.
+--- explain
+C++ calculates with `+`, `-`, `*` (times) and `/` (divided by).
+
+Division has a surprise. When both numbers are `int`, the result is an `int` too. The part after the point is dropped, not rounded.
+
+The sign `%` gives the **remainder**, which is what is left over:
+
+```
+std::cout << 17 / 5 << "\n";
+std::cout << 17 % 5 << "\n";
+```
+```output
+3
+2
+```
+
+Think of 17 eggs and boxes that hold 5. You fill 3 boxes, and 2 eggs are left.
+
+If at least one of the two numbers is a `double`, the result is a `double` and keeps the part after the point:
+
+```
+std::cout << 17 / 5.0 << "\n";
+```
+```output
+3.4
+```
+
+When both are `int` variables, turn one of them into a `double` first. Changing the type of a value like this is called a **cast**:
+
+```
+int eggs{17};
+int box{5};
+std::cout << static_cast<double>(eggs) / box;
+```
+```output
+3.4
+```
+
+`*`, `/` and `%` come before `+` and `-`. Signs of the same rank go from left to right. Round brackets change the order: `(2 + 3) * 4` is 20.
+
+`std::cout` shows at most 6 digits of a `double`, so `10 / 3.0` appears as 3.33333.
+--- example
+#include <iostream>
+
+int main() {
+  int cookies{23};
+  int friends{4};
+
+  int each{cookies / friends};
+  std::cout << "Each gets " << each << "\n";
+
+  int left{cookies % friends};
+  std::cout << "Left over: " << left << "\n";
+
+  std::cout << "Exact share: ";
+  std::cout << cookies / 4.0 << "\n";
+}
+--- output
+Each gets 5
+Left over: 3
+Exact share: 5.75
+--- mistakes
+**Expecting a fraction from two whole numbers.** Storing the result in a `double` does not help, because the division is done before the result is stored. Write `1 / 2.0` instead.
+
+```
+double half = 1 / 2;
+std::cout << half << "\n";
+```
+```output
+0
+```
+
+**Casting too late.** `static_cast<double>(7 / 2)` is 3, because `7 / 2` is worked out first. Put only one of the numbers in the brackets: `static_cast<double>(7) / 2`.
+
+**Dividing by zero.** With whole numbers, `x / 0` and `x % 0` are undefined behavior, and the program often crashes. Make sure that the number on the right cannot be 0.
+
+=== quiz cpp-b03-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+#include <iostream>
+
+int main() {
+  std::cout << 2 + 11 % 4 * 3 << "\n";
+}
+--- choices
+(x) 11
+( ) 8
+:: This mixes up `%` and `/`. `11 / 4` is 2, but `11 % 4` is what is left over: 3.
+( ) 3
+:: This starts with `2 + 11`. But `%` and `*` come before `+`.
+( ) 13
+:: This starts with `4 * 3`. But `%` and `*` have the same rank, so they go from left to right.
+--- explain
+First `11 % 4` is 3, because 4 fits into 11 twice and 3 is left. Then `3 * 3` is 9. The `+` comes last: `2 + 9` is 11.
+
+=== quiz cpp-b03-q2
+type: mcq
+output: 2 6 6.25 8
+--- prompt
+An album has space for 8 photos on each page. You have 50 photos and fill page after page. Which expression gives the number of photos on the last page?
+--- choices
+( ) `50 / 8`
+:: That is 6, the number of pages that are completely full.
+( ) `50 / 8.0`
+:: That is 6.25. It says how many pages you need, but not how many photos are left for the last one.
+(x) `50 % 8`
+( ) `8 % 50`
+:: The order matters. 50 does not fit into 8 even once, so all 8 are left over.
+--- verify
+std::cout << 50 % 8 << " " << 50 / 8 << " ";
+std::cout << 50 / 8.0 << " " << 8 % 50 << "\n";
+--- explain
+Six full pages hold 48 photos, and 2 are left. That is the remainder, and `%` gives it to you.
+
+=== quiz cpp-b03-q3
+type: output
+--- prompt
+Four games brought 19 points. What does this program show?
+--- code
+#include <iostream>
+
+int main() {
+  int sum{19};
+  int n{4};
+  std::cout << static_cast<double>(sum / n);
+  std::cout << "\n";
+}
+--- choices
+( ) 4.75
+:: The cast comes too late. The division in the brackets is done first, with two whole numbers.
+( ) 4.0
+:: The value is a `double`, but `std::cout` does not show zeros at the end.
+( ) 5
+:: Whole-number division never rounds up. It drops the part after the point.
+(x) 4
+--- explain
+`sum / n` divides two `int` values, so it is 4. Turning 4 into a `double` cannot bring the .75 back. `static_cast<double>(sum) / n` would show 4.75.
+
+=== exercise cpp-b03-x
+title: Count the coin jar
+--- prompt
+A jar holds 287 cents. Show the whole euros, the cents that are left over, and the exact amount in euros:
+
+```text
+Euros: 2
+Cents: 87
+Exact: 2.87
+```
+
+Calculate all three from the variable `cents`. The program must still be right when that number changes.
+--- starter
+#include <iostream>
+
+int main() {
+  int cents{287};
+
+  std::cout << "Euros: " << cents << "\n";
+}
+--- hint
+One euro is 100 cents. How often does 100 fit into `cents`, and what is left over?
+--- hint
+`cents / 100` gives the whole euros, and `cents % 100` gives the rest.
+--- hint
+For the exact amount, one of the two numbers has to be a `double`. You can write 100 as `100.0`.
+--- solution
+#include <iostream>
+
+int main() {
+  int cents{287};
+
+  std::cout << "Euros: " << cents / 100 << "\n";
+  std::cout << "Cents: " << cents % 100 << "\n";
+  std::cout << "Exact: " << cents / 100.0 << "\n";
+}
+--- tests
+@ Shows euros, cents and the exact amount
+=> Euros: 2
+=> Cents: 87
+=> Exact: 2.87
+--- explain
+The same two numbers are divided twice, with different results. `100` is an `int`, so the cents are dropped. `100.0` is a `double`, so they stay.
+
+=== lesson cpp-b04
+title: Text with std::string
+level: beginner
+topic: Strings
+minutes: 9
+summary: Store text, join it, measure it, and pick out single characters.
+--- explain
+Text has the type `std::string`. It comes from another part of C++, so the file needs one more `#include`:
+
+```
+#include <iostream>
+#include <string>
+
+int main() {
+  std::string name{"Timo"};
+  std::cout << "Hi, " << name << "!\n";
+}
+```
+
+`+` joins two texts into a new one. `+=` adds more to the end of a string that you have:
+
+```
+std::string first{"Timo"};
+std::string full{first + " " + "Haddad"};
+full += "!";
+std::cout << full << "\n";
+```
+```output
+Timo Haddad!
+```
+
+Each character has a position, its **index**. Counting starts at 0:
+
+```text
+character  T i m o
+index      0 1 2 3
+```
+
+So `first[0]` is the first character.
+
+A dot asks a string for something:
+
+- `first.size()` is the number of characters, here 4. Spaces count too.
+- `first[first.size() - 1]` is therefore the last character.
+- `full.substr(5, 3)` is a piece of the text: start at index 5 and take 3 characters. Here that is `Had`.
+
+To join a number, turn it into text first: `"Room " + std::to_string(12)`.
+--- example
+#include <iostream>
+#include <string>
+
+int main() {
+  std::string city{"Lisbon"};
+  std::string country{"Portugal"};
+  int year{2031};
+
+  std::string label{city + ", " + country};
+  std::cout << label << "\n";
+  std::cout << "Size: " << label.size() << "\n";
+
+  std::cout << "Initial: " << city[0] << "\n";
+  std::string code{country.substr(0, 3)};
+  std::cout << "Code: " << code << "\n";
+
+  label += " " + std::to_string(year);
+  std::cout << label << "\n";
+}
+--- output
+Lisbon, Portugal
+Size: 16
+Initial: L
+Code: Por
+Lisbon, Portugal 2031
+--- mistakes
+**Using `size()` as the last index.** Counting starts at 0, so a word with 5 letters has the indexes 0 to 4. The last one is `size() - 1`. An empty text has no last character at all.
+
+```
+std::string word{"lemon"};
+std::cout << word[word.size() - 1] << "\n";
+```
+```output
+n
+```
+
+**Joining a number with `+`.** `"Room " + 12` does not make Room 12. It skips 12 characters ahead and lands outside the text, which is undefined behavior. Use `std::to_string(12)`.
+
+```ub
+std::string sign{"Room " + 12};
+```
+
+**Joining two quoted texts.** `"good " + "night"` does not compile. At least one side of the `+` must be a `std::string`, such as a variable. Text in quotes is a simpler, older kind of text that cannot be joined on its own.
+
+=== quiz cpp-b04-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+#include <iostream>
+#include <string>
+
+int main() {
+  std::string word{"marble"};
+  std::cout << word[2];
+  std::cout << word[word.size() - 1] << "\n";
+}
+--- choices
+( ) al
+:: This counts the positions from 1. In C++ the first character has index 0.
+( ) rl
+:: The first letter is right. But `size()` is 6, and index 5 is the e, not the l.
+(x) re
+( ) ae
+:: The last letter is right. But index 2 is the third character, because the first one has index 0.
+--- explain
+The indexes are m 0, a 1, r 2, b 3, l 4, e 5. So `word[2]` is r. The size is 6, so the second part reads index 5, which is e.
+
+=== quiz cpp-b04-q2
+type: mcq
+output: Table 7
+--- prompt
+There is a variable `int number{7};`. Which line creates the text `Table 7`?
+--- choices
+( ) `std::string s{"Table " + number};`
+:: This does not turn the number into text. It skips 7 characters ahead and ends up outside the text.
+(x) `std::string s{"Table " + std::to_string(number)};`
+( ) `std::string s{"Table " + "number"};`
+:: Two quoted texts cannot be joined with `+`. And in quotes, number is only a word, not the variable.
+( ) `std::string s{"Table " << number << "\n"};`
+:: `<<` sends things to `std::cout`. It does not build a string.
+--- verify
+int number{7};
+std::string s{"Table " + std::to_string(number)};
+std::cout << s << "\n";
+--- explain
+`std::to_string(number)` is the text `7`. Now both sides are texts, and one of them is a `std::string`, so `+` joins them.
+
+=== quiz cpp-b04-q3
+type: output
+--- prompt
+What does this program show?
+--- code
+#include <iostream>
+#include <string>
+
+int main() {
+  std::string a{"4"};
+  std::string b{"2"};
+  a += b;
+  std::cout << a + b << "\n";
+}
+--- choices
+(x) 422
+( ) 8
+:: In quotes, 4 and 2 are texts, not numbers. For texts, `+` and `+=` join instead of adding.
+( ) 42
+:: `a += b` already makes `a` the text 42. Then `a + b` adds one more 2.
+( ) 4 2 2
+:: Joining puts nothing between the parts. A space would have to be one of the texts.
+--- explain
+`a += b` changes `a` from 4 to 42. The last line joins 42 and 2, which gives 422.
+
+=== exercise cpp-b04-x
+title: Build a username
+--- prompt
+Build a username from the three variables: the first three letters of the first name, an underscore, the last name, and the year. Then show how long it is:
+
+```text
+Ama_Okafor1998
+Length: 14
+```
+
+Use the variables, so that the program also works for other names.
+--- starter
+#include <iostream>
+#include <string>
+
+int main() {
+  std::string first{"Amara"};
+  std::string last{"Okafor"};
+  int year{1998};
+
+  std::string username{first};
+
+  std::cout << username << "\n";
+}
+--- hint
+You need three tools from this lesson: `substr` for a piece of a text, `+` for joining, and `std::to_string` for the number.
+--- hint
+The first three letters are `first.substr(0, 3)`. Start with that, then join `"_"` and `last`.
+--- hint
+Add the year at the end with `username += std::to_string(year);`. The length is `username.size()`.
+--- solution
+#include <iostream>
+#include <string>
+
+int main() {
+  std::string first{"Amara"};
+  std::string last{"Okafor"};
+  int year{1998};
+
+  std::string username{first.substr(0, 3)};
+  username += "_" + last;
+  username += std::to_string(year);
+
+  std::cout << username << "\n";
+  std::cout << "Length: " << username.size();
+  std::cout << "\n";
+}
+--- tests
+@ Shows the username and its length
+=> Ama_Okafor1998
+=> Length: 14
+
+=== lesson cpp-b05
+title: Reading input
+level: beginner
+topic: Basics
+minutes: 9
+summary: Let the person who runs your program type numbers and text.
+--- explain
+So far, your programs do the same thing every time. With `std::cin` they can use what somebody types:
+
+```
+int age{};
+std::cout << "How old are you?\n";
+std::cin >> age;
+std::cout << "Next year: " << age + 1 << "\n";
+```
+
+The arrows show where the data goes. `std::cout <<` sends it out to the screen. `std::cin >>` brings it into the variable.
+
+The type of the variable decides what is read. An `int` takes a whole number, a `double` takes a number that may have a decimal point, and a `std::string` takes one word.
+
+It is only one word because `>>` skips spaces and line breaks at the start, and then stops at the next one. For a whole line with all its spaces, use `std::getline`:
+
+```
+std::string name;
+std::getline(std::cin, name);
+```
+
+A `std::string` without a first value starts empty, so `std::string name;` is fine.
+
+You can mix both ways, but there is a catch. `>>` stops after the number and leaves the line break waiting. A `std::getline` that follows finds that line break at once and gives you an empty text. Add `std::ws`, short for white space, to skip it:
+
+```
+int tickets{};
+std::string film;
+std::cin >> tickets;
+std::getline(std::cin >> std::ws, film);
+```
+--- example
+#include <iostream>
+#include <string>
+
+int main() {
+  std::string name;
+  std::cout << "Your full name?\n";
+  std::getline(std::cin, name);
+
+  int born{};
+  std::cout << "Year of birth?\n";
+  std::cin >> born;
+
+  std::string city;
+  std::cout << "Your city?\n";
+  std::getline(std::cin >> std::ws, city);
+
+  std::cout << name << " from " << city;
+  std::cout << " turns " << 2040 - born;
+  std::cout << " in 2040.\n";
+}
+--- input
+Ida Lund
+1994
+New York
+--- output
+Your full name?
+Year of birth?
+Your city?
+Ida Lund from New York turns 46 in 2040.
+--- mistakes
+**Using `>>` for text with spaces.** If somebody types New York, `std::cin >> city` reads only New. The word York keeps waiting, and the next read gets it by surprise. Use `std::getline` for names, titles and sentences.
+
+**Turning the arrows around.** Input flows from `std::cin` into the variable, so the arrows point to the variable: `std::cin >> age`.
+
+```error
+int age{};
+std::cin << age;
+```
+
+**Expecting letters to become a number.** If somebody types ten where an `int` is expected, the read fails. The variable becomes 0, and every later read does nothing. Type digits when the program wants a number.
+--- note
+In this app, the answers are ready before the program starts. The Run button on this page uses the program input shown above. In the editor, write your own answers in the Input tab, one per line, and then press Run. The program gets them one by one when it asks.
+
+=== quiz cpp-b05-q1
+type: output
+--- prompt
+Somebody types `New York`. What does this program show?
+--- code
+#include <iostream>
+#include <string>
+
+int main() {
+  std::string city;
+  std::cin >> city;
+  std::cout << "Off to " << city << "!\n";
+}
+--- input
+New York
+--- choices
+( ) Off to New York!
+:: `>>` stops at the first space. Only `std::getline` reads the whole line.
+(x) Off to New!
+( ) Off to York!
+:: `>>` reads the first word, not the last one. York waits for the next read.
+( ) Off to NewYork!
+:: `>>` does not remove the space and go on. It stops there.
+--- explain
+For text, `>>` reads one word. The space after New ends the word, so `city` is New. The rest of the line is still waiting.
+
+=== quiz cpp-b05-q2
+type: output
+--- prompt
+Somebody types `3`, and on the next line `blue`. What does this program show?
+--- code
+#include <iostream>
+#include <string>
+
+int main() {
+  int count{};
+  std::string color;
+  std::cin >> count;
+  std::getline(std::cin, color);
+  std::cout << count << " [" << color << "]\n";
+}
+--- input
+3
+blue
+--- choices
+( ) 3 [blue]
+:: After the 3, the line break is still waiting. `std::getline` reads up to a line break, so it stops at once, before it reaches blue.
+( ) 3 [3]
+:: The 3 is already taken out of the input. Nothing is read twice.
+( ) It stops with an error
+:: An empty line is a normal line, so there is no error. That makes this mistake hard to notice.
+(x) 3 []
+--- explain
+`>>` takes the 3 and leaves the line break behind it. `std::getline` reads the rest of that first line, which is empty. The fix is `std::getline(std::cin >> std::ws, color);`.
+
+=== quiz cpp-b05-q3
+type: mcq
+--- prompt
+Which line reads a whole line, spaces included, into the string `title`?
+--- choices
+(x) `std::getline(std::cin, title);`
+( ) `std::cin >> title;`
+:: This reads one word. It stops at the first space.
+( ) `std::getline(title, std::cin);`
+:: The order is the other way around: first where to read from, then where to put the text.
+( ) `title = std::getline(std::cin);`
+:: `std::getline` puts the text into a variable that you name in the brackets. It does not hand it over with `=`.
+--- explain
+`std::getline` needs two things in its brackets: where to read from, and the string that gets the text.
+
+=== exercise cpp-b05-x
+title: Cinema receipt
+--- prompt
+Write a program that reads three lines: the number of tickets, the title of a film, and the price of one ticket. For the input
+
+```text
+2
+The Quiet Moon
+9.5
+```
+
+it shows this one line:
+
+```text
+2 x The Quiet Moon: 19 euros
+```
+
+Show nothing else, so do not print any questions.
+--- starter
+#include <iostream>
+#include <string>
+
+int main() {
+  int tickets{};
+  std::string film;
+  double price{};
+
+  std::cin >> tickets;
+
+  std::cout << tickets << " x \n";
+}
+--- hint
+The title can have several words. Which of the two ways to read takes a whole line?
+--- hint
+When you read the title, the line break after the number of tickets is still waiting. `std::ws` skips it.
+--- hint
+Read the title with `std::getline(std::cin >> std::ws, film);` and the price with `std::cin >> price;`. The total is `tickets * price`.
+--- solution
+#include <iostream>
+#include <string>
+
+int main() {
+  int tickets{};
+  std::string film;
+  double price{};
+
+  std::cin >> tickets;
+  std::getline(std::cin >> std::ws, film);
+  std::cin >> price;
+
+  std::cout << tickets << " x " << film;
+  std::cout << ": " << tickets * price;
+  std::cout << " euros\n";
+}
+--- tests
+@ Two tickets for a film with a long title
+< 2
+< The Quiet Moon
+< 9.5
+=> 2 x The Quiet Moon: 19 euros
+@ A title with one word, and a price with cents
+< 3
+< Drift
+< 7.25
+=> 3 x Drift: 21.75 euros
+@ No tickets at all
+< 0
+< A Long Way Home
+< 12
+=> 0 x A Long Way Home: 0 euros
+--- explain
+An `int` times a `double` is a `double`, so the cents are kept. The price needs no `std::ws`, because `>>` skips line breaks by itself before it reads.
+
+=== lesson cpp-b06
+title: Making decisions with if
+level: beginner
+topic: Conditions
+minutes: 8
+summary: Run different code depending on a comparison.
+--- explain
+An `if` runs a block of code only when its **condition** is true. The condition goes in round brackets:
+
+```
+int battery{15};
+if (battery < 20) {
+  std::cout << "Please charge me.\n";
+}
+```
+
+These signs compare two values. The result is always `true` or `false`:
+
+| Sign | Meaning |
+| --- | --- |
+| `==` | equal |
+| `!=` | not equal |
+| `<` and `>` | less than, greater than |
+| `<=` and `>=` | at most, at least |
+
+`==` also compares a `std::string` with a text: `if (city == "Oslo")`.
+
+`else` says what to do otherwise. `else if` puts another question in between:
+
+```
+int score{72};
+if (score >= 90) {
+  std::cout << "Gold\n";
+} else if (score >= 60) {
+  std::cout << "Silver\n";
+} else {
+  std::cout << "Bronze\n";
+}
+```
+```output
+Silver
+```
+
+C++ goes through the questions from top to bottom and runs only the first block that fits. It skips the rest, even if another question would fit too. So the order matters: here, the hardest one to reach comes first.
+--- example
+#include <iostream>
+
+int main() {
+  int wind{62};
+  std::cout << "Wind: " << wind << " km/h\n";
+
+  if (wind >= 75) {
+    std::cout << "Stay inside.\n";
+  } else if (wind >= 50) {
+    std::cout << "Bring in the chairs.\n";
+  } else if (wind >= 20) {
+    std::cout << "Good for kites.\n";
+  } else {
+    std::cout << "A calm day.\n";
+  }
+
+  if (wind % 2 == 0) {
+    std::cout << "62 is an even number.\n";
+  }
+}
+--- output
+Wind: 62 km/h
+Bring in the chairs.
+62 is an even number.
+--- mistakes
+**Writing `=` instead of `==`.** One `=` stores a value. So `lives = 3` changes `lives`, and the result, 3, is used as the condition. Every number except 0 counts as true, so the block always runs. Many compilers warn about it.
+
+```
+int lives{1};
+if (lives = 3) {
+  std::cout << "Lives: " << lives << "\n";
+}
+```
+```output
+Lives: 3
+```
+
+**A semicolon after the condition.** In `if (age >= 18);` the semicolon ends the `if`. The block below no longer belongs to it and always runs.
+
+**Leaving out the curly brackets.** Then only the next instruction belongs to the `if`, no matter how far the other lines are moved in. Write the brackets every time, even for one line.
+
+=== quiz cpp-b06-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+#include <iostream>
+
+int main() {
+  int points{95};
+  if (points >= 50) {
+    std::cout << "Passed\n";
+  } else if (points >= 90) {
+    std::cout << "Excellent\n";
+  } else {
+    std::cout << "Try again\n";
+  }
+}
+--- choices
+( ) Excellent
+:: 95 fits here too, but C++ never gets to this question. The one above already fits.
+( ) Passed
+Excellent
+:: Only one block of such a chain runs. After Passed, the rest is skipped.
+(x) Passed
+( ) Try again
+:: The `else` block runs only when no question above it fits.
+--- explain
+`points >= 50` is asked first, and 95 fits, so Passed is shown and the chain ends. To make Excellent possible, ask `points >= 90` first.
+
+=== quiz cpp-b06-q2
+type: output
+--- prompt
+Look closely at the brackets. What does this program show?
+--- code
+#include <iostream>
+
+int main() {
+  int coins{2};
+  if (coins > 5)
+    std::cout << "Rich\n";
+    std::cout << "Go shopping\n";
+  std::cout << "Bye\n";
+}
+--- choices
+(x) Go shopping
+Bye
+( ) Bye
+:: Go shopping looks as if it belongs to the `if`. But without curly brackets, only the one instruction after the condition does.
+( ) Rich
+Go shopping
+Bye
+:: `2 > 5` is false, so the line with Rich is skipped.
+( ) Rich
+Bye
+:: `2 > 5` is false, so Rich is skipped. And there is no `else` here, so Go shopping is not the other choice.
+--- explain
+There are no curly brackets, so only the line with Rich belongs to the `if`. C++ ignores the spaces at the start of a line. The other two lines always run.
+
+=== quiz cpp-b06-q3
+type: blank
+--- prompt
+Fill in the blank so that the program compares the answer with 42.
+--- code
+int answer{41};
+if (answer ____ 42) {
+  std::cout << "Right\n";
+} else {
+  std::cout << "Not quite\n";
+}
+--- accept
+==
+--- output
+Not quite
+--- wrong
+=
+:: One `=` stores 42 in `answer`. The result is not 0, so it counts as true, and every answer would be Right.
+===
+:: Some other languages have three equal signs. C++ has two.
+!=
+:: This means "not equal", so it would say Right for every wrong answer.
+--- explain
+Two equal signs ask a question: are both sides equal? One equal sign gives an order: store this value.
+
+=== exercise cpp-b06-x
+title: The price of a parcel
+--- prompt
+A parcel service charges by weight:
+
+- up to 2 kg: 5 euros
+- up to 10 kg: 9 euros
+- up to 30 kg: 17 euros
+- more than 30 kg: it does not take the parcel
+
+Read the weight in kg. It can have a decimal point. Show the price, such as `9 euros`, or `Too heavy`.
+
+"Up to" includes the limit: a parcel of exactly 2 kg costs 5 euros.
+--- starter
+#include <iostream>
+
+int main() {
+  double weight{};
+  std::cin >> weight;
+
+  // Choose the price
+  std::cout << "5 euros\n";
+}
+--- hint
+Ask about the smallest limit first. The first question that fits decides.
+--- hint
+Exactly 2 kg still counts as up to 2 kg, so the sign is `<=` and not `<`.
+--- hint
+After `if (weight <= 2)` comes `else if (weight <= 10)`, then one more like it. The last part is an `else` without a question.
+--- solution
+#include <iostream>
+
+int main() {
+  double weight{};
+  std::cin >> weight;
+
+  if (weight <= 2) {
+    std::cout << "5 euros\n";
+  } else if (weight <= 10) {
+    std::cout << "9 euros\n";
+  } else if (weight <= 30) {
+    std::cout << "17 euros\n";
+  } else {
+    std::cout << "Too heavy\n";
+  }
+}
+--- tests
+@ A letter
+< 0.3
+=> 5 euros
+@ Exactly 2 kg
+< 2
+=> 5 euros
+@ A little more than 2 kg
+< 2.1
+=> 9 euros
+@ Exactly 10 kg
+< 10
+=> 9 euros
+@ Exactly 30 kg
+< 30
+=> 17 euros
+@ Too much
+< 30.5
+=> Too heavy
+--- explain
+`weight <= 10` is only asked when the first question did not fit. So it already means "more than 2 and at most 10", and you do not have to write both limits.
+
+=== lesson cpp-b07
+title: Combining conditions, and switch
+level: beginner
+topic: Conditions
+minutes: 10
+summary: Ask several questions at once, and choose from a list of fixed values.
+--- explain
+Three signs build bigger conditions from smaller ones:
+
+- `a && b` means **and**. It is true when both sides are true.
+- `a || b` means **or**. It is true when at least one side is true.
+- `!a` means **not**. It turns true into false, and false into true.
+
+```
+int hour{14};
+bool holiday{false};
+if (hour >= 9 && hour < 18 && !holiday) {
+  std::cout << "The library is open.\n";
+}
+```
+
+If you mix `&&` and `||`, use round brackets to show what belongs together.
+
+C++ goes from left to right and stops as soon as the answer is clear. In `people > 0 && cakes / people > 2`, the division never happens when `people` is 0. The left side protects the right side.
+
+A `switch` compares one value with a list of fixed values:
+
+```
+char size{'M'};
+switch (size) {
+  case 'S':
+    std::cout << "Small\n";
+    break;
+  case 'M':
+    std::cout << "Medium\n";
+    break;
+  default:
+    std::cout << "No such size\n";
+}
+```
+```output
+Medium
+```
+
+C++ jumps to the `case` that matches and runs from there. `break` leaves the `switch`. `default` is for every other value. Several `case` lines in a row can share the same code.
+
+A `switch` works with whole numbers and single characters, but not with `double` or `std::string`.
+--- example
+#include <iostream>
+
+int main() {
+  char button{'C'};
+  int water{300};
+  bool milk{true};
+
+  if (water < 150 || !milk) {
+    std::cout << "Please refill.\n";
+  } else {
+    std::cout << "Ready.\n";
+  }
+
+  switch (button) {
+    case 'E':
+      std::cout << "One espresso\n";
+      break;
+    case 'L':
+    case 'C':
+      std::cout << "Coffee with milk\n";
+      break;
+    default:
+      std::cout << "Unknown button\n";
+  }
+}
+--- output
+Ready.
+Coffee with milk
+--- mistakes
+**Forgetting `break`.** Then C++ does not stop at the end of the `case`. It runs on into the next one.
+
+```
+int floor{1};
+switch (floor) {
+  case 1:
+    std::cout << "Lobby\n";
+  case 2:
+    std::cout << "Offices\n";
+}
+```
+```output
+Lobby
+Offices
+```
+
+**Writing `0 < x < 10`.** C++ works out `0 < x` first. The result is true or false, which counts as 1 or 0, and both are less than 10. So the whole condition is always true. Write `x > 0 && x < 10`.
+
+**Writing `day == 6 || 7`.** This asks "is `day` equal to 6, or is 7 true?" Every number except 0 counts as true, so the answer is always yes. Write `day == 6 || day == 7`.
+
+=== quiz cpp-b07-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+#include <iostream>
+
+int main() {
+  int place{2};
+  switch (place) {
+    case 1:
+      std::cout << "gold ";
+      break;
+    case 2:
+      std::cout << "silver ";
+    case 3:
+      std::cout << "bronze ";
+      break;
+    default:
+      std::cout << "nothing ";
+  }
+  std::cout << "end\n";
+}
+--- choices
+( ) silver end
+:: The next `case` does not end the one before it. Only `break` does, and `case 2` has none.
+( ) silver bronze nothing end
+:: C++ does run on after silver, but the `break` after bronze stops it there.
+( ) bronze end
+:: C++ starts at the `case` that matches, so silver is shown too.
+(x) silver bronze end
+--- explain
+C++ jumps to `case 2` and shows silver. There is no `break`, so it continues into `case 3` and shows bronze. That `break` leaves the `switch`, and the last line runs as always.
+
+=== quiz cpp-b07-q2
+type: blank
+--- prompt
+The alarm should ring only on a workday that is not a holiday. Fill in the blank.
+--- code
+bool workday{true};
+bool holiday{true};
+if (workday ____ !holiday) {
+  std::cout << "Alarm at 7\n";
+} else {
+  std::cout << "Sleep in\n";
+}
+--- accept
+&&
+and
+--- output
+Sleep in
+--- wrong
+||
+:: With "or", one true side is enough. It is a workday, so the alarm would ring on a holiday too.
+&
+:: You get the same result here, but a single `&` is meant for the bits of whole numbers. It always looks at both sides, so the left side cannot protect the right side.
+--- explain
+Both things must be true: it is a workday, and it is not a holiday. `!holiday` is false here, so the whole condition is false.
+
+=== quiz cpp-b07-q3
+type: mcq
+output: 7 100 100 5
+--- prompt
+Which condition is true for the ages 13 to 19, including both, and for no other age?
+--- choices
+( ) `13 <= age <= 19`
+:: C++ works out `13 <= age` first. That counts as 1 or 0, and both are at most 19, so this is always true.
+(x) `age >= 13 && age <= 19`
+( ) `age >= 13 || age <= 19`
+:: With "or", one side is enough. Every number is at least 13 or at most 19, so this is always true.
+( ) `age > 13 && age < 19`
+:: This leaves out 13 and 19 themselves.
+--- verify
+int a{0}, b{0}, c{0}, d{0};
+for (int age{0}; age < 100; ++age) {
+  if (age >= 13 && age <= 19) ++a;
+  if (13 <= age <= 19) ++b;
+  if (age >= 13 || age <= 19) ++c;
+  if (age > 13 && age < 19) ++d;
+}
+std::cout << a << " " << b << " ";
+std::cout << c << " " << d << "\n";
+--- explain
+A range has two limits, so it needs two comparisons, joined by `&&`. `>=` and `<=` include the limits themselves.
+
+=== exercise cpp-b07-x
+title: The parking garage
+--- prompt
+A parking garage charges per hour:
+
+- `c` for a car: 3 euros
+- `m` for a motorbike: 1 euro
+- `t` for a truck: 7 euros
+
+Read the letter, then the number of hours. Show the total, such as `Pay 12 euros`.
+
+- If there is less than 1 hour or more than 24 hours, show `Check the hours` instead. This question comes first.
+- If the letter is not in the list, show `Unknown vehicle`.
+--- starter
+#include <iostream>
+
+int main() {
+  char kind{};
+  int hours{};
+  std::cin >> kind;
+  std::cin >> hours;
+
+  int price{0};
+  // Set the price for this kind of vehicle
+
+  std::cout << "Pay " << price * hours;
+  std::cout << " euros\n";
+}
+--- hint
+There are two separate steps: find the price for the letter, then decide which of the three texts to show.
+--- hint
+Use a `switch` on `kind` that only sets `price`. If no `case` matches, `price` stays 0, and you can use that later.
+--- hint
+Then use `if (hours < 1 || hours > 24)`, `else if (price == 0)` and `else`.
+--- solution
+#include <iostream>
+
+int main() {
+  char kind{};
+  int hours{};
+  std::cin >> kind;
+  std::cin >> hours;
+
+  int price{0};
+  switch (kind) {
+    case 'c':
+      price = 3;
+      break;
+    case 'm':
+      price = 1;
+      break;
+    case 't':
+      price = 7;
+      break;
+  }
+
+  if (hours < 1 || hours > 24) {
+    std::cout << "Check the hours\n";
+  } else if (price == 0) {
+    std::cout << "Unknown vehicle\n";
+  } else {
+    std::cout << "Pay " << price * hours;
+    std::cout << " euros\n";
+  }
+}
+--- tests
+@ A car for 4 hours
+< c
+< 4
+=> Pay 12 euros
+@ A truck for 1 hour
+< t
+< 1
+=> Pay 7 euros
+@ A motorbike for exactly 24 hours
+< m
+< 24
+=> Pay 24 euros
+@ Too many hours
+< c
+< 25
+=> Check the hours
+@ No time at all
+< m
+< 0
+=> Check the hours
+@ A letter that is not in the list
+< x
+< 3
+=> Unknown vehicle
+@ Both are wrong, so the hours come first
+< x
+< 99
+=> Check the hours
+--- explain
+The `switch` needs no `default` here, because `price` already starts at 0. Keeping "find the price" and "choose the text" apart makes both parts short and easy to change.
+
+=== lesson cpp-b08
+title: Repeating with while
+level: beginner
+topic: Loops
+minutes: 9
+summary: Repeat a block of code as long as a condition is true.
+--- explain
+A **loop** runs the same block again and again. `while` checks its condition before every round. If it is true, the block runs, and then C++ checks again:
+
+```
+int left{3};
+while (left > 0) {
+  std::cout << left << "\n";
+  left = left - 1;
+}
+std::cout << "Go!\n";
+```
+```output
+3
+2
+1
+Go!
+```
+
+Look for three parts in every loop: a value to start with, a condition, and a change that brings the end closer. Without the change, the loop never ends.
+
+Changes like this are so common that they have short forms:
+
+- `left -= 1` means `left = left - 1`. The same works with `+=`, `*=` and `/=`.
+- `--left` takes away 1, and `++left` adds 1.
+
+`break` leaves a loop at once, even in the middle of the block. It is the way out of `while (true)`, whose condition never becomes false.
+
+A `do` loop has its condition at the end. The block runs first and the check comes after it, so the block runs at least once:
+
+```
+int waiting{0};
+do {
+  std::cout << "The bus leaves.\n";
+  waiting -= 40;
+} while (waiting > 0);
+```
+```output
+The bus leaves.
+```
+
+Nobody is waiting, but C++ only finds out after the bus has left.
+--- example
+#include <iostream>
+
+int main() {
+  double savings{100};
+  int months{0};
+
+  while (savings < 250) {
+    savings += 40;
+    ++months;
+  }
+  std::cout << "Months: " << months << "\n";
+  std::cout << "Savings: " << savings << "\n";
+
+  int step{1};
+  while (true) {
+    std::cout << "Step " << step << "\n";
+    if (step == 3) {
+      break;
+    }
+    ++step;
+  }
+}
+--- output
+Months: 4
+Savings: 260
+Step 1
+Step 2
+Step 3
+--- mistakes
+**Forgetting the change.** If nothing in the block changes the condition, the loop never ends. This is called an **endless loop**. Press Stop, then ask yourself which line should bring the end closer.
+
+**A semicolon after the condition.** In `while (left > 0);` the semicolon is an empty block. C++ repeats that empty block and never gets to yours.
+
+**Leaving out the semicolon at the end of a `do` loop.** This is the one loop that needs it: `} while (waiting > 0);`
+
+```error
+int n{3};
+do {
+  --n;
+} while (n > 0)
+std::cout << n << "\n";
+```
+
+=== quiz cpp-b08-q1
+type: output
+--- prompt
+How often can you halve a pile of 20 cards? What does this program show?
+--- code
+#include <iostream>
+
+int main() {
+  int cards{20};
+  int steps{0};
+  while (cards > 1) {
+    cards /= 2;
+    ++steps;
+  }
+  std::cout << steps << "\n";
+}
+--- choices
+( ) 5
+:: This counts one round too many. When `cards` is 1, the condition `cards > 1` is false, so there is no fifth round.
+(x) 4
+( ) 3
+:: This stops when `cards` is 2. But `2 > 1` is still true, so there is one more round.
+( ) 10
+:: That is `20 / 2`. The program does not count the cards, it counts the rounds.
+--- explain
+`cards` goes from 20 to 10, 5, 2 and 1. Whole-number division drops the half, so `5 / 2` is 2. That makes 4 rounds. With 1 card, the condition is false and the loop ends.
+
+=== quiz cpp-b08-q2
+type: output
+--- prompt
+What does this program show?
+--- code
+#include <iostream>
+
+int main() {
+  int snacks{0};
+  do {
+    std::cout << "Crunch\n";
+    --snacks;
+  } while (snacks > 0);
+  std::cout << "All gone\n";
+}
+--- choices
+(x) Crunch
+All gone
+( ) All gone
+:: A `while` loop would check first and skip the block. A `do` loop runs the block before it checks.
+( ) Crunch
+Crunch
+All gone
+:: After the first round `snacks` is -1. That is not more than 0, so there is no second round.
+( ) Crunch, again and again without end
+:: `snacks` becomes -1, and `-1 > 0` is false. That ends the loop.
+--- explain
+The block runs once before the first check, although there are 0 snacks. Then `snacks` is -1, the condition is false, and the program goes on.
+
+=== quiz cpp-b08-q3
+type: blank
+--- prompt
+A plant is 10 cm tall and grows 3 cm a week. Fill in the blank so that the loop counts the weeks until it is at least 20 cm tall.
+--- code
+int height{10};
+int weeks{0};
+while (height ____ 20) {
+  height += 3;
+  ++weeks;
+}
+std::cout << weeks << " weeks\n";
+--- accept
+<
+--- output
+4 weeks
+--- wrong
+>=
+:: This is the condition for stopping. A `while` loop needs the condition for going on. `10 >= 20` is false, so this gives 0 weeks.
+>
+:: `10 > 20` is false at the start, so the loop would not run at all.
+==
+:: `10 == 20` is false at the start, so the loop would not run at all.
+--- explain
+The loop should go on as long as the plant is too small, which is `height < 20`. The height goes 13, 16, 19, 22, so that takes 4 weeks. "Until it is 20" in a sentence becomes "while it is less than 20" in code.
+
+=== exercise cpp-b08-x
+title: How many digits?
+--- prompt
+Read a whole number that is 0 or more, and show how many digits it has. For `4096`, show `4`. For `0`, show `1`.
+
+Use a loop and whole-number division.
+--- starter
+#include <iostream>
+
+int main() {
+  int number{};
+  std::cin >> number;
+
+  int digits{0};
+
+  std::cout << digits << "\n";
+}
+--- hint
+What does `number / 10` do to a number like 4096? How often can you do that until nothing is left?
+--- hint
+Every division by 10 removes the last digit. So divide in a loop, and add 1 to `digits` in every round.
+--- hint
+Even 0 has one digit, so the block has to run at least once. Which kind of loop does that?
+--- solution
+#include <iostream>
+
+int main() {
+  int number{};
+  std::cin >> number;
+
+  int digits{0};
+  do {
+    number /= 10;
+    ++digits;
+  } while (number > 0);
+
+  std::cout << digits << "\n";
+}
+--- tests
+@ Four digits
+< 4096
+=> 4
+@ One digit
+< 7
+=> 1
+@ Zero has one digit
+< 0
+=> 1
+@ Zeros at the end count too
+< 100000
+=> 6
+@ Exactly two digits
+< 10
+=> 2
+--- explain
+With a `while` loop, 0 would skip the block and give 0 digits. The `do` loop runs once before it checks, so this special case needs no extra `if`.
+
+=== lesson cpp-b09
+title: Counting with for
+level: beginner
+topic: Loops
+minutes: 9
+summary: Repeat something an exact number of times, without one round too many.
+--- explain
+A counting loop has three parts: a start, a condition and a change. A `for` loop puts all three in one line, where you can see them together:
+
+```
+for (int lap{1}; lap <= 3; ++lap) {
+  std::cout << "Lap " << lap << "\n";
+}
+```
+```output
+Lap 1
+Lap 2
+Lap 3
+```
+
+1. `int lap{1}` runs once, before the first round.
+2. `lap <= 3` is checked before every round.
+3. `++lap` runs after every round.
+
+The variable `lap` exists only inside the loop.
+
+Most programmers start at 0 and use `<`. The loop below runs 4 times, with 0, 1, 2 and 3. Those are exactly the indexes of a text with 4 letters:
+
+```
+std::string word{"kiwi"};
+for (std::size_t i{0}; i < word.size(); ++i) {
+  std::cout << i << word[i] << " ";
+}
+```
+```output
+0k 1i 2w 3i
+```
+
+`std::size_t` is a whole-number type that is never negative. `size()` gives you this type, so the counter gets it too. It comes with `#include <cstddef>`.
+
+One round too many or too few is called an **off-by-one error**. It is the most common mistake in loops. To find it, work out by hand which value the counter has in the first round and in the last one.
+--- example
+#include <cstddef>
+#include <iostream>
+#include <string>
+
+int main() {
+  for (int floor{3}; floor >= 0; --floor) {
+    std::cout << floor << " ";
+  }
+  std::cout << "Doors open\n";
+
+  std::string word{"papaya"};
+  int count{0};
+  for (std::size_t i{0}; i < word.size(); ++i) {
+    if (word[i] == 'a') {
+      ++count;
+    }
+  }
+  std::cout << "Letter a: " << count << "\n";
+}
+--- output
+3 2 1 0 Doors open
+Letter a: 3
+--- mistakes
+**Starting at 0 and using `<=`.** That gives one round too many, because 0 counts as a round too. Start at 0 with `<`, or start at 1 with `<=`.
+
+```
+int rounds{0};
+for (int i{0}; i <= 5; ++i) {
+  ++rounds;
+}
+std::cout << rounds << "\n";
+```
+```output
+6
+```
+
+**A semicolon after the round brackets.** The loop then repeats an empty block. Your own block comes after the loop and runs once.
+
+```
+for (int i{0}; i < 3; ++i);
+{
+  std::cout << "Knock\n";
+}
+```
+```output
+Knock
+```
+
+**Changing the counter twice.** The `for` line already contains `++i`. Another `++i` in the block makes the loop skip every second value.
+
+=== quiz cpp-b09-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+#include <iostream>
+
+int main() {
+  for (int i{2}; i < 11; i += 3) {
+    std::cout << i << " ";
+  }
+  std::cout << "\n";
+}
+--- choices
+( ) 2 5 8 11
+:: After 8, `i` becomes 11. But `11 < 11` is false, so there is no round with 11.
+( ) 5 8 11
+:: The change runs after each round, not before the first one. So the first value is 2.
+(x) 2 5 8
+( ) 2 3 4 5 6 7 8 9 10
+:: This would be right with `++i`. Here the step is `i += 3`.
+--- explain
+`i` starts at 2 and grows by 3 after every round: 2, 5, 8. The next value would be 11, and that is not less than 11.
+
+=== quiz cpp-b09-q2
+type: mcq
+output: 7 8 6 6
+--- prompt
+Which loop runs exactly 7 times?
+--- choices
+(x) `for (int i{0}; i < 7; ++i)`
+( ) `for (int i{0}; i <= 7; ++i)`
+:: This counts from 0 to 7. The 0 is a round too, so there are 8.
+( ) `for (int i{1}; i < 7; ++i)`
+:: This counts from 1 to 6, so there are 6 rounds. With `<=` it would be 7.
+( ) `for (int i{7}; i > 1; --i)`
+:: This counts 7, 6, 5, 4, 3, 2. The round with 1 is missing, so there are 6.
+--- verify
+int a{0}, b{0}, c{0}, d{0};
+for (int i{0}; i < 7; ++i) ++a;
+for (int i{0}; i <= 7; ++i) ++b;
+for (int i{1}; i < 7; ++i) ++c;
+for (int i{7}; i > 1; --i) ++d;
+std::cout << a << " " << b << " ";
+std::cout << c << " " << d << "\n";
+--- explain
+With a start at 0 and `<`, the number in the condition is the number of rounds. Here the counter goes from 0 to 6, and that is 7 values.
+
+=== quiz cpp-b09-q3
+type: output
+--- prompt
+What does this program show?
+--- code
+#include <cstddef>
+#include <iostream>
+#include <string>
+
+int main() {
+  std::string word{"stream"};
+  for (std::size_t i{1}; i < word.size(); i += 2) {
+    std::cout << word[i];
+  }
+  std::cout << "\n";
+}
+--- choices
+( ) sra
+:: These are the letters at 0, 2 and 4. The loop starts at 1, and index 1 is the second letter.
+( ) te
+:: One round is missing. The size is 6, and `5 < 6` is true, so index 5 is used too.
+( ) tream
+:: This goes one step at a time. The change here is `i += 2`.
+(x) tem
+--- explain
+The counter takes the values 1, 3 and 5. The letters with these indexes are t, e and m. The next value, 7, is not less than 6.
+
+=== exercise cpp-b09-x
+title: Draw a fence
+--- prompt
+A section of a fence looks like `==`. There is a post `|` between two sections, and one at each end.
+
+Read the number of sections and draw the fence in one line. For `3`, show:
+
+```text
+|==|==|==|
+```
+
+For `0`, there is only a single post.
+--- starter
+#include <iostream>
+
+int main() {
+  int sections{};
+  std::cin >> sections;
+
+  // Draw the fence here
+  std::cout << "|==|";
+
+  std::cout << "\n";
+}
+--- hint
+Look at the drawing for 3 sections. How many posts are there, and how many sections?
+--- hint
+There is always one post more than there are sections. Draw that extra post before the loop starts.
+--- hint
+After the first post, repeat `"==|"` as many times as there are sections.
+--- solution
+#include <iostream>
+
+int main() {
+  int sections{};
+  std::cin >> sections;
+
+  std::cout << "|";
+  for (int i{0}; i < sections; ++i) {
+    std::cout << "==|";
+  }
+
+  std::cout << "\n";
+}
+--- tests
+@ Three sections
+< 3
+=> |==|==|==|
+@ One section
+< 1
+=> |==|
+@ Only a post
+< 0
+=> |
+@ A long fence
+< 8
+=> |==|==|==|==|==|==|==|==|
+--- explain
+Off-by-one errors are also called fencepost errors, because of this problem: 3 sections need 4 posts. Drawing one post outside the loop solves it for every number, even for 0.
+
+=== lesson cpp-b10
+title: Many values in a std::vector
+level: beginner
+topic: STL containers
+minutes: 11
+summary: Keep a whole list of values under one name and go through it.
+--- explain
+One variable per day works for a week, but not for a year. A `std::vector` holds many values of the same type, in order. The type of the values goes in angle brackets:
+
+```
+#include <iostream>
+#include <vector>
+
+int main() {
+  std::vector<int> steps{4200, 8100, 6000};
+  std::cout << steps[0] << "\n";
+}
+```
+```output
+4200
+```
+
+As with text, the first index is 0. The most useful tools are:
+
+- `steps[1] = 8300;` replaces the value at index 1.
+- `steps.push_back(9500);` adds a value at the end.
+- `steps.pop_back();` removes the last value.
+- `steps.back()` is the last value.
+- `steps.size()` is the number of values.
+- `steps.empty()` is true if there are none.
+
+A `for` loop visits all values. This one adds them up:
+
+```
+std::vector<int> steps{4200, 8100, 6000};
+int total{0};
+for (std::size_t i{0}; i < steps.size(); ++i) {
+  total += steps[i];
+}
+std::cout << total << "\n";
+```
+```output
+18300
+```
+
+C++ does not check the index in square brackets. Using one that does not exist is undefined behavior: a crash, a strange value, or a mistake that shows up much later. `steps.at(7)` does check. If there is no index 7, it stops the program with a clear error.
+--- example
+#include <cstddef>
+#include <iostream>
+#include <vector>
+
+int main() {
+  std::vector<double> prices{2.5, 4, 1.5};
+  prices.push_back(3);
+  prices[0] = 2;
+
+  double total{0};
+  double highest{prices[0]};
+  for (std::size_t i{0}; i < prices.size(); ++i) {
+    total += prices[i];
+    if (prices[i] > highest) {
+      highest = prices[i];
+    }
+  }
+
+  std::cout << "Items: " << prices.size() << "\n";
+  std::cout << "Total: " << total << "\n";
+  std::cout << "Highest: " << highest << "\n";
+  std::cout << "Last: " << prices.back() << "\n";
+}
+--- output
+Items: 4
+Total: 10.5
+Highest: 4
+Last: 3
+--- mistakes
+**Going one step too far.** A vector with 3 values has the indexes 0, 1 and 2. So the condition is `i < v.size()`, never `<=`.
+
+```ub
+std::vector<int> v{5, 6, 7};
+for (std::size_t i{0}; i <= v.size(); ++i) {
+  std::cout << v[i] << "\n";
+}
+```
+
+**Filling an empty vector with square brackets.** `list[0] = 5;` does not add a value. It writes to a place that does not exist, which is undefined behavior. Use `list.push_back(5);`.
+
+**Mixing up round and curly brackets.** Round brackets say how many values, and an `int` then starts at 0. Curly brackets list the values themselves.
+
+```
+std::vector<int> a(3);
+std::vector<int> b{3};
+std::cout << a.size() << " " << b.size() << "\n";
+```
+```output
+3 1
+```
+--- note
+On this phone, a wrong index in square brackets stops the program and shows you the line. On most computers it does not, so do not rely on that.
+
+=== quiz cpp-b10-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+#include <iostream>
+#include <vector>
+
+int main() {
+  std::vector<int> v{3, 8};
+  v.push_back(5);
+  v[1] = 9;
+  std::cout << v.size() << ": ";
+  std::cout << v[1] << " " << v[2] << "\n";
+}
+--- choices
+(x) 3: 9 5
+( ) 3: 9 8
+:: This counts from 1. In C++, `v[1]` is the second value, so the 9 replaces the 8 and not the 3.
+( ) 2: 9 5
+:: `push_back` adds a value, so the vector grows from 2 to 3.
+( ) 3: 8 5
+:: `v[1] = 9` replaces the 8. The old value is gone.
+--- explain
+After `push_back`, the values are 3, 8, 5. Index 1 is the second value, so the 8 becomes 9. The vector now holds 3, 9, 5.
+
+=== quiz cpp-b10-q2
+type: mcq
+output: Zoe
+--- prompt
+The vector `names` holds 4 names. Which expression is the last one?
+--- choices
+( ) `names[names.size()]`
+:: That is `names[4]`, but the indexes go from 0 to 3. This is undefined behavior.
+( ) `names[-1]`
+:: Some languages count from the end like this. C++ does not. There is no index -1, so this is undefined behavior.
+(x) `names[names.size() - 1]`
+( ) `names.at(names.size())`
+:: `at` checks the index, but it does not repair it. There is no index 4, so the program stops with an error.
+--- verify
+std::vector<std::string> names{
+    "Ali", "Bea", "Cem", "Zoe"};
+std::cout << names[names.size() - 1] << "\n";
+--- explain
+Four values have the indexes 0, 1, 2 and 3. The last index is always one less than the size. `names.back()` is a shorter way to write the same.
+
+=== quiz cpp-b10-q3
+type: blank
+--- prompt
+Fill in the blank to add one more guest at the end of the list.
+--- code
+std::vector<std::string> guests{"Lea", "Jon"};
+guests.____("Kofi");
+std::cout << guests.size() << " ";
+std::cout << guests[2] << "\n";
+--- accept
+push_back
+--- output
+3 Kofi
+--- wrong
+append
+:: Python lists have `append`, but a `std::vector` does not.
+add
+:: Java lists have `add`, but a `std::vector` does not.
+insert
+:: `insert` exists, but it also needs to know the position. With only a value it does not compile.
+--- explain
+`push_back` puts a value behind the last one, and the vector grows by one. "Back" means the end of the vector, as in `back()` and `pop_back()`.
+
+=== exercise cpp-b10-x
+title: Warmer than average
+--- prompt
+Read the number of days, then one whole temperature for each day. Show how many days were warmer than the average of all days.
+
+For this input, the average is 22, so the answer is `2`:
+
+```text
+4
+18
+25
+21
+24
+```
+
+There is always at least one day.
+--- starter
+#include <cstddef>
+#include <iostream>
+#include <vector>
+
+int main() {
+  int days{};
+  std::cin >> days;
+
+  std::vector<int> temps;
+  // Read one temperature for each day
+
+  int warm{0};
+
+  std::cout << warm << "\n";
+}
+--- hint
+You know the average only after the last temperature. So first keep all of them in the vector, and count in a second loop.
+--- hint
+In the first loop, read a number into an `int`, add it to a sum, and put it into the vector with `push_back`.
+--- hint
+Make the sum a `double`. If the sum and the number of days are both `int`, the average loses the part after the point.
+--- solution
+#include <cstddef>
+#include <iostream>
+#include <vector>
+
+int main() {
+  int days{};
+  std::cin >> days;
+
+  std::vector<int> temps;
+  double sum{0};
+  for (int i{0}; i < days; ++i) {
+    int temp{};
+    std::cin >> temp;
+    temps.push_back(temp);
+    sum += temp;
+  }
+  double average{sum / days};
+
+  int warm{0};
+  for (std::size_t i{0}; i < temps.size(); ++i) {
+    if (temps[i] > average) {
+      ++warm;
+    }
+  }
+
+  std::cout << warm << "\n";
+}
+--- tests
+@ Two of four days
+< 4
+< 18
+< 25
+< 21
+< 24
+=> 2
+@ A single day is never warmer than its own average
+< 1
+< 30
+=> 0
+@ The same temperature every day
+< 3
+< 12
+< 12
+< 12
+=> 0
+@ Below zero, with an average of -1.5
+< 2
+< -1
+< -2
+=> 1
+--- explain
+The first loop needs every value for the average, and the second loop needs every value again to compare. That is why the temperatures must be kept, and a vector is the place to keep them.

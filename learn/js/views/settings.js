@@ -1,7 +1,7 @@
 // Settings: offline languages, backup, appearance.
 import { h, icon, ask, toast, giveFile, pickFiles, sheet, clear } from '../dom.js';
 import { state, save, makeBackup, readBackup, restoreBackup, dayKey } from '../store.js';
-import { LANGS, PACKS } from '../langs.js';
+import { LANGS, ORDER, PACKS } from '../langs.js';
 import { download, megabytes, onDownloads, packExists, packInfo, removePack } from '../downloads.js';
 import { applySettings } from '../app.js';
 import { progressBar } from './download.js';
@@ -65,8 +65,8 @@ async function restore() {
 
 async function reset() {
   if (!await ask({ title: 'Erase progress?', text: 'This clears finished lessons, answers, streak and mock interviews on this phone. Your files stay. Export a backup first if you might want it back.', yes: 'Erase progress', danger: true })) return;
-  for (const k of ['lessons', 'questions', 'days']) state[k] = {};
-  state.mocks = []; state.daily = null; state.recent.lesson = null;
+  for (const k of ['lessons', 'questions', 'days', 'solved', 'drafts']) state[k] = {};
+  state.mocks = []; state.daily = state.session = state.mock = null; state.recent.lesson = null;
   save(true); toast('Progress erased.');
 }
 
@@ -79,6 +79,9 @@ export async function render() {
   const set = (k, v) => { s[k] = v; save(); applySettings(); dispatchEvent(new CustomEvent('settings')); };
   const el = h('div', { class: 'page' },
     h('header', { class: 'page-head' }, h('a', { class: 'icon-btn', href: '#/today', 'aria-label': 'Back' }, icon('back')), h('h1', {}, 'Settings')),
+    h('section', {}, h('h2', {}, 'Languages you study'),
+      h('p', { class: 'soft' }, 'Today and the daily set use these.'),
+      h('div', { class: 'chips', role: 'group', 'aria-label': 'Languages you study' }, ORDER.map(id => h('button', { class: 'chip', 'aria-pressed': String(s.langs.includes(id)), onclick: e => { const on = !s.langs.includes(id); if (!on && s.langs.length === 1) { toast('Keep at least one language.'); return; } s.langs = ORDER.filter(l => (l === id ? on : s.langs.includes(l))); e.currentTarget.setAttribute('aria-pressed', String(on)); if (state.daily && !state.daily.done && state.session?.kind !== 'daily') state.daily = null; save(); } }, LANGS[id].name)))),
     h('section', {}, h('h2', {}, 'Languages on this phone'),
       h('ul', { class: 'rows' }, rows.map(r => r.row),
         h('li', { class: 'row' }, h('div', { class: 'row-main' }, h('strong', {}, 'Rust'), h('span', {}, 'Needs internet'), h('span', { class: 'soft' }, 'Rust programs run on the Rust Playground website. Your code is sent there only when you press Run or Check. Lessons and questions work offline.')))),

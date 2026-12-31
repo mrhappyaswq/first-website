@@ -1,0 +1,236 @@
+Python interview questions, part 1. The format is explained in tools/AUTHORING.md.
+
+=== question py-slice-negative
+type: output
+topic: Lists and slicing
+level: medium
+--- prompt
+What does this print?
+--- code
+nums = [10, 20, 30, 40, 50]
+print(nums[-3:-1])
+--- choices
+(x) [30, 40]
+( ) [30, 40, 50]
+:: That would be `nums[-3:]`. A slice always leaves out its stop position, and here the stop is -1, the last item.
+( ) [20, 30, 40]
+:: -3 is the third item from the end, which is 30, not 20. Counting from the end starts at -1, not 0.
+( ) []
+:: You get an empty list when the start is at or after the stop, such as `nums[-1:-3]`. Here -3 comes before -1.
+--- explain
+Negative positions count from the end: -1 is 50, -2 is 40, -3 is 30. The slice starts at 30 and stops **before** 50, so you get 30 and 40.
+
+=== question py-mutable-default
+type: output
+topic: Functions
+level: hard
+--- prompt
+What does this print?
+--- code
+def add(item, box=[]):
+    box.append(item)
+    return box
+
+add("a")
+add("b")
+print(add("c"))
+--- choices
+(x) ['a', 'b', 'c']
+( ) ['c']
+:: This is what most people expect: a fresh list for every call. But the default list is created only once, when Python runs the `def` line.
+( ) ['a']
+:: `append` adds to the end each time. Nothing removes or replaces items.
+( ) []
+:: The function appends before it returns, so the list cannot be empty.
+--- explain
+Default values are created **once**, when the function is defined, and then shared by all calls that do not pass their own. Here all three calls append to the same list.
+
+The usual fix is `box=None` together with `if box is None: box = []` inside the function.
+
+=== question py-tuple-of-one
+type: compiles
+topic: Tuples and sets
+level: easy
+outcome: runtime-error
+match: AttributeError
+--- prompt
+Does this run without an error?
+--- code
+pair = (5)
+print(pair.count(5))
+--- choices
+( ) Yes, it prints 1
+:: It would if `pair` were a tuple. Brackets alone do not make one.
+(x) No, `pair` is a number, and numbers have no `count` method
+( ) No, a tuple cannot have only one item
+:: It can, but you must write the comma: `(5,)`.
+( ) No, `count` does not exist for tuples
+:: Tuples do have `count`. The problem is that `pair` is not a tuple.
+--- explain
+The comma makes a tuple, not the brackets. `(5)` is just the number 5 in brackets. Write `(5,)` or `5,` for a tuple with one item.
+
+=== question py-bug-range
+type: bug
+topic: Loops
+level: easy
+bugline: 2
+--- prompt
+This should add up the numbers from 1 to 5 and print 15. Which line has the bug?
+--- code
+total = 0
+for n in range(1, 5):
+    total += n
+print(total)
+--- fixed
+total = 0
+for n in range(1, 6):
+    total += n
+print(total)
+--- output
+15
+--- actual
+10
+--- explain
+`range(1, 5)` gives 1, 2, 3, 4. It stops **before** 5, so the sum is 10. To include 5, the stop must be 6.
+
+Line 1 is right: a sum starts at 0. Line 3 is right: `+=` adds to the total. This mistake is called an off-by-one error.
+
+=== question py-blank-enumerate
+type: blank
+topic: Loops
+level: medium
+--- prompt
+Fill in the blank to print each position together with its item.
+--- code
+for i, color in ____(["red", "blue"]):
+    print(i, color)
+--- accept
+enumerate
+--- output
+0 red
+1 blue
+--- wrong
+range
+:: `range` needs numbers, not a list.
+zip
+:: `zip` with one list gives tuples with one item, so there is no position to unpack.
+list
+:: `list` gives only the items. Python then tries to unpack the text "red" into two variables and fails.
+--- explain
+`enumerate` pairs every item with its position, starting at 0. It is cleaner than `for i in range(len(colors))`, because you get the item directly.
+
+=== question py-recall-last
+type: recall
+topic: Lists and slicing
+level: easy
+--- prompt
+There is a list called `xs`. Write the expression for its **last** item.
+--- accept
+xs[-1]
+xs[len(xs) - 1]
+--- check
+xs = [4, 8, 15]
+print(@@)
+xs = ["a"]
+print(@@)
+--- output
+15
+a
+--- wrong
+xs[len(xs)]
+:: Positions start at 0, so the last one is `len(xs) - 1`. This is one too far and raises an `IndexError`.
+xs[-0]
+:: -0 is the same as 0, so this is the first item.
+xs[-1:]
+:: This is a slice. It gives a list with one item in it, not the item itself.
+--- explain
+-1 counts from the end, so `xs[-1]` is always the last item. `xs[len(xs) - 1]` gives the same result but is longer. Both fail with an `IndexError` when the list is empty.
+
+=== question py-list-vs-tuple
+type: concept
+topic: Tuples and sets
+level: easy
+--- prompt
+What is the difference between a list and a tuple, and when would you use each?
+--- answer
+Both hold items in order. A **list** can change: you can add, remove and replace items. A **tuple** cannot change after it is created.
+
+Use a list for a collection that grows or changes, such as the messages in a chat. Use a tuple for a small group of values that belong together, such as a point `(x, y)`. Because a tuple of unchanging values never changes, it can also be a dictionary key or go into a set. A list cannot.
+--- points
+A list can change, a tuple cannot
+A tuple fits a fixed group of values, a list fits a collection that changes
+A tuple can be a dictionary key (if its items can be hashed), a list cannot
+--- wrong
+Tuples use round brackets and lists use square brackets
+:: That is only how they are written. The interviewer wants to hear how they behave.
+Everything inside a tuple is frozen
+:: Only the tuple itself is. A list inside a tuple can still be changed.
+--- explain
+Say the main difference first (one can change, the other cannot), then what follows from it (dictionary keys, safety), then give an example of each.
+
+=== question py-is-none
+type: mcq
+topic: Conditions
+level: easy
+output: True False
+--- prompt
+What is the best way to check that `x` is `None`?
+--- choices
+(x) `if x is None:`
+( ) `if x == None:`
+:: It usually works, but a class can define `==` to answer whatever it likes. `is` asks whether it is the one and only `None`.
+( ) `if not x:`
+:: This is also true for `0`, `""`, `[]` and `False`, so it mixes up "missing" with "empty".
+( ) `if x is "None":`
+:: This compares with the text None, which is something else.
+--- verify
+class Odd:
+    def __eq__(self, other):
+        return True
+x = Odd()
+print(x == None, x is None)
+--- explain
+There is only one `None` in a running program, so checking identity with `is` is exact and cannot be fooled.
+
+=== question py-two-sum
+type: code
+topic: Algorithms
+level: medium
+title: Two numbers that add up
+--- prompt
+Write `two_sum(nums, target)`. It returns the positions of the two different items that add up to `target`, as a list with the smaller position first.
+
+There is always exactly one answer. Try to look at each item only once.
+--- starter
+def two_sum(nums, target):
+    # Return a list with two positions
+    return []
+--- hint
+For each number, you know which partner it needs: `target - n`. How can you find out quickly whether you have already seen it?
+--- hint
+Keep a dictionary that maps each number you have seen to its position. Looking up a key takes about the same time no matter how big the dictionary is.
+--- solution
+def two_sum(nums, target):
+    seen = {}
+    for i, n in enumerate(nums):
+        if target - n in seen:
+            return [seen[target - n], i]
+        seen[n] = i
+    return []
+--- tests
+@ Finds the pair at the start
+print(two_sum([2, 7, 11, 15], 9))
+=> [0, 1]
+@ Works with negative numbers
+print(two_sum([-3, 4, 3, 90], 0))
+=> [0, 2]
+@ Does not use the same item twice
+print(two_sum([3, 2, 4], 6))
+=> [1, 2]
+@ Works when both numbers are equal
+print(two_sum([3, 3], 6))
+=> [0, 1]
+--- explain
+The obvious way compares every pair with two loops, which takes O(n²) time. The dictionary remembers what came before, so one pass is enough: O(n) time and O(n) extra memory.
+
+Check for the partner **before** you store the current number. Otherwise `[3, 2, 4]` with target 6 would pair the 3 with itself.

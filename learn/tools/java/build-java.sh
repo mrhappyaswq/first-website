@@ -34,6 +34,18 @@ p.write_text(t.replace('    alias libs.plugins.download\n', ''))
 p = src / 'compiler/src/main/java/org/teavm/javac/TeaVMDiagnostic.java'; t = p.read_text()
 assert 'return problem.getText();' in t          # it fills in the class names, then returns the text without them
 p.write_text(t.replace('return problem.getText();', 'return message;'))
+p = src / 'compiler/src/main/java/org/teavm/javac/Compiler.java'; t = p.read_text()
+at = t.index('    @JSExport\n    public String[] detectMainClasses()')
+p.write_text(t[:at] + '''    @JSExport
+    public void trackLines(String skip) {
+        for (var file : outputFiles.values()) {
+            if (file.path.endsWith(".class") && !file.path.matches(skip)) {
+                file.data = LineTracker.apply(file.data);
+            }
+        }
+    }
+
+''' + t[at:])
 p = src / 'compiler/build.gradle'; t = p.read_text()
 t = t.replace('dependencies {\n', '''configurations.runtimeClasspath {
     exclude group: "org.teavm", module: "teavm-core"
@@ -49,6 +61,7 @@ dependencies {
 p.write_text(t)
 PY
 fi
+cp "$here/compiler/LineTracker.java" "$work/src/compiler/src/main/java/org/teavm/javac/"
 # TeaVM's own files are swapped inside a copy of its jar, because the build looks in the jar first.
 cache=${GRADLE_USER_HOME:-$HOME/.gradle}/caches/modules-2
 patch_core() {

@@ -1,0 +1,2035 @@
+C lessons, Beginner. The format is explained in tools/AUTHORING.md.
+
+=== lesson c-b01
+title: Your first program
+level: beginner
+topic: Basics
+minutes: 6
+summary: Read, change and run a complete C program that shows text.
+--- explain
+A **program** is a list of instructions. You write them as text. A tool called the **compiler** translates this text into something the computer can run.
+
+This is a complete C program:
+
+```
+#include <stdio.h>
+
+int main(void) {
+  printf("Hello!\n");
+  return 0;
+}
+```
+
+- `#include <stdio.h>` tells the compiler about `printf` and other tools for showing and reading text.
+- `int main(void)` is where the program starts. The instructions between `{` and `}` run from top to bottom.
+- `printf` shows text on the screen. The double quotes mark where the text starts and ends.
+- `\n` moves to the next line. `printf` does not do that by itself.
+- `return 0;` ends the program and reports that all went well.
+
+An instruction such as `printf("Hello!\n");` is called a **statement**. It ends with a semicolon `;`.
+
+Everything after `//` on a line is a **comment**. The compiler skips it. Comments are notes for people.
+--- example
+#include <stdio.h>
+
+// My first C program
+int main(void) {
+  printf("Good morning!\n");
+  printf("Two instructions ");
+  printf("made this line.\n");
+  printf("\n");  // an empty line
+  printf("See you soon.\n");
+  return 0;
+}
+--- output
+Good morning!
+Two instructions made this line.
+
+See you soon.
+--- mistakes
+**Forgetting the semicolon.** The compiler stops with the message `expected ';'`, and nothing runs.
+
+```error
+printf("Hello!\n")
+printf("Bye!\n");
+```
+
+**Writing `/n` instead of `\n`.** Only the backslash has a special meaning. `/n` is normal text and shows up on the screen.
+
+**Changing capital letters.** For C, `Printf` and `printf` are two different names. Only the second one exists, so `Printf` is an error.
+
+=== quiz c-b01-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+#include <stdio.h>
+
+int main(void) {
+  printf("Red");
+  printf("Blue\n");
+  // printf("Green\n");
+  printf("Pink\n");
+  return 0;
+}
+--- choices
+( ) Red
+Blue
+Pink
+:: Each `printf` continues where the last one stopped. There is no `\n` after Red, so Blue stays on the same line.
+(x) RedBlue
+Pink
+( ) RedBlue
+Green
+Pink
+:: The line with Green starts with `//`. It is a comment, and the compiler skips it.
+( ) Red Blue
+Pink
+:: `printf` shows exactly the characters between the quotes. There is no space in them.
+--- explain
+A new line starts only where the text contains `\n`. After Red there is none, so the next `printf` continues right behind it.
+
+=== quiz c-b01-q2
+type: bug
+bugline: 5
+outcome: compile-error
+match: expected ';'
+--- prompt
+The compiler does not accept this program. Which line has the bug?
+--- code
+#include <stdio.h>
+
+int main(void) {
+  printf("Shopping list:\n");
+  printf("bread, apples\n")
+  printf("and milk\n");
+  return 0;
+}
+--- fixed
+#include <stdio.h>
+
+int main(void) {
+  printf("Shopping list:\n");
+  printf("bread, apples\n");
+  printf("and milk\n");
+  return 0;
+}
+--- output
+Shopping list:
+bread, apples
+and milk
+--- explain
+Line 5 has no semicolon at the end, so C cannot tell where the statement stops. The lines with `#include`, `{` and `}` are fine without one.
+
+=== quiz c-b01-q3
+type: mcq
+--- prompt
+Which line shows Hi and then moves to the next line?
+--- choices
+( ) `printf("Hi/n");`
+:: This is a slash, not a backslash. The program shows `Hi/n` and stays on the line.
+( ) `printf(Hi\n);`
+:: Text needs double quotes around it. Without them, the compiler takes `Hi` for a name it does not know.
+( ) `printf("Hi")\n;`
+:: `\n` works only inside the quotes, as a part of the text.
+(x) `printf("Hi\n");`
+--- verify
+printf("Hi\n");
+printf("Hi/n");
+--- output
+Hi
+Hi/n
+--- explain
+`\n` belongs inside the quotes, at the place where the line should end.
+
+=== exercise c-b01-x
+title: A note on the door
+--- prompt
+Write a program that shows exactly these three lines:
+
+```text
+Back at 3 o'clock.
+Please knock "twice".
+Thank you!
+```
+
+The second line contains double quotes. Inside a text, write each of them as `\"`. Then C knows that the text goes on.
+--- starter
+#include <stdio.h>
+
+int main(void) {
+  printf("Back at 3 o'clock.\n");
+  // Add the other two lines here
+
+  return 0;
+}
+--- hint
+You need one `printf` for each line. Every text ends with `\n`.
+--- hint
+The second line is `printf("Please knock \"twice\".\n");`. The third one works like the first.
+--- solution
+#include <stdio.h>
+
+int main(void) {
+  printf("Back at 3 o'clock.\n");
+  printf("Please knock \"twice\".\n");
+  printf("Thank you!\n");
+  return 0;
+}
+--- tests
+@ Shows the three lines
+=> Back at 3 o'clock.
+=> Please knock "twice".
+=> Thank you!
+--- explain
+`\"` works like `\n`: two characters in your code become one character in the text.
+
+=== lesson c-b02
+title: Variables and types
+level: beginner
+topic: Variables and types
+minutes: 8
+summary: Keep numbers and characters in variables, and show them with printf.
+--- explain
+A **variable** is a named place where your program keeps a value. In C you must also say what kind of value fits in. That is the **type**:
+
+```
+int eggs = 6;
+double price = 2.35;
+char size = 'M';
+```
+
+- `int` is for whole numbers, such as 6 or -40.
+- `double` is for numbers with a decimal point.
+- `char` is for a single character. It goes in single quotes.
+
+Read `=` as "gets": `eggs` gets the value 6. You can store a new value later. Then you leave out the type, because the variable already exists:
+
+```
+int eggs = 6;
+eggs = eggs - 2;
+printf("%d eggs left\n", eggs);
+```
+```output
+4 eggs left
+```
+
+C works out the right side first, 6 - 2. Then it stores the result in `eggs`.
+
+`%d` is a **placeholder**. `printf` replaces it with the value that follows the text. Each type has its own:
+
+| Type | Placeholder | Shows |
+| --- | --- | --- |
+| `int` | `%d` | 6 |
+| `double` | `%f` | 2.350000 |
+| `double` | `%.2f` | 2.35 |
+| `char` | `%c` | M |
+
+The `.2` in `%.2f` asks for two digits after the point. If there are several placeholders, list the values in the same order, separated by commas.
+--- example
+#include <stdio.h>
+
+int main(void) {
+  char row = 'F';
+  int seat = 12;
+  double price = 8.5;
+
+  printf("Row %c, seat %d\n", row, seat);
+  printf("Price: %.2f\n", price);
+
+  // Same variables, new values
+  seat = seat + 1;
+  price = 7;
+  printf("Row %c, seat %d\n", row, seat);
+  printf("Price: %.2f\n", price);
+  return 0;
+}
+--- output
+Row F, seat 12
+Price: 8.50
+Row F, seat 13
+Price: 7.00
+--- mistakes
+**Using a variable that has no value yet.** `int total;` creates the variable but puts nothing in it, not even 0. Reading it is **undefined behavior**: the rules of C do not say what happens. You may see any number, or the program may crash.
+
+```ub
+int total;
+printf("%d\n", total);
+```
+
+Give each variable its first value in the line that creates it.
+
+**A placeholder that does not fit the type.** `printf("%d\n", 2.5);` is undefined behavior too. The compiler warns about it, so read its warnings.
+
+**Storing a decimal number in an `int`.** `int price = 2.99;` stores 2. C cuts off everything after the point. It does not round.
+
+=== quiz c-b02-q1
+type: mcq
+--- prompt
+A shop wants to store that a melon weighs 1.75 kg. Which line does that?
+--- choices
+( ) `int weight = 1.75;`
+:: An `int` has no room for digits after the point. This stores 1.
+(x) `double weight = 1.75;`
+( ) `double weight = "1.75";`
+:: In double quotes, 1.75 is a text and not a number. This does not compile.
+( ) `weight = 1.75;`
+:: A new variable needs its type in front. Without it, the compiler does not know the name `weight`.
+--- verify
+int a = 1.75;
+double b = 1.75;
+printf("%d %.2f\n", a, b);
+--- output
+1 1.75
+--- explain
+The type decides what fits in. Only `double` keeps the digits after the point, and a number is written without quotes.
+
+=== quiz c-b02-q2
+type: output
+--- prompt
+What does this program show?
+--- code
+#include <stdio.h>
+
+int main(void) {
+  int liters = 7.8;
+  liters = liters + 1;
+  printf("%d\n", liters);
+  return 0;
+}
+--- choices
+( ) 8.8
+:: That would need a `double`. An `int` holds whole numbers only, so the .8 is already lost in the first line of `main`.
+( ) 9
+:: C does not round 7.8 up to 8. It cuts off the .8, and 7 is left.
+(x) 8
+( ) 7
+:: That is the value before the second line. `liters = liters + 1;` stores the old value plus 1.
+--- explain
+`liters` is an `int`, so 7.8 becomes 7. Then the variable gets 7 + 1. The type of the variable decides, not the number you write.
+
+=== quiz c-b02-q3
+type: blank
+--- prompt
+Fill in the blank so that the program shows the grade.
+--- code
+#include <stdio.h>
+
+int main(void) {
+  char grade = 'B';
+  int points = 84;
+  printf("Grade ____, ", grade);
+  printf("%d points\n", points);
+  return 0;
+}
+--- accept
+%c
+--- output
+Grade B, 84 points
+--- wrong
+%d
+:: `%d` is for whole numbers. For a `char` it shows the number that stands for the character: 66 instead of B.
+%s
+:: `%s` is for a whole text, not for a single character. This is undefined behavior.
+grade
+:: Between the quotes, this is the word grade. Only a placeholder is replaced with a value.
+--- explain
+`grade` has the type `char`, and the placeholder for a `char` is `%c`.
+
+=== exercise c-b02-x
+title: A label for the bakery
+--- prompt
+Create three variables with fitting types:
+
+- `kind` holds the letter B. This one is ready.
+- `pieces` holds 12.
+- `price` holds 3.2.
+
+Use them to show this label:
+
+```text
+Box B
+12 pieces
+Price: 3.20
+```
+
+Do not type the values into the texts. Use placeholders.
+--- starter
+#include <stdio.h>
+
+int main(void) {
+  char kind = 'B';
+  // Create pieces and price here
+
+  printf("Box %c\n", kind);
+  // Show the other two lines here
+
+  return 0;
+}
+--- hint
+12 is a whole number and 3.2 has a decimal point. So the two variables need different types.
+--- hint
+Create them with `int pieces = 12;` and `double price = 3.2;`. Show `pieces` with `%d`.
+--- hint
+To see two digits after the point, use `%.2f` for `price`.
+--- solution
+#include <stdio.h>
+
+int main(void) {
+  char kind = 'B';
+  int pieces = 12;
+  double price = 3.2;
+
+  printf("Box %c\n", kind);
+  printf("%d pieces\n", pieces);
+  printf("Price: %.2f\n", price);
+  return 0;
+}
+--- tests
+@ Shows the label
+=> Box B
+=> 12 pieces
+=> Price: 3.20
+--- explain
+`%.2f` always shows two digits after the point, so 3.2 appears as 3.20. The value in the variable stays the same.
+
+=== lesson c-b03
+title: Calculating with numbers
+level: beginner
+topic: Numbers
+minutes: 8
+summary: Divide without surprises, use the remainder, and choose how numbers look.
+--- explain
+C calculates with `+`, `-`, `*` and `/`. As in school, `*` and `/` go before `+` and `-`, and round brackets go first.
+
+Division has a surprise. If both numbers are whole, the result is whole too:
+
+```
+printf("%d\n", 17 / 5);
+printf("%d\n", 17 % 5);
+printf("%.1f\n", 17 / 5.0);
+```
+```output
+3
+2
+3.4
+```
+
+- `17 / 5` is 3. This is **integer division**. C cuts off everything after the point.
+- `17 % 5` is 2, the **remainder**. 5 fits into 17 three times, and 2 is left over. `%` works only with whole numbers.
+- `17 / 5.0` is 3.4. One `double` is enough to keep the digits after the point.
+
+With variables, write `(double)` in front of one of them: `(double)total / count`. This is a **cast**. It turns the value into a `double` for this calculation.
+
+The placeholder decides how a number looks:
+
+- `%.1f` rounds to one digit after the point. That changes the text on the screen, not the variable.
+- `%5d` adds spaces on the left until the number is 5 characters wide. That makes neat columns.
+- `%%` shows a percent sign.
+--- example
+#include <stdio.h>
+
+int main(void) {
+  int slices = 3 * 8;
+  int friends = 10;
+
+  printf("Each gets %d\n", slices / friends);
+  printf("Left over: %d\n", slices % friends);
+
+  // The cast keeps the digits after the point
+  double share = (double)slices / friends;
+  printf("Exact share: %.2f\n", share);
+
+  printf("Eaten: 90%%\n");
+  printf("%5d kcal\n", 840);
+  printf("%5d kcal\n", 12600);
+  return 0;
+}
+--- output
+Each gets 2
+Left over: 4
+Exact share: 2.40
+Eaten: 90%
+  840 kcal
+12600 kcal
+--- mistakes
+**Trying to save the digits too late.** A `double` on the left does not help. C divides the two whole numbers first, and only then stores the result:
+
+```
+double half = 5 / 2;
+printf("%.1f\n", half);
+```
+```output
+2.0
+```
+
+Write `5 / 2.0`, or use a cast.
+
+**Dividing by zero.** For whole numbers, `x / 0` and `x % 0` are undefined behavior. The program often crashes.
+
+**Counting too far.** An `int` is often 4 bytes. Then its largest value is 2147483647, a bit more than 2 billion. Going past the limit is undefined behavior. The type `long long` has room for much larger numbers. Its placeholder is `%lld`.
+
+=== quiz c-b03-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+#include <stdio.h>
+
+int main(void) {
+  int days = 31;
+  printf("%d %d\n", days / 4, days % 4);
+  return 0;
+}
+--- choices
+(x) 7 3
+( ) 8 3
+:: 31 divided by 4 is 7.75. C does not round up. It cuts off the .75.
+( ) 7 75
+:: `%` does not give the digits after the point. It gives what is left over: 4 fits seven times, and 3 is left.
+( ) 7.75 3
+:: Both numbers are whole, so the result of `/` is whole too.
+--- explain
+4 fits into 31 seven times, which makes 28. So `days / 4` is 7, and the remainder `days % 4` is 31 - 28 = 3.
+
+=== quiz c-b03-q2
+type: mcq
+--- prompt
+There are two variables: `int sum = 13;` and `int n = 2;`. Which expression gives 6.5?
+--- choices
+( ) `sum / n`
+:: Both are `int`, so C cuts the result down to 6.
+( ) `(double)(sum / n)`
+:: The brackets go first, so C divides the two whole numbers and gets 6. The cast then turns 6 into 6.0.
+(x) `(double)sum / n`
+( ) `sum / n * 1.0`
+:: C works from left to right here. `sum / n` is already 6 when the 1.0 comes in.
+--- verify
+int sum = 13;
+int n = 2;
+printf("%.1f ", (double)sum / n);
+printf("%.1f ", (double)(sum / n));
+printf("%.1f\n", sum / n * 1.0);
+--- output
+6.5 6.0 6.0
+--- explain
+At least one side must be a `double` at the moment of the division. The cast in front of `sum` takes care of that.
+
+=== quiz c-b03-q3
+type: blank
+--- prompt
+A walk takes 135 minutes. Fill in the blank to get the minutes that are left after the full hours.
+--- code
+#include <stdio.h>
+
+int main(void) {
+  int walk = 135;
+  int minutes = walk ____ 60;
+  printf("%d\n", minutes);
+  return 0;
+}
+--- accept
+%
+--- output
+15
+--- wrong
+/
+:: This gives the number of full hours, 2.
+-
+:: This takes away only one hour, and 75 minutes are left. `%` takes away as many full hours as possible.
+%%
+:: You need two percent signs only inside the text of `printf`. In a calculation it is one.
+--- explain
+60 fits into 135 twice. That makes 120, and 15 is left over. `%` gives exactly this remainder.
+
+=== exercise c-b03-x
+title: How long is the film?
+--- prompt
+A film lasts 137 minutes. Show its length in two ways:
+
+```text
+2 h 17 min
+2.28 hours
+```
+
+Let C calculate all three numbers from `minutes`. Then the program also works for other films.
+--- starter
+#include <stdio.h>
+
+int main(void) {
+  int minutes = 137;
+
+  // Show the two lines here
+  printf("%d minutes\n", minutes);
+
+  return 0;
+}
+--- hint
+Which sign gives the full hours, and which one gives the minutes that are left over?
+--- hint
+The first line needs `minutes / 60` and `minutes % 60`.
+--- hint
+For the second line, divide by `60.0` and show the result with `%.2f`.
+--- solution
+#include <stdio.h>
+
+int main(void) {
+  int minutes = 137;
+
+  int hours = minutes / 60;
+  int rest = minutes % 60;
+  printf("%d h %d min\n", hours, rest);
+  printf("%.2f hours\n", minutes / 60.0);
+
+  return 0;
+}
+--- tests
+@ Shows the length in two ways
+=> 2 h 17 min
+=> 2.28 hours
+--- explain
+`/` and `%` work as a pair: one gives the full hours, the other gives the rest. `60.0` instead of `60` keeps the digits after the point, and `%.2f` rounds 2.2833 to 2.28 on the screen.
+
+=== lesson c-b04
+title: Characters and strings
+level: beginner
+topic: Strings
+minutes: 9
+summary: Calculate with characters, store a text, and find out how long it is.
+--- explain
+A `char` holds one character. Inside the computer, each character is a number, its **character code**. On practically every computer `'A'` is 65, `'B'` is 66, and so on. That is why you can calculate with characters:
+
+```
+char letter = 'A';
+letter = letter + 2;
+printf("%c %d\n", letter, letter);
+```
+```output
+C 67
+```
+
+`%c` shows the character, `%d` shows its code. The codes of `'0'` to `'9'` follow each other too, so `'7' - '0'` is 7.
+
+A text is called a **string**. It is a row of `char` values, written in double quotes:
+
+```
+char word[] = "lamp";
+printf("%s\n", word);
+printf("%c\n", word[0]);
+```
+```output
+lamp
+l
+```
+
+- `char word[]` means "a row of characters". C counts how many places the text needs.
+- `%s` shows the whole string.
+- `word[0]` is the first character. C counts positions from 0, so the last letter of "lamp" is `word[3]`.
+
+How does C know where the text ends? It adds a hidden zero, written `'\0'`. So "lamp" has 4 letters but needs 5 places.
+
+`strlen(word)` counts the `char` values before that zero. It needs `#include <string.h>`. Show the result with `%zu`. A letter such as é usually takes up two `char` places, so it counts twice.
+--- example
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+  char name[] = "Lena";
+  printf("%s, letter 1: %c\n", name, name[0]);
+  printf("Letters: %zu\n", strlen(name));
+
+  // You can replace one character
+  name[0] = 'D';
+  printf("Changed: %s\n", name);
+
+  // From the character '7' to the number 7
+  char digit = '7';
+  int number = digit - '0';
+  printf("One more: %d\n", number + 1);
+  return 0;
+}
+--- output
+Lena, letter 1: L
+Letters: 4
+Changed: Dena
+One more: 8
+--- mistakes
+**Mixing up the quotes.** `'a'` is one character. `"a"` is a string with two places: the letter and the ending zero. One does not fit where the other belongs:
+
+```error
+char letter = "a";
+printf("%c\n", letter);
+```
+
+**Replacing a string with `=`.** You can give a string its text in the line that creates it, but not later. `word = "desk";` does not compile. For now, change single characters. Later you will meet functions that copy a whole text.
+
+**Looking one place too far.** The last letter is at position `strlen(word) - 1`, because counting starts at 0. After `char word[] = "lamp";`, the hidden zero is at `word[4]`, and there is no `word[5]`. Reading it is undefined behavior.
+
+=== quiz c-b04-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+#include <stdio.h>
+
+int main(void) {
+  char word[] = "planet";
+  printf("%c%c\n", word[1], word[4]);
+  return 0;
+}
+--- choices
+( ) pn
+:: Here the counting starts at 1. In C, the first character has position 0.
+(x) le
+( ) l e
+:: There is no space between the two `%c`, so `printf` does not show one.
+( ) lane
+:: `word[1]` and `word[4]` are two single characters, not everything from 1 to 4.
+--- explain
+p is at position 0, l at 1, a at 2, n at 3 and e at 4. So `word[1]` is l and `word[4]` is e.
+
+=== quiz c-b04-q2
+type: output
+--- prompt
+What does this program show?
+--- code
+#include <stdio.h>
+
+int main(void) {
+  char c = 'd';
+  c = c + 1;
+  printf("%c\n", c);
+  return 0;
+}
+--- choices
+( ) d1
+:: The 1 is not attached to the letter. A `char` has room for one character only.
+( ) 101
+:: That is the character code of e. `%d` would show it, but here it says `%c`.
+( ) d
+:: `c = c + 1;` stores a new value in `c`, so it is not d any more.
+(x) e
+--- explain
+A `char` is a number inside. The code of `'d'` is 100, and `c + 1` is 101, the code of the next letter. `%c` shows it as e.
+
+=== quiz c-b04-q3
+type: blank
+--- prompt
+Fill in the blank so that `number` becomes 5, not the character code of `'5'`.
+--- code
+#include <stdio.h>
+
+int main(void) {
+  char digit = '5';
+  int number = digit - ____;
+  printf("%d\n", number * 2);
+  return 0;
+}
+--- accept
+'0'
+--- output
+10
+--- wrong
+0
+:: This takes away nothing. `digit` is the character code of `'5'`, which is 53.
+"0"
+:: Double quotes make a string. You need a single character here.
+48
+:: Same result on nearly every computer, because the code of `'0'` is 48 there. But `'0'` works everywhere and shows what you mean.
+--- explain
+The codes of the digits follow each other. So the distance from `'0'` to `'5'` is 5, no matter where the codes start.
+
+=== exercise c-b04-x
+title: A name badge
+--- prompt
+A first name and a last name are ready. Show these three lines:
+
+```text
+N. Petrov
+Initials: NP
+Letters: 10
+```
+
+Take everything from `first` and `last`. The last line counts the letters of both names together.
+--- starter
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+  char first[] = "Nora";
+  char last[] = "Petrov";
+
+  // Change this line, then add two more
+  printf("%s %s\n", first, last);
+
+  return 0;
+}
+--- hint
+The first letter of a string is at position 0. Which placeholder shows a single character?
+--- hint
+The first line needs `first[0]` with `%c` and `last` with `%s`: `"%c. %s\n"`.
+--- hint
+You can add two lengths: `strlen(first) + strlen(last)`. Show the sum with `%zu`.
+--- solution
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+  char first[] = "Nora";
+  char last[] = "Petrov";
+
+  printf("%c. %s\n", first[0], last);
+  printf("Initials: %c%c\n",
+         first[0], last[0]);
+  printf("Letters: %zu\n",
+         strlen(first) + strlen(last));
+
+  return 0;
+}
+--- tests
+@ Shows the badge
+=> N. Petrov
+=> Initials: NP
+=> Letters: 10
+--- explain
+`first[0]` is one character, so it needs `%c`. `last` is a whole string, so it needs `%s`. `strlen` does not count the ending zeros, and 4 + 6 is 10.
+
+=== lesson c-b05
+title: Reading input
+level: beginner
+topic: Input and files
+minutes: 10
+summary: Let your program read numbers with scanf and lines of text with fgets.
+--- explain
+`scanf` reads input and stores it in a variable:
+
+```
+int age = 0;
+scanf("%d", &age);
+printf("Next year: %d\n", age + 1);
+```
+
+- `%d` says what to read: a whole number.
+- `&age` says where to put it. `&` gives the **address** of the variable, its place in memory.
+
+`scanf` skips spaces and line breaks in front of a number. If it finds letters instead, it stores nothing, and `age` keeps its 0. The next lesson shows how to notice that.
+
+To read a `double`, use `%lf`. In `printf` it stays `%f`. One `scanf` can also read several values: `scanf("%d %lf", &count, &price)`.
+
+For a whole line of text, use `fgets`:
+
+```
+char name[30] = "";
+fgets(name, sizeof name, stdin);
+name[strcspn(name, "\n")] = '\0';
+printf("Hello, %s!\n", name);
+```
+
+- `name[30]` has room for 29 characters and the ending zero.
+- `sizeof name` is the size of this room, here 30. `fgets` never stores more than that.
+- `stdin` stands for the program input.
+- `fgets` also stores the Enter at the end of the line, as `\n`. The third line removes it: `strcspn` finds its position, and a zero there ends the string. `strcspn` needs `<string.h>`.
+--- example
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+  char name[30] = "";
+  int laps = 0;
+  double meters = 0;
+
+  printf("Your name?\n");
+  fgets(name, sizeof name, stdin);
+  name[strcspn(name, "\n")] = '\0';
+
+  printf("Laps, and meters per lap?\n");
+  scanf("%d %lf", &laps, &meters);
+
+  double km = laps * meters / 1000;
+  printf("%s ran %.1f km\n", name, km);
+  return 0;
+}
+--- input
+Ines Cole
+7 400
+--- output
+Your name?
+Laps, and meters per lap?
+Ines Cole ran 2.8 km
+--- mistakes
+**Forgetting the `&`.** Then `scanf` gets the value of the variable instead of its place. That is undefined behavior, and the program often crashes. The compiler warns you.
+
+```ub
+int age = 0;
+scanf("%d", age);
+```
+
+**Reading a `double` with `%f`.** In `scanf`, `%f` belongs to `float`, a smaller type. For a `double` you need `%lf`. Mixing them up is undefined behavior.
+
+**Using `fgets` right after `scanf`.** `scanf` stops behind the number and leaves the Enter waiting. Then `fgets` reads only this Enter and gives you an empty line. Read the text first, or write `getchar();` in between. It takes one character out of the input.
+--- note
+In this app, type the input in the **Input** tab before you tap Run, one answer per line. The program gets a line when it asks for one.
+
+=== quiz c-b05-q1
+type: mcq
+--- prompt
+There is a variable `int year = 0;`. Which line reads a number into it?
+--- choices
+( ) `year = scanf("%d");`
+:: `scanf` does not give back the number it has read. It needs a place to put it.
+( ) `scanf("%d", year);`
+:: This hands over the value of `year`, which is 0, instead of its place in memory. That is undefined behavior.
+( ) `scanf(&year, "%d");`
+:: The order is wrong. First comes the text with the placeholders, then the places.
+(x) `scanf("%d", &year);`
+--- verify
+int year = 0;
+int n = sscanf("1998", "%d", &year);
+printf("%d %d\n", n, year);
+--- output
+1 1998
+--- explain
+`scanf` needs to know what to read, `"%d"`, and where to store it, `&year`. The `&` gives it the address of the variable.
+
+=== quiz c-b05-q2
+type: output
+--- prompt
+The input is `Rex`, followed by Enter. What does this program show?
+--- code
+#include <stdio.h>
+
+int main(void) {
+  char pet[20] = "";
+  fgets(pet, sizeof pet, stdin);
+  printf("(%s)\n", pet);
+  return 0;
+}
+--- input
+Rex
+--- choices
+( ) (Rex)
+:: This would be right without the Enter. But `fgets` stores the Enter as a part of the text.
+(x) (Rex
+)
+( ) (Rex\n)
+:: In the code you write `\n`, but in memory it is one character. `%s` does not show it as a backslash and an n. It moves to the next line.
+( ) (                Rex)
+:: `pet` has 20 places, but `%s` stops at the ending zero and does not fill up with spaces.
+--- explain
+`fgets` keeps the Enter at the end of the line. So `pet` holds R, e, x, `\n` and the ending zero, and the closing bracket lands on the next line. `pet[strcspn(pet, "\n")] = '\0';` removes the Enter.
+
+=== quiz c-b05-q3
+type: bug
+bugline: 6
+outcome: undefined
+--- prompt
+This should turn meters into centimeters. The input is `1.5`. Which line has the bug?
+--- code
+#include <stdio.h>
+
+int main(void) {
+  double meters = 0;
+  printf("Length in meters?\n");
+  scanf("%f", &meters);
+  printf("%.1f cm\n", meters * 100);
+  return 0;
+}
+--- input
+1.5
+--- fixed
+#include <stdio.h>
+
+int main(void) {
+  double meters = 0;
+  printf("Length in meters?\n");
+  scanf("%lf", &meters);
+  printf("%.1f cm\n", meters * 100);
+  return 0;
+}
+--- output
+Length in meters?
+150.0 cm
+--- explain
+`meters` is a `double`, and `scanf` needs `%lf` for that. With `%f` it expects a `float`, and the program has undefined behavior. Line 7 is right: `printf` shows a `double` with `%f`.
+
+=== exercise c-b05-x
+title: An order slip
+--- prompt
+The input has three lines: an item, how many of it, and the price of one.
+
+```text
+green tea
+3
+2.5
+```
+
+Show one line with the total:
+
+```text
+3 x green tea: 7.50
+```
+
+The item can have spaces in its name and is at most 38 characters long. Show only the result, no questions.
+--- starter
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+  char item[40] = "";
+  int count = 0;
+  double price = 0;
+
+  // 1. Read the item, a whole line
+  // 2. Read the count and the price
+  // 3. Show the result
+
+  return 0;
+}
+--- hint
+Read the item with `fgets`, because it can have spaces. Then remove the Enter at its end.
+--- hint
+The count and the price can come from one `scanf` with the placeholders `%d` and `%lf`. Remember the `&`.
+--- hint
+Show the result with `"%d x %s: %.2f\n"`. The total is `count * price`.
+--- solution
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+  char item[40] = "";
+  int count = 0;
+  double price = 0;
+
+  fgets(item, sizeof item, stdin);
+  item[strcspn(item, "\n")] = '\0';
+  scanf("%d %lf", &count, &price);
+
+  double total = count * price;
+  printf("%d x %s: %.2f\n",
+         count, item, total);
+
+  return 0;
+}
+--- tests
+@ Three packs of green tea
+< green tea
+< 3
+< 2.5
+=> 3 x green tea: 7.50
+@ One item with a longer name
+< blue wool scarf
+< 1
+< 19.99
+=> 1 x blue wool scarf: 19.99
+@ Zero pieces
+< napkins
+< 0
+< 0.8
+=> 0 x napkins: 0.00
+--- explain
+`fgets` comes first, so there is no Enter left over from `scanf` that could get in its way. `scanf` skips the Enter between the count and the price by itself.
+
+=== lesson c-b06
+title: Making decisions with if
+level: beginner
+topic: Conditions
+minutes: 9
+summary: Run code only when a condition is true, and check the input.
+--- explain
+An `if` runs code only when a **condition** is true:
+
+```
+int age = 15;
+if (age >= 18) {
+  printf("Adult ticket\n");
+} else if (age >= 6) {
+  printf("Child ticket\n");
+} else {
+  printf("Free entry\n");
+}
+```
+```output
+Child ticket
+```
+
+C tests the conditions from top to bottom and runs the block of the **first** true one. Then it skips the rest. `else` catches everything that is left. You can also use `if` alone, without `else if` and `else`.
+
+These signs compare two values:
+
+- `==` equal, `!=` not equal
+- `<` less, `>` greater
+- `<=` less or equal, `>=` greater or equal
+
+In C, a comparison gives a number: 1 for true and 0 for false. The other way round, `if` takes 0 as false and every other number as true.
+
+Now you can also check the input. `scanf` gives back how many values it has stored:
+
+```
+int n = 0;
+if (scanf("%d", &n) == 1) {
+  printf("You typed %d\n", n);
+} else {
+  printf("That is not a number\n");
+}
+```
+--- example
+#include <stdio.h>
+
+int main(void) {
+  double temp = 0;
+  printf("Water temperature?\n");
+  if (scanf("%lf", &temp) != 1) {
+    printf("Please type a number\n");
+    return 1;  // stop here, with an error
+  }
+
+  if (temp < 15) {
+    printf("Too cold for a swim\n");
+  } else if (temp <= 24) {
+    printf("Fresh, but fine\n");
+  } else {
+    printf("Nice and warm\n");
+  }
+  return 0;
+}
+--- input
+19.5
+--- output
+Water temperature?
+Fresh, but fine
+--- mistakes
+**Writing `=` instead of `==`.** `if (door = 2)` does not compare. It stores 2 in `door`. Because 2 is not 0, the condition is always true. The compiler warns you about this.
+
+**A semicolon behind the condition.** The `if` ends right there, and the block below always runs:
+
+```
+int age = 10;
+if (age >= 18);
+{
+  printf("You may vote\n");
+}
+```
+```output
+You may vote
+```
+
+**Comparing strings with `==`.** This compares places in memory, not letters. `strcmp(a, b) == 0` is true when two strings have the same text. It needs `<string.h>`.
+
+=== quiz c-b06-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+#include <stdio.h>
+
+int main(void) {
+  int points = 95;
+  if (points >= 50) {
+    printf("passed\n");
+  } else if (points >= 90) {
+    printf("top grade\n");
+  } else {
+    printf("try again\n");
+  }
+  return 0;
+}
+--- choices
+( ) top grade
+:: 95 is at least 90, but C never gets there. The first condition is already true, and the rest is skipped.
+( ) passed
+top grade
+:: Only one block of an `if` with `else if` runs, even if more conditions are true.
+( ) try again
+:: `else` runs only when all conditions above it are false.
+(x) passed
+--- explain
+C tests from top to bottom and takes the first true condition: 95 >= 50. To make this program useful, test the highest limit first.
+
+=== quiz c-b06-q2
+type: mcq
+--- prompt
+An elevator carries at most 8 people. Which condition is true only when there are too many?
+--- choices
+(x) `if (people > 8)`
+( ) `if (people >= 8)`
+:: This is also true for exactly 8 people, and 8 are still allowed.
+( ) `if (people = 9)`
+:: A single `=` stores 9 in `people`. It does not compare, and the condition is always true.
+( ) `if (people => 9)`
+:: The idea is right, but the sign is written `>=`. This does not compile.
+--- verify
+for (int people = 7; people <= 9; people++) {
+  printf("%d%d ", people > 8, people >= 8);
+}
+--- output
+00 01 11
+--- explain
+"At most 8" includes 8, so the first number that is too big is 9. `people > 8` starts being true exactly there. For limits, always try the number itself in your head.
+
+=== quiz c-b06-q3
+type: output
+--- prompt
+What does this program show?
+--- code
+#include <stdio.h>
+
+int main(void) {
+  int a = 7;
+  printf("%d %d\n", a > 3, a == 3);
+  return 0;
+}
+--- choices
+( ) true false
+:: `printf` has no words for this. With `%d` you see the numbers that C uses for true and false.
+( ) 7 3
+:: `a > 3` does not give one of the two numbers. It gives the answer to the question "is it greater?"
+(x) 1 0
+( ) 0 1
+:: It is the other way round: 1 means true, 0 means false.
+--- explain
+A comparison is a small calculation with the result 1 for true or 0 for false. 7 > 3 is true, 7 == 3 is false.
+
+=== exercise c-b06-x
+title: The parking garage
+--- prompt
+A parking garage has these prices:
+
+- up to 1 hour: free
+- up to 4 hours: 5 euros
+- longer: 12 euros
+
+Read the number of whole hours and show `Free`, `5 euros` or `12 euros`.
+
+For a negative number, show `Not possible`. If the input is not a number, show `Please type a number`.
+--- starter
+#include <stdio.h>
+
+int main(void) {
+  int hours = 0;
+
+  // Read the hours, then choose what to show
+  printf("Free\n");
+
+  return 0;
+}
+--- hint
+Start with `if (scanf("%d", &hours) != 1)`. All other cases can follow with `else if`.
+--- hint
+After the negative numbers, go from the shortest time to the longest: `hours <= 1`, then `hours <= 4`.
+--- hint
+The last case needs no condition. A plain `else` catches everything above 4.
+--- solution
+#include <stdio.h>
+
+int main(void) {
+  int hours = 0;
+
+  if (scanf("%d", &hours) != 1) {
+    printf("Please type a number\n");
+  } else if (hours < 0) {
+    printf("Not possible\n");
+  } else if (hours <= 1) {
+    printf("Free\n");
+  } else if (hours <= 4) {
+    printf("5 euros\n");
+  } else {
+    printf("12 euros\n");
+  }
+
+  return 0;
+}
+--- tests
+@ Three hours
+< 3
+=> 5 euros
+@ One hour is still free
+< 1
+=> Free
+@ Four hours still cost 5 euros
+< 4
+=> 5 euros
+@ Five hours
+< 5
+=> 12 euros
+@ A negative number
+< -2
+=> Not possible
+@ Letters instead of a number
+< three
+=> Please type a number
+--- explain
+Each condition can rely on the ones above it. When C reaches `hours <= 4`, it already knows that `hours` is greater than 1.
+
+=== lesson c-b07
+title: Combining conditions, and switch
+level: beginner
+topic: Conditions
+minutes: 10
+summary: Ask several questions at once, and choose between many fixed values.
+--- explain
+You can combine conditions:
+
+- `a && b` means **and**: true if both sides are true.
+- `a || b` means **or**: true if at least one side is true.
+- `!a` means **not**: true if `a` is false.
+
+```
+int age = 11;
+int height = 142;
+if (age >= 10 && height >= 140) {
+  printf("You can ride\n");
+}
+```
+```output
+You can ride
+```
+
+C goes from left to right and stops as soon as the result is clear. In `n != 0 && 100 / n > 5`, C skips the division if `n` is 0. So the left side can protect the right side.
+
+To compare one whole number or character with several fixed values, use a **switch**. It is easier to read than many `else if`:
+
+```
+char key = 'r';
+switch (key) {
+  case 'l':
+    printf("left\n");
+    break;
+  case 'r':
+    printf("right\n");
+    break;
+  default:
+    printf("unknown key\n");
+}
+```
+```output
+right
+```
+
+- C jumps to the `case` with the same value.
+- `break` leaves the `switch`.
+- `default` is for all other values.
+
+Two cases can share their code. Write them directly under each other: `case 'r':` and then `case 'R':`.
+--- example
+#include <stdio.h>
+
+int main(void) {
+  int day = 0;
+  printf("Day, 1 to 7?\n");
+  if (scanf("%d", &day) != 1
+      || day < 1 || day > 7) {
+    printf("There is no such day\n");
+    return 1;
+  }
+
+  switch (day) {
+    case 1:
+      printf("Closed on Mondays\n");
+      break;
+    case 6:
+    case 7:
+      printf("Open from 10 to 20\n");
+      break;
+    default:
+      printf("Open from 9 to 18\n");
+  }
+  return 0;
+}
+--- input
+7
+--- output
+Day, 1 to 7?
+Open from 10 to 20
+--- mistakes
+**Forgetting `break`.** C does not stop at the next `case`. It runs on into the code below:
+
+```
+int size = 1;
+switch (size) {
+  case 1:
+    printf("small\n");
+  case 2:
+    printf("medium\n");
+}
+```
+```output
+small
+medium
+```
+
+**Writing a range as in math.** `1 <= n <= 5` compiles, but it is always true. C first works out `1 <= n`. That gives 0 or 1, and both are less than 5. Write `n >= 1 && n <= 5`.
+
+**Leaving out the second comparison.** `if (day == 6 || 7)` is always true, because 7 alone counts as true. Write `day == 6 || day == 7`.
+
+=== quiz c-b07-q1
+type: mcq
+--- prompt
+Which condition is true for 1, 2, 3, 4 and 5, and false for every other `n`?
+--- choices
+( ) `if (1 <= n <= 5)`
+:: C compares step by step. `1 <= n` gives 0 or 1, and that is always at most 5. So this is true for every `n`.
+( ) `if (n >= 1 || n <= 5)`
+:: With `||`, one true side is enough. Every number is at least 1 or at most 5, so this is always true.
+(x) `if (n >= 1 && n <= 5)`
+( ) `if (n > 1 && n < 5)`
+:: `<` and `>` leave out the limits. This is false for 1 and for 5.
+--- verify
+for (int n = 0; n <= 6; n++) {
+  printf("%d", n >= 1 && n <= 5);
+  printf("%d ", n > 1 && n < 5);
+}
+--- output
+00 10 11 11 11 10 00
+--- explain
+A range has two limits, so you need two comparisons. Both must be true at the same time, and that is `&&`.
+
+=== quiz c-b07-q2
+type: output
+--- prompt
+What does this program show?
+--- code
+#include <stdio.h>
+
+int main(void) {
+  char size = 's';
+  switch (size) {
+    case 's':
+    case 'm':
+      printf("5 euros\n");
+      break;
+    case 'l':
+      printf("7 euros\n");
+      break;
+    default:
+      printf("Please ask\n");
+  }
+  return 0;
+}
+--- choices
+(x) 5 euros
+( ) 5 euros
+7 euros
+:: The `break` after 5 euros leaves the `switch`. C never gets to the code for `'l'`.
+( ) Nothing
+:: `case 's':` has no code of its own. C runs on into the code of the next case, the one for `'m'`.
+( ) Please ask
+:: `default` is only for values without a `case`. There is a `case 's':` here.
+--- explain
+C jumps to `case 's':` and runs on until it meets a `break`. That is how the two sizes share one price.
+
+=== quiz c-b07-q3
+type: blank
+--- prompt
+Fill in the blank so that the program never divides by zero.
+--- code
+#include <stdio.h>
+
+int main(void) {
+  int hours = 0;
+  int km = 120;
+  if (hours != 0 ____ km / hours > 50) {
+    printf("Too fast\n");
+  } else {
+    printf("All fine\n");
+  }
+  return 0;
+}
+--- accept
+&&
+--- output
+All fine
+--- wrong
+||
+:: With `||`, C must look at the right side whenever the left side is false. So with 0 hours it divides by zero.
+&
+:: A single `&` works on the bits of two numbers. It always works out both sides, so it divides by zero here.
+and
+:: Some languages write it like this. C uses the sign `&&`.
+--- explain
+`hours != 0` is false, so the result of `&&` is already clear. C stops there and skips the division.
+
+=== exercise c-b07-x
+title: Tickets for the zoo
+--- prompt
+The input is an age and a letter for the kind of ticket:
+
+- `d`: day ticket, 12 euros
+- `e`: evening ticket, 8 euros
+- `y`: year ticket, 40 euros
+
+People younger than 6 or older than 64 pay half. Show the price, for example `6 euros`. For any other letter, show `Unknown ticket`.
+
+The `scanf` line is ready. The space in front of `%c` skips the space or Enter between the number and the letter.
+--- starter
+#include <stdio.h>
+
+int main(void) {
+  int age = 0;
+  char kind = ' ';
+  if (scanf("%d %c", &age, &kind) != 2) {
+    printf("Type an age and a letter\n");
+    return 1;
+  }
+
+  int price = 0;
+  // 1. Choose the price with a switch
+  // 2. Halve it for some ages
+  // 3. What if the letter is unknown?
+
+  printf("%d euros\n", price);
+  return 0;
+}
+--- hint
+In the `switch (kind)`, write one `case` for each letter, such as `case 'd':`. Set `price` there and end with `break;`.
+--- hint
+"Younger than 6 or older than 64" is one condition with `||`: `age < 6 || age > 64`.
+--- hint
+After the `switch`, `price` is still 0 if no `case` fits. You can test that with `if (price == 0)`.
+--- solution
+#include <stdio.h>
+
+int main(void) {
+  int age = 0;
+  char kind = ' ';
+  if (scanf("%d %c", &age, &kind) != 2) {
+    printf("Type an age and a letter\n");
+    return 1;
+  }
+
+  int price = 0;
+  switch (kind) {
+    case 'd':
+      price = 12;
+      break;
+    case 'e':
+      price = 8;
+      break;
+    case 'y':
+      price = 40;
+      break;
+  }
+
+  if (age < 6 || age > 64) {
+    price = price / 2;
+  }
+
+  if (price == 0) {
+    printf("Unknown ticket\n");
+  } else {
+    printf("%d euros\n", price);
+  }
+  return 0;
+}
+--- tests
+@ An adult with a day ticket
+< 34 d
+=> 12 euros
+@ A small child pays half
+< 5 d
+=> 6 euros
+@ At 6 you pay the full price
+< 6 e
+=> 8 euros
+@ At 64 you still pay the full price
+< 64 y
+=> 40 euros
+@ At 65 you pay half
+< 65 y
+=> 20 euros
+@ An unknown letter
+< 20 x
+=> Unknown ticket
+--- explain
+The `switch` picks one of several fixed values. The `if` handles the ages, because a `case` cannot say "younger than 6". No ticket costs 0 euros, so a price of 0 can mean "not found".
+
+=== lesson c-b08
+title: Loops with while and do-while
+level: beginner
+topic: Loops
+minutes: 10
+summary: Repeat code as long as a condition is true, and read input of any length.
+--- explain
+A `while` **loop** repeats its block as long as a condition is true:
+
+```
+int water = 10;
+while (water > 3) {
+  printf("%d liters\n", water);
+  water = water - 3;
+}
+printf("Time to refill\n");
+```
+```output
+10 liters
+7 liters
+4 liters
+Time to refill
+```
+
+C tests the condition **before** each round. As soon as it is false, the program goes on below the loop. Something in the block must change the condition. Here, `water` gets smaller each time.
+
+A `do`-`while` loop tests the condition **after** each round. So its block always runs at least once. Note the semicolon at the end:
+
+```
+int tries = 0;
+do {
+  tries++;
+  printf("Try %d\n", tries);
+} while (tries < 3);
+```
+
+`tries++` adds 1, `tries--` takes away 1. `n += 3` is short for `n = n + 3`, and `-=`, `*=` and `/=` work the same way.
+
+`break` leaves a loop at once, as in a `switch`.
+
+Often you do not know how much input will come. Then let `scanf` control the loop:
+
+```
+int n = 0;
+int sum = 0;
+while (scanf("%d", &n) == 1) {
+  sum += n;
+}
+printf("Sum: %d\n", sum);
+```
+
+It ends when `scanf` cannot read another number.
+--- example
+#include <stdio.h>
+
+int main(void) {
+  int battery = 50;
+  int hours = 0;
+
+  while (battery > 10) {
+    battery -= 12;
+    hours++;
+  }
+  printf("After %d hours: ", hours);
+  printf("%d%%\n", battery);
+
+  do {
+    battery += 30;
+    printf("Charging: %d%%\n", battery);
+  } while (battery < 80);
+  printf("Ready\n");
+  return 0;
+}
+--- output
+After 4 hours: 2%
+Charging: 32%
+Charging: 62%
+Charging: 92%
+Ready
+--- mistakes
+**Nothing changes the condition.** Without the line `water = water - 3;`, the first loop above would never end. If that happens in this app, tap Stop. Then look for the line that should change the condition.
+
+**A semicolon right after `while (...)`.** The semicolon is an empty block. `while (water > 3);` repeats nothing over and over, and the program usually hangs there.
+
+**Forgetting the semicolon after `do`-`while`.** This is the one place where a loop needs it:
+
+```error
+int n = 3;
+do {
+  n--;
+} while (n > 0)
+printf("Done\n");
+```
+
+=== quiz c-b08-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+#include <stdio.h>
+
+int main(void) {
+  int n = 40;
+  while (n > 5) {
+    n /= 3;
+  }
+  printf("%d\n", n);
+  return 0;
+}
+--- choices
+( ) 13
+:: 13 is still greater than 5, so there is one more round.
+(x) 4
+( ) 1
+:: After 4 the condition is false. There is no further round that would make it 1.
+( ) 5
+:: The loop does not stop exactly at the limit. It stops at the first value that is not greater than 5.
+--- explain
+`n` goes from 40 to 13 and then to 4, because integer division cuts off the rest. 4 > 5 is false, so the loop ends.
+
+=== quiz c-b08-q2
+type: output
+--- prompt
+What does this program show?
+--- code
+#include <stdio.h>
+
+int main(void) {
+  int people = 0;
+  do {
+    printf("Next, please\n");
+    people--;
+  } while (people > 0);
+  printf("Closed\n");
+  return 0;
+}
+--- choices
+( ) Closed
+:: A `while` loop would do that, because it tests first. `do` runs its block once before the first test.
+( ) Next, please
+Next, please
+Closed
+:: After the first round `people` is -1, and -1 > 0 is false. There is no second round.
+( ) Next, please
+:: The last `printf` stands below the loop. It runs as soon as the loop has ended.
+(x) Next, please
+Closed
+--- explain
+The test comes at the end of the block. So "Next, please" appears once, even though nobody is waiting. Then the condition is false and the program goes on.
+
+=== quiz c-b08-q3
+type: output
+--- prompt
+The input is `3 5 x 4`. What does this program show?
+--- code
+#include <stdio.h>
+
+int main(void) {
+  int n = 0;
+  int sum = 0;
+  while (scanf("%d", &n) == 1) {
+    sum += n;
+  }
+  printf("%d\n", sum);
+  return 0;
+}
+--- input
+3 5 x 4
+--- choices
+( ) 12
+:: `scanf` does not jump over the x. It cannot read it as a number, gives back 0, and the loop ends.
+( ) 17
+:: This adds the 5 a second time for the x. But if nothing is read, the block does not run at all.
+(x) 8
+( ) Nothing, because the loop never ends
+:: At the x, `scanf` gives back 0. Then `== 1` is false, and that ends the loop.
+--- explain
+The loop reads 3 and 5. At the x, `scanf` stores nothing and gives back 0, so the condition is false. The 4 is never reached: 3 + 5 = 8.
+
+=== exercise c-b08-x
+title: The cash register
+--- prompt
+Write the program for a small cash register. It reads prices until a 0 comes, or until the input ends. Then it shows the number of items and the total. For the prices 2.50, 4 and 0.99:
+
+```text
+Items: 3
+Total: 7.49
+```
+--- starter
+#include <stdio.h>
+
+int main(void) {
+  double price = 0;
+  double total = 0;
+  int items = 0;
+
+  // Read the prices in a loop here
+
+  printf("Items: %d\n", items);
+  printf("Total: %.2f\n", total);
+  return 0;
+}
+--- hint
+Put `scanf` into the condition of a `while` loop, as in the lesson. A `double` needs `%lf`.
+--- hint
+The loop goes on while two things are true: `scanf` has read a price, and the price is not 0. Combine them with `&&`.
+--- hint
+The condition is `scanf("%lf", &price) == 1 && price != 0`. The block adds the price to `total` and 1 to `items`.
+--- solution
+#include <stdio.h>
+
+int main(void) {
+  double price = 0;
+  double total = 0;
+  int items = 0;
+
+  while (scanf("%lf", &price) == 1
+         && price != 0) {
+    total += price;
+    items++;
+  }
+
+  printf("Items: %d\n", items);
+  printf("Total: %.2f\n", total);
+  return 0;
+}
+--- tests
+@ Three items, then a 0
+< 2.50
+< 4
+< 0.99
+< 0
+=> Items: 3
+=> Total: 7.49
+@ Nobody buys anything
+< 0
+=> Items: 0
+=> Total: 0.00
+@ The input ends without a 0
+< 3
+< 1.5
+=> Items: 2
+=> Total: 4.50
+@ A price after the 0 does not count
+< 5
+< 0
+< 9
+=> Items: 1
+=> Total: 5.00
+--- explain
+The order in the condition matters. C first reads a price and checks that this worked. Only then does it look at the value. A 0 ends the loop before it is counted as an item.
+
+=== lesson c-b09
+title: Counting with for loops
+level: beginner
+topic: Loops
+minutes: 10
+summary: Repeat something a fixed number of times, and avoid being one off.
+--- explain
+Use a `for` loop when you know how often to repeat. It keeps everything about counting in one line:
+
+```
+for (int i = 0; i < 4; i++) {
+  printf("i is %d\n", i);
+}
+```
+```output
+i is 0
+i is 1
+i is 2
+i is 3
+```
+
+Between the round brackets stand three parts, separated by semicolons:
+
+1. `int i = 0` runs once, before the loop starts.
+2. `i < 4` is tested before each round. If it is false, the loop ends.
+3. `i++` runs after each round.
+
+So the block runs 4 times, with `i` from 0 to 3. Starting at 0 and testing with `<` is the usual way in C, because positions start at 0 too. To count from 1 to 4, write `for (int i = 1; i <= 4; i++)`.
+
+One round too many or too few is called an **off-by-one error**. To avoid it, check the first and the last value of `i` by hand.
+
+The third part can take other steps: `i += 10`, or `i--` to count down.
+
+A loop can stand inside another loop. The inner loop then runs from start to end in each round of the outer one.
+--- example
+#include <stdio.h>
+
+int main(void) {
+  // Count down in steps of 5
+  for (int s = 15; s > 0; s -= 5) {
+    printf("%d seconds\n", s);
+  }
+
+  // One line per week, one + per training
+  for (int week = 1; week <= 3; week++) {
+    printf("Week %d: ", week);
+    for (int t = 0; t < week + 1; t++) {
+      printf("+");
+    }
+    printf("\n");
+  }
+  return 0;
+}
+--- output
+15 seconds
+10 seconds
+5 seconds
+Week 1: ++
+Week 2: +++
+Week 3: ++++
+--- mistakes
+**One round too many.** `for (int i = 0; i <= 5; i++)` runs 6 times, for 0, 1, 2, 3, 4 and 5. For 5 rounds, write `i < 5`.
+
+**A semicolon behind the round brackets.** The loop then repeats only this empty semicolon. The block below is no longer a part of it and runs once:
+
+```
+for (int i = 0; i < 3; i++);
+{
+  printf("Hello\n");
+}
+```
+```output
+Hello
+```
+
+**Using `i` after the loop.** A variable that is created in the round brackets exists only inside this loop. Below the loop, the compiler does not know it:
+
+```error
+for (int i = 0; i < 3; i++) {
+  printf("%d\n", i);
+}
+printf("Rounds: %d\n", i);
+```
+
+=== quiz c-b09-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+#include <stdio.h>
+
+int main(void) {
+  for (int i = 3; i <= 11; i += 4) {
+    printf("%d ", i);
+  }
+  printf("\n");
+  return 0;
+}
+--- choices
+( ) 3 7
+:: With `i < 11` the 11 would be missing. But `<=` also accepts the limit itself.
+( ) 3 7 11 15
+:: After 11 comes 15, but C tests the condition before it runs the block. 15 <= 11 is false.
+( ) 3 4 5 6 7 8 9 10 11
+:: That would be `i++`. Here the third part is `i += 4`.
+(x) 3 7 11
+--- explain
+`i` starts at 3 and grows by 4 after each round: 3, 7, 11. The next value, 15, is over the limit, so the loop ends without showing it.
+
+=== quiz c-b09-q2
+type: mcq
+output: 6
+--- prompt
+How many times does the block of this loop run?
+
+```
+for (int i = 10; i >= 0; i -= 2) {
+  printf("%d\n", i);
+}
+```
+--- choices
+( ) 5 times
+:: 10 divided by 2 is 5, but that counts the steps between the numbers. There is always one number more than steps.
+(x) 6 times
+( ) 10 times
+:: The loop does not visit every number. `i -= 2` takes away 2 in each round.
+( ) It never ends
+:: `i` gets smaller each time. After 0 it becomes -2, and -2 >= 0 is false.
+--- verify
+int rounds = 0;
+for (int i = 10; i >= 0; i -= 2) {
+  rounds++;
+}
+printf("%d\n", rounds);
+--- explain
+Write the values down: 10, 8, 6, 4, 2, 0. Those are six, because both ends count.
+
+=== quiz c-b09-q3
+type: blank
+--- prompt
+Fill in the condition so that the program shows the numbers from 1 to 5.
+--- code
+#include <stdio.h>
+
+int main(void) {
+  for (int i = 1; ____; i++) {
+    printf("%d ", i);
+  }
+  printf("\n");
+  return 0;
+}
+--- accept
+i <= 5
+i < 6
+5 >= i
+6 > i
+i != 6
+--- output
+1 2 3 4 5
+--- wrong
+i < 5
+:: This ends the loop as soon as `i` is 5, so the 5 is missing.
+i == 5
+:: The loop goes on while the condition is true. For `i = 1` this is already false, so nothing is shown.
+i >= 5
+:: This describes when to stop. A `for` loop needs the opposite: the condition for going on. Here it is false at once, and nothing is shown.
+--- explain
+The condition says when the loop **goes on**. 5 should still be shown, so it must be true for 5 and false for 6. `i < 6` works too.
+
+=== exercise c-b09-x
+title: Seats in the theater
+--- prompt
+A small theater has the rows A, B, C and so on. The input is the number of rows and the number of seats in each row. Show every seat, one row per line. For the input `2 3`:
+
+```text
+A1 A2 A3
+B1 B2 B3
+```
+
+There are at most 26 rows. A space at the end of a line does no harm.
+--- starter
+#include <stdio.h>
+
+int main(void) {
+  int rows = 0;
+  int seats = 0;
+  if (scanf("%d %d", &rows, &seats) != 2) {
+    printf("Please type two numbers\n");
+    return 1;
+  }
+
+  // Show the seats here
+
+  return 0;
+}
+--- hint
+You need two loops: the outer one for the rows, the inner one for the seats in this row.
+--- hint
+Let `r` start at 0 for the rows. Then `'A' + r` is the letter of the row, shown with `%c`.
+--- hint
+The inner loop shows `printf("%c%d ", 'A' + r, s);` for `s` from 1 to `seats`. After the inner loop, move to the next line.
+--- solution
+#include <stdio.h>
+
+int main(void) {
+  int rows = 0;
+  int seats = 0;
+  if (scanf("%d %d", &rows, &seats) != 2) {
+    printf("Please type two numbers\n");
+    return 1;
+  }
+
+  for (int r = 0; r < rows; r++) {
+    for (int s = 1; s <= seats; s++) {
+      printf("%c%d ", 'A' + r, s);
+    }
+    printf("\n");
+  }
+
+  return 0;
+}
+--- tests
+@ Two rows with three seats
+< 2 3
+=> A1 A2 A3
+=> B1 B2 B3
+@ One single seat
+< 1 1
+=> A1
+@ More rows than seats
+< 4 2
+=> A1 A2
+=> B1 B2
+=> C1 C2
+=> D1 D2
+@ No rows, so it shows nothing
+< 0 5
+--- explain
+The rows start at 0, because `'A' + 0` is A. The seats start at 1, because people count seats from 1. Both loops run the right number of times: `r < rows` from 0, `s <= seats` from 1.

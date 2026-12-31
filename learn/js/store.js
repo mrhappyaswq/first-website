@@ -9,6 +9,10 @@ const DEFAULTS = {
   questions: {},  // question id -> { n, right, last, ok, hist, box, due }
   days: {},       // 'YYYY-MM-DD' -> { q: questions answered, l: lessons finished, r: programs run }
   daily: null,    // { day, ids, done }
+  solved: {},     // coding problem or exercise id -> when all its tests passed
+  drafts: {},     // coding problem or exercise id -> your code so far
+  session: null,  // the practice set you are in the middle of
+  mock: null,     // the mock interview you are in the middle of
   mocks: [],      // finished mock interviews
   recent: { file: null, lesson: null },
 };
@@ -121,6 +125,8 @@ export async function restoreBackup(data, mode) {
       const mine = state.days[day] ?? {};
       state.days[day] = { q: Math.max(mine.q ?? 0, theirs.q ?? 0), l: Math.max(mine.l ?? 0, theirs.l ?? 0), r: Math.max(mine.r ?? 0, theirs.r ?? 0) };
     }
+    for (const [id, when] of Object.entries(incoming.solved)) state.solved[id] ??= when;
+    for (const [id, code] of Object.entries(incoming.drafts)) state.drafts[id] ??= code;
     const seen = new Set(state.mocks.map(m => m.at));
     state.mocks = [...state.mocks, ...incoming.mocks.filter(m => !seen.has(m.at))].sort((a, b) => a.at - b.at);
     const here = await files.list();

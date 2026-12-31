@@ -1,0 +1,2377 @@
+Python lessons, Beginner. The format is explained in tools/AUTHORING.md.
+
+=== lesson py-b01
+title: Your first program
+level: beginner
+topic: Basics
+minutes: 5
+summary: Show text on the screen and leave notes in your code.
+--- explain
+A **program** is a list of instructions. Python reads it from top to bottom and does one line at a time.
+
+The first instruction to learn is `print`. It shows something on the screen:
+
+```
+print("Hello")
+```
+
+- `print` is the name of the instruction.
+- The round brackets hold what you want to show.
+- The quotes mark the start and end of the text. They are not shown themselves.
+
+A line that starts with `#` is a **comment**. Python skips it. Comments are notes for people:
+
+```
+# Greet the user
+print("Hello")  # this part is skipped too
+```
+
+Each `print` starts on a new line. `print()` with nothing in the brackets shows an empty line.
+--- example
+# My first program
+print("Good morning!")
+print("Python reads from top to bottom.")
+print()
+print("The empty line above came from print().")
+--- output
+Good morning!
+Python reads from top to bottom.
+
+The empty line above came from print().
+--- mistakes
+**Forgetting the quotes.** Without quotes, Python thinks `Hello` is the name of something and cannot find it.
+
+```error
+print(Hello)
+```
+
+**Mixing up quotes.** Text must end with the same kind of quote it started with: `"Hi"` or `'Hi'`, never `"Hi'`.
+
+**Writing `Print` with a capital P.** Python cares about capital letters. Only `print` works.
+
+=== quiz py-b01-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+print("One")
+# print("Two")
+print("Three")
+--- choices
+(x) One
+Three
+( ) One
+Two
+Three
+:: The second line starts with `#`, so Python skips it.
+( ) One
+
+Three
+:: A skipped line shows nothing at all, not even an empty line.
+( ) "One"
+"Three"
+:: The quotes only mark where the text starts and ends. They are not shown.
+--- explain
+The line with `#` is a comment, so only the first and third line do something.
+
+=== quiz py-b01-q2
+type: mcq
+--- prompt
+Which line shows the word cat?
+--- choices
+(x) `print("cat")`
+( ) `print(cat)`
+:: Without quotes, Python looks for something named cat and stops with a `NameError`.
+( ) `Print("cat")`
+:: Capital letters matter. There is no instruction called `Print`.
+( ) `print "cat"`
+:: The round brackets are required in Python 3.
+--- explain
+Text goes in quotes, inside the round brackets of `print`, spelled in lowercase.
+
+=== exercise py-b01-x
+title: Introduce yourself to Python
+--- prompt
+Write a program that shows exactly these three lines:
+
+```text
+Hi, Python!
+I am learning.
+Let's go!
+```
+
+The last line contains an apostrophe. Put that text in double quotes.
+--- starter
+# Write your three print lines below
+print("Hi, Python!")
+--- hint
+You need one `print` for each line.
+--- hint
+Inside double quotes, an apostrophe is just a normal character: `"Let's go!"`
+--- solution
+print("Hi, Python!")
+print("I am learning.")
+print("Let's go!")
+--- tests
+@ Shows the three lines
+=> Hi, Python!
+=> I am learning.
+=> Let's go!
+
+=== lesson py-b02
+title: Variables
+level: beginner
+topic: Variables and types
+minutes: 6
+summary: Give a value a name so you can use it again.
+--- explain
+A **variable** is a name for a value. You create one with a single `=`:
+
+```
+name = "Mia"
+age = 12
+print(name)
+print(age)
+```
+
+Read `=` as "gets". `age = 12` means "age gets the value 12". It does not ask a question.
+
+Later you can give the same name a new value. The old value is forgotten:
+
+```
+score = 10
+score = score + 5
+print(score)
+```
+```output
+15
+```
+
+Python works out the right side first (`10 + 5`), then stores the result under the name on the left.
+
+Names may use letters, digits and `_`, but cannot start with a digit. Pick names that say what is inside: `price` is better than `p`.
+
+`print` can show several things at once. Separate them with commas, and it puts a space between them.
+--- example
+city = "Oslo"
+people = 700
+print("Welcome to", city)
+
+people = people + 1
+print("People:", people)
+--- output
+Welcome to Oslo
+People: 701
+--- mistakes
+**Using a name before it has a value.** Python runs top to bottom, so the line that creates the variable must come first.
+
+```error
+print(total)
+total = 5
+```
+
+**Putting quotes around the name.** `print("age")` shows the word age. `print(age)` shows the value.
+
+**Writing it backwards.** `12 = age` is a `SyntaxError`. The name goes on the left.
+
+=== quiz py-b02-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+a = 3
+b = a
+a = 10
+print(a, b)
+--- choices
+(x) 10 3
+( ) 10 10
+:: `b = a` gave `b` the value 3 at that moment. Changing `a` later does not change `b`.
+( ) 3 3
+:: The third line gives `a` a new value, so `a` is 10 when it is printed.
+( ) a b
+:: Without quotes, `print` shows the values, not the names.
+--- explain
+`b = a` looks up the value of `a` right then, which is 3. After that, the two names are independent.
+
+=== quiz py-b02-q2
+type: blank
+--- prompt
+Fill in the blank so the program shows 8.
+--- code
+points = 6
+points = ____ + 2
+print(points)
+--- accept
+points
+--- output
+8
+--- wrong
+"points"
+:: With quotes it is the text points, and Python cannot add the number 2 to text.
+Points
+:: Capital letters matter. `Points` was never given a value.
+--- explain
+The right side uses the current value of `points`, which is 6. Then `points` gets the result, 8.
+
+=== exercise py-b02-x
+title: Swap two values
+--- prompt
+Two variables, `left` and `right`, already have values. Swap them, so that each one gets the other's value.
+
+Do not type the values again. The program must work for any two values.
+--- starter
+left = "tea"
+right = "coffee"
+
+# Swap the two values here
+
+print(left, right)
+--- hint
+If you write `left = right` first, the old value of `left` is lost. Where could you keep it?
+--- hint
+Use a third variable: `saved = left`. Then fill `left` from `right`, and `right` from `saved`.
+--- solution
+left = "tea"
+right = "coffee"
+
+saved = left
+left = right
+right = saved
+
+print(left, right)
+--- tests
+@ Shows the swapped values
+=> coffee tea
+@ left has the old value of right
+print(left)
+=> coffee
+@ right has the old value of left
+print(right)
+=> tea
+--- explain
+The third variable keeps the first value safe while it is being replaced. Python also has a shortcut you will meet later: `left, right = right, left`.
+
+=== lesson py-b03
+title: Numbers
+level: beginner
+topic: Numbers
+minutes: 7
+summary: Calculate with whole and decimal numbers, and know what you will get.
+--- explain
+Python is also a calculator. A sign such as `+` that works with two values is called an **operator**:
+
+| Code | Result | Meaning |
+| --- | --- | --- |
+| `7 + 2` | `9` | plus |
+| `7 - 2` | `5` | minus |
+| `7 * 2` | `14` | times |
+| `7 / 2` | `3.5` | divided by |
+| `7 // 2` | `3` | divided, then rounded down |
+| `7 % 2` | `1` | what is left over |
+| `7 ** 2` | `49` | to the power of |
+
+There are two kinds of numbers. An **int** is a whole number, such as 7. A **float** has a decimal point, such as 3.5.
+
+`/` always gives a float, even when nothing is left over. When you divide whole things and want a whole number back, use `//`:
+
+```
+print(8 / 2)
+print(8 // 2)
+```
+```output
+4.0
+4
+```
+
+`//` and `%` work as a pair. Say you pack 20 eggs into boxes of 6. `20 // 6` is 3, the number of full boxes. `20 % 6` is 2, the eggs that are left over.
+
+### What comes first?
+
+Round brackets come first. Then `**`, then `*`, `/`, `//` and `%`, and at the end `+` and `-`:
+
+```
+print(2 + 3 * 4)
+print((2 + 3) * 4)
+```
+```output
+14
+20
+```
+--- example
+# Three friends share the costs
+fuel = 48
+parking = 7.5
+friends = 3
+
+total = fuel + parking
+print("Total:", total)
+print("Each pays:", total / friends)
+
+# Pack 50 apples into bags of 8
+apples = 50
+print("Full bags:", apples // 8)
+print("Left over:", apples % 8)
+--- output
+Total: 55.5
+Each pays: 18.5
+Full bags: 6
+Left over: 2
+--- mistakes
+**Forgetting the brackets in an average.** Dividing comes before plus. Without brackets, only the 8 is divided by 2:
+
+```
+print(4 + 8 / 2)
+print((4 + 8) / 2)
+```
+```output
+8.0
+6.0
+```
+
+**Writing `^` for a power.** Python shows no error, because `^` exists too, but it does something else: `5 ^ 2` is 7. Write `5 ** 2` to get 25.
+
+**Typing a decimal comma.** `price = 2,5` stores two separate numbers, 2 and 5. Python needs a point: `price = 2.5`.
+
+=== quiz py-b03-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+print(12 / 4)
+print(11 // 4)
+print(11 % 4)
+--- choices
+( ) 3
+2
+3
+:: `/` always gives a float, even when nothing is left over. So the first line is 3.0.
+( ) 3.0
+3
+3
+:: `//` rounds down, not to the nearest whole number. 11 / 4 is 2.75, and rounded down that is 2.
+(x) 3.0
+2
+3
+( ) 3.0
+2
+0.75
+:: `%` does not give the part after the decimal point. It gives what is left over: 11 minus 8 is 3.
+--- explain
+12 / 4 is a float, 3.0. The 4 fits into 11 two times, so `11 // 4` is 2. Two times 4 is 8, and from 8 to 11 there are 3 left. That is `11 % 4`.
+
+=== quiz py-b03-q2
+type: blank
+--- prompt
+A film lasts 200 minutes. Fill in the blank to show how many minutes are left after the full hours.
+--- code
+minutes = 200
+print(minutes ____ 60)
+--- accept
+%
+--- output
+20
+--- wrong
+//
+:: This gives 3, the number of full hours. The question asks for what is left after them.
+/
+:: This gives 3.33 and more digits: the whole film measured in hours.
+-
+:: This takes away only one hour and shows 140. Three hours fit into 200 minutes.
+--- explain
+`//` counts the full hours: `200 // 60` is 3. `%` gives the rest: 3 hours are 180 minutes, so 20 are left.
+
+=== quiz py-b03-q3
+type: output
+--- prompt
+What does this program show?
+--- code
+print(20 - 2 * 3 ** 2)
+--- choices
+(x) 2
+( ) 8
+:: `3 ** 2` is not 3 times 2. It means 3 times itself, so 9.
+( ) -16
+:: This multiplies 2 by 3 before the power. But `**` comes first, so only the 3 is squared.
+( ) 2916
+:: This works strictly from left to right. Python does the power first, then times, then minus.
+--- explain
+First the power: `3 ** 2` is 9. Then times: 2 * 9 is 18. Then minus: 20 - 18 is 2.
+
+=== exercise py-b03-x
+title: Fill the minibuses
+--- prompt
+52 pupils and 4 teachers go on a trip together. Every minibus has 9 seats.
+
+Work out two numbers:
+
+- `full`: how many minibuses are completely full
+- `rest`: how many people are left for the last minibus
+
+Calculate with the variables instead of typing the numbers again. Then the program still works when the number of pupils changes.
+
+It should show:
+
+```text
+Full minibuses: 6
+In the last one: 2
+```
+--- starter
+pupils = 52
+teachers = 4
+seats = 9
+
+# Replace each 0 with a calculation
+full = 0
+rest = 0
+
+print("Full minibuses:", full)
+print("In the last one:", rest)
+--- hint
+The teachers need a seat too. How do you make Python add first and divide afterwards?
+--- hint
+`(pupils + teachers) // seats` counts the full minibuses. Which operator gives you what is left over?
+--- solution
+pupils = 52
+teachers = 4
+seats = 9
+
+people = pupils + teachers
+full = people // seats
+rest = people % seats
+
+print("Full minibuses:", full)
+print("In the last one:", rest)
+--- tests
+@ Shows both lines
+=> Full minibuses: 6
+=> In the last one: 2
+@ full is a whole number, without .0
+print(full)
+=> 6
+@ rest is what is left over
+print(rest)
+=> 2
+@ Nobody is forgotten: together they are all 56 people
+print(full * seats + rest)
+=> 56
+--- explain
+Storing the sum in `people` saves you from writing the brackets twice.
+
+The last test shows how `//` and `%` fit together. The full minibuses times the seats, plus the rest, gives all the people again.
+
+=== lesson py-b04
+title: Working with text
+level: beginner
+topic: Strings
+minutes: 7
+summary: Join texts, put values into them, and pick out single characters.
+--- explain
+A piece of text in quotes is called a **string**, because it is a string of characters, one after the other.
+
+`+` joins two strings and `*` repeats one. `len` counts the characters, and spaces count too:
+
+```
+print("snow" + "ball")
+print("ha" * 3)
+print(len("New York"))
+```
+```output
+snowball
+hahaha
+8
+```
+
+### Values inside a text
+
+Write an `f` in front of the opening quote. Now you can put names in curly brackets, and Python fills in their values. This is called an **f-string**:
+
+```
+city = "Lima"
+degrees = 19
+print(f"{city}: {degrees} degrees")
+print(f"Tomorrow: {degrees + 2}")
+```
+```output
+Lima: 19 degrees
+Tomorrow: 21
+```
+
+### One single character
+
+Every character in a string has a number, its **index**. Counting starts at 0:
+
+```text
+L  i  m  a
+0  1  2  3
+```
+
+Square brackets pick out one character: `city[0]` is `"L"` and `city[3]` is `"a"`. The last index is one less than the length, because the first one is 0.
+--- example
+# Print a cinema ticket
+name = "Ines"
+film = "Night Train"
+seat = 14
+
+line = "-" * 20
+print(line)
+print(f"{film}, seat {seat}")
+print(f"Guest: {name}")
+print(line)
+
+print("First letter:", name[0])
+print("Letters:", len(name))
+--- output
+--------------------
+Night Train, seat 14
+Guest: Ines
+--------------------
+First letter: I
+Letters: 4
+--- mistakes
+**Adding a number to a text.** `+` cannot join a string and a number, so this stops with a `TypeError`:
+
+```error
+room = 12
+print("Room " + room)
+```
+
+Use an f-string instead: `print(f"Room {room}")`.
+
+**Forgetting the `f`.** `print("Room {room}")` shows the curly brackets exactly as you typed them. There is no error message, so look closely at the output.
+
+**Using the length as an index.** `"tea"` has 3 characters, and their indexes are 0, 1 and 2. So `"tea"[3]` stops with an `IndexError`.
+
+=== quiz py-b04-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+fruit = "mango"
+print(fruit[1], len(fruit))
+--- choices
+( ) m 5
+:: Counting starts at 0. So index 1 is the second character, and `m` has index 0.
+(x) a 5
+( ) a 4
+:: 4 is the last index. `len` counts all the characters, and mango has 5.
+( ) 1 5
+:: The 1 in the brackets says where to look. Python shows the character it finds there.
+--- explain
+The indexes are m 0, a 1, n 2, g 3, o 4. So `fruit[1]` is a. The word has 5 characters, although the last index is 4.
+
+=== quiz py-b04-q2
+type: output
+--- prompt
+What does this program show?
+--- code
+a = "5"
+b = "2"
+print(a + b)
+--- choices
+( ) 7
+:: That would be right for the numbers 5 and 2. In quotes they are text, and `+` joins texts.
+( ) 5 2
+:: `+` adds no space. You get a space when you write a comma inside `print`.
+( ) 5 + 2
+:: Python carries out the `+`. Only things inside the quotes are shown as they are.
+(x) 52
+--- explain
+The quotes make `a` and `b` strings, even though they look like numbers. For strings, `+` means "put them one after the other".
+
+=== quiz py-b04-q3
+type: blank
+--- prompt
+Fill in the blank so the program shows `Table for 4`. It should still be right when `guests` changes.
+--- code
+guests = 4
+print(f"Table for ____")
+--- accept
+{guests}
+--- output
+Table for 4
+--- wrong
+guests
+:: Without curly brackets it is a normal word, so the program shows `Table for guests`.
+(guests)
+:: Round brackets have no special meaning inside a string. They are shown as they are.
+4
+:: You get the same result today. But when `guests` changes to 6, the text still says 4.
+--- explain
+In an f-string, Python replaces everything in curly brackets by its value. The rest stays as it is.
+
+=== exercise py-b04-x
+title: Make a name tag
+--- prompt
+Two variables hold a first name and a last name. Use them to make two strings:
+
+- `initials`: the first letter of each name, joined together. Here that is `NL`.
+- `tag`: the full name and the number of letters, written exactly like `Nora Lind (8 letters)`
+
+The space between the names is not a letter, so do not count it.
+--- starter
+first = "Nora"
+last = "Lind"
+
+# Replace the two empty strings
+initials = ""
+tag = ""
+
+print(initials)
+print(tag)
+--- hint
+`first[0]` is the first letter of the first name. How do you join it with the first letter of the last name?
+--- hint
+Count the letters with `len(first) + len(last)`. You can write that directly between the curly brackets of an f-string.
+--- solution
+first = "Nora"
+last = "Lind"
+
+initials = first[0] + last[0]
+letters = len(first) + len(last)
+tag = f"{first} {last} ({letters} letters)"
+
+print(initials)
+print(tag)
+--- tests
+@ Shows both strings
+=> NL
+=> Nora Lind (8 letters)
+@ initials are two letters without a space
+print(initials, len(initials))
+=> NL 2
+@ tag has the full name and counts only letters
+print(tag)
+=> Nora Lind (8 letters)
+--- explain
+The round brackets in `tag` stand outside the curly ones, so they are normal text and are shown.
+
+=== lesson py-b05
+title: Reading input
+level: beginner
+topic: Basics
+minutes: 8
+summary: Ask the user for text and numbers, and calculate with the answers.
+--- explain
+So far, every value was written in the program itself. With `input` the person who runs the program can type something.
+
+`name = input()` waits for one line of text and stores it in `name`. You can also show a question in front of the answer: `name = input("Your name: ")`.
+
+**The answer is always a string**, even if the user types digits. After typing 12 you have the text `"12"`, and you cannot calculate with a text. So you turn it into a number first:
+
+- `int("12")` gives the whole number 12.
+- `float("2.5")` gives the decimal number 2.5.
+- `str(12)` goes the other way and gives the text `"12"`.
+
+```
+answer = "12"
+print(answer + "1")
+print(int(answer) + 1)
+```
+```output
+121
+13
+```
+
+Often you do both steps in one line: `age = int(input())`. Read it from the inside out. First `input()` gets the text, then `int` makes a number from it.
+
+`int` only takes text that looks like a whole number. `int("2.5")` and `int("ten")` stop the program with a `ValueError`.
+--- example
+print("What is your name?")
+name = input()
+print("How old are you?")
+age = int(input())
+print("Your height in meters?")
+height = float(input())
+
+print(f"Hi {name}!")
+print(f"Next year you are {age + 1}.")
+print(f"Height in cm: {height * 100}")
+--- input
+Tariq
+34
+1.65
+--- output
+What is your name?
+How old are you?
+Your height in meters?
+Hi Tariq!
+Next year you are 35.
+Height in cm: 165.0
+--- note
+On a computer, the program stops at every `input()` and waits until you type a line. In this app you prepare your answers first. Tap **Open in IDE**, then **Input**, and write one answer per line. Then press **Run**.
+--- mistakes
+**Calculating with the text.** Without `int` or `float`, the answer is still a string. `+` stops with a `TypeError`, and `*` repeats the text, so `"5" * 3` is `"555"`.
+
+```error
+age = "34"  # from input()
+print(age + 1)
+```
+
+**Forgetting a closing bracket.** `int(input())` opens two round brackets, so it needs two at the end. If one is missing, you get a `SyntaxError`.
+
+**Using `int` for a price.** Prices often have decimals, and `int("2.50")` stops with a `ValueError`. Use `float` for them.
+
+=== quiz py-b05-q1
+type: output
+--- prompt
+The user types 4. What does this program show?
+--- code
+number = input()
+print(number * 3)
+--- input
+4
+--- choices
+( ) 12
+:: `input` always gives text. To calculate, you need `int(input())`.
+(x) 444
+( ) 4 4 4
+:: Repeating a string adds no spaces. The three copies stand directly next to each other.
+( ) An error message
+:: Multiplying a string by a whole number is allowed: it repeats the string. It is `number + 3` that would stop with an error.
+--- explain
+`number` is the string `"4"`. A string times 3 is the string three times in a row: `"444"`.
+
+=== quiz py-b05-q2
+type: blank
+--- prompt
+A user typed the price 2.50. Turn the text into a number, so the program can work out the price for two.
+--- code
+answer = "2.50"
+price = ____(answer)
+print(price * 2)
+--- accept
+float
+--- output
+5.0
+--- wrong
+int
+:: `int` only takes text that looks like a whole number. The decimal point leads to a `ValueError`.
+str
+:: `answer` already is a string. Times 2, it would show 2.502.50.
+input
+:: This shows 2.50 as a question and waits for a new answer. It does not turn anything into a number.
+--- explain
+`float` makes a number with a decimal point from the text. Then `* 2` calculates instead of repeating: 5.0.
+
+=== quiz py-b05-q3
+type: mcq
+--- prompt
+Which line reads a whole number from the user and stores it in `n`?
+--- choices
+( ) `n = input()`
+:: This stores text. Even when the user types 7, you get `"7"` and not the number 7.
+( ) `n = input(int())`
+:: The order is mixed up. This runs `int()` first and shows its result, 0, as a question. The answer stays text.
+( ) `int(n) = input()`
+:: On the left of `=` there has to be a name. Python stops with a `SyntaxError`.
+(x) `n = int(input())`
+--- explain
+The inner brackets are done first: `input()` gets the line, `int` makes a number from it, and `=` stores that number in `n`.
+
+=== exercise py-b05-x
+title: At the market
+--- prompt
+Your program reads three lines:
+
+1. the name of a product
+2. the price of one piece, which may have decimals
+3. how many pieces someone buys, a whole number
+
+Then it shows one line. For `soap`, `2.5` and `3` it is:
+
+```text
+3 x soap: 7.5
+```
+
+The tests type the input for you, so the program should not show any questions.
+--- starter
+product = input()
+
+# Read the price and the count
+
+print(product)
+--- hint
+Each `input()` reads one line, so you need three of them, in the right order. Which one becomes a `float`, and which one an `int`?
+--- hint
+With `price = float(input())` and `count = int(input())` you have all three values. Put them into one f-string: `f"{count} x {product}: ..."`
+--- solution
+product = input()
+price = float(input())
+count = int(input())
+
+total = price * count
+print(f"{count} x {product}: {total}")
+--- tests
+@ 3 pieces of soap for 2.5 each
+< soap
+< 2.5
+< 3
+=> 3 x soap: 7.5
+@ A price without decimals
+< lamp
+< 20
+< 2
+=> 2 x lamp: 40.0
+@ Nobody buys anything
+< chair
+< 49.75
+< 0
+=> 0 x chair: 0.0
+--- explain
+`price * count` is a float, because `price` is one. That is why the second test expects 40.0 and not 40.
+
+=== lesson py-b06
+title: Making decisions
+level: beginner
+topic: Conditions
+minutes: 8
+summary: Let your program do different things in different cases.
+--- explain
+So far, your programs did the same thing every time. With `if` a program can choose:
+
+```
+degrees = 31
+if degrees > 30:
+    print("It is hot today.")
+    print("Drink enough water.")
+print("Have a nice day!")
+```
+```output
+It is hot today.
+Drink enough water.
+Have a nice day!
+```
+
+The part between `if` and the colon is the **condition**. The lines below it that are moved in by 4 spaces belong to the `if`. They run only when the condition is true. The last line is not moved in, so it always runs.
+
+Moving lines in is called **indentation**. In many languages it only looks tidy. In Python it decides which lines belong together.
+
+These signs compare two values. The result is `True` or `False`:
+
+| Code | True when |
+| --- | --- |
+| `a == b` | they are equal |
+| `a != b` | they are different |
+| `a < b` | a is smaller |
+| `a > b` | a is greater |
+| `a <= b` | a is smaller or equal |
+| `a >= b` | a is greater or equal |
+
+### More than two cases
+
+`elif` is short for "else if" and checks another condition. `else` catches everything that is left:
+
+```
+points = 72
+if points >= 90:
+    print("gold")
+elif points >= 60:
+    print("silver")
+else:
+    print("bronze")
+```
+```output
+silver
+```
+
+Python goes from top to bottom and runs the **first** block whose condition is true. It skips the others.
+--- example
+# A ticket for the boat trip
+age = 10
+
+if age < 4:
+    price = 0
+elif age < 14:
+    price = 6
+else:
+    price = 11
+
+print(f"Age {age}: {price} euros")
+
+if price == 0:
+    print("Small kids ride free.")
+else:
+    print("Please pay on board.")
+--- output
+Age 10: 6 euros
+Please pay on board.
+--- mistakes
+**Writing `=` instead of `==`.** One `=` stores a value, two of them compare. Python stops with a `SyntaxError`:
+
+```error
+age = 18
+if age = 18:
+    print("Happy birthday!")
+```
+
+**Forgetting the colon or the 4 spaces.** Every line with `if`, `elif` or `else` ends with a colon, and the next line is moved in. Otherwise you get a `SyntaxError` or an `IndentationError`.
+
+**Checking the easy condition first.** If `points >= 60` came before `points >= 90`, someone with 95 points would get silver, because the first true condition wins. Start with the strictest one.
+
+**Comparing text with a number.** After `age = input()`, the condition `age == 18` is never true, because a string is never equal to a number. Use `int(input())`.
+
+=== quiz py-b06-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+wind = 120
+if wind > 50:
+    print("windy")
+elif wind > 100:
+    print("storm")
+print("End of report")
+--- choices
+( ) storm
+End of report
+:: 120 is above 100 too, but Python does not look for the best match. The first true condition wins, and that is `wind > 50`.
+(x) windy
+End of report
+( ) windy
+storm
+End of report
+:: An `elif` is checked only when everything above it was false. For both lines you would need two separate `if` lines.
+( ) windy
+:: The last line is not indented, so it does not belong to the `elif`. It always runs.
+--- explain
+`120 > 50` is true, so Python shows windy and skips the `elif`. Then it goes on below the whole `if` and shows the last line.
+
+=== quiz py-b06-q2
+type: blank
+--- prompt
+Children may ride the roller coaster from 120 cm. Someone who is exactly 120 cm tall may ride too. What belongs in the blank?
+--- code
+height = 120
+if height ____ 120:
+    print("Welcome on board!")
+else:
+    print("Sorry, not yet.")
+--- choices
+( ) >
+:: This leaves out 120 itself. Only children of 121 cm and more could ride.
+( ) =>
+:: The two signs are in the wrong order. Python does not know `=>` and stops with a `SyntaxError`.
+( ) <
+:: This is the wrong way round. It lets in everyone who is too small.
+(x) >=
+--- output
+Welcome on board!
+--- explain
+"From 120" means 120 or more, so the limit itself has to be included. `>=` is true for equal values too.
+
+=== quiz py-b06-q3
+type: output
+--- prompt
+What does this program show?
+--- code
+answer = "Yes"
+if answer == "yes":
+    print("Great!")
+else:
+    print("Too bad.")
+--- choices
+(x) Too bad.
+( ) Great!
+:: For Python, `"Yes"` and `"yes"` are different strings. Capital letters count in a comparison.
+( ) Great!
+Too bad.
+:: With `if` and `else`, one of the two blocks runs, never both.
+( ) Nothing at all
+:: `else` catches every case that the `if` did not. So one of the two lines is always shown.
+--- explain
+`==` compares strings character by character. `Y` and `y` are not the same character, so the condition is false and the `else` block runs.
+
+=== exercise py-b06-x
+title: Battery check
+--- prompt
+Your program reads the battery level of a phone, a whole number from 0 to 100. It shows one of three lines:
+
+- below 20: `Charge me now`
+- from 20 to 79: `All good`
+- 80 or more: `Nearly full`
+
+The tests check the numbers around the limits, so think about 19, 20, 79 and 80.
+--- starter
+level = int(input())
+
+# Show the right line for each level
+print("All good")
+--- hint
+There are three cases, so you need `if`, `elif` and `else`. Begin with the lowest level.
+--- hint
+Start with `if level < 20:`. When Python reaches the `elif`, the level is at least 20. So `elif level < 80:` is enough for the middle case.
+--- solution
+level = int(input())
+
+if level < 20:
+    print("Charge me now")
+elif level < 80:
+    print("All good")
+else:
+    print("Nearly full")
+--- tests
+@ 50 is in the middle
+< 50
+=> All good
+@ 19 is too low
+< 19
+=> Charge me now
+@ Exactly 20 is still good
+< 20
+=> All good
+@ 79 is not nearly full yet
+< 79
+=> All good
+@ Exactly 80 is nearly full
+< 80
+=> Nearly full
+@ An empty battery
+< 0
+=> Charge me now
+--- explain
+The order does part of the work. The `elif` does not have to check for 20 again, because every level below 20 was already caught by the `if`.
+
+=== lesson py-b07
+title: Combining conditions
+level: beginner
+topic: Conditions
+minutes: 8
+summary: Ask several questions at once with and, or, not and in.
+--- explain
+Often one comparison is not enough. Three small words connect conditions:
+
+- `a and b` is true when **both** are true.
+- `a or b` is true when **at least one** of them is true.
+- `not a` is true when `a` is false.
+
+```
+age = 15
+with_adult = True
+if age >= 18 or with_adult:
+    print("Enjoy the film!")
+```
+```output
+Enjoy the film!
+```
+
+For a range, you can put the variable in the middle, as in maths: `13 <= age <= 19`.
+
+`in` checks if a string contains another string, and `not in` checks that it does not:
+
+```
+email = "kim.example.com"
+if "@" not in email:
+    print("The @ is missing.")
+```
+```output
+The @ is missing.
+```
+
+### A value as a condition
+
+A condition can also be a single value. Zero and the empty string `""` count as false. Every other number and every other string counts as true. So `if name:` means "if there is a name":
+
+```
+name = ""
+if name:
+    print("Hello,", name)
+else:
+    print("Please type a name.")
+```
+```output
+Please type a name.
+```
+
+When you mix the three words, `not` goes first, then `and`, then `or`. Round brackets change that order and make it easier to read: `(a or b) and c`.
+--- example
+# May this child go into the pool?
+hour = 14
+age = 11
+notes = "can swim, likes ice cream"
+
+is_open = 9 <= hour < 18
+print("Open now:", is_open)
+
+swims = "can swim" in notes
+if is_open and (age >= 14 or swims):
+    print("Come in!")
+else:
+    print("Not now, sorry.")
+
+if "allergy" not in notes:
+    print("No allergy noted.")
+--- output
+Open now: True
+Come in!
+No allergy noted.
+--- mistakes
+**Leaving out half of the second comparison.** `color == "red" or "blue"` sounds right in English. Python reads it as two separate conditions, and the second one is only `"blue"`. A string with text in it counts as true, so the whole condition is always true:
+
+```
+color = "green"
+if color == "red" or "blue":
+    print("This always runs.")
+```
+```output
+This always runs.
+```
+
+Write both comparisons: `color == "red" or color == "blue"`.
+
+**Using `and` where you mean `or`.** "Children and seniors pay less" sounds like `age < 6 and age > 65`. But nobody is both at the same time, so this is never true. You need `or`.
+
+**Thinking that `"0"` counts as false.** Only the empty string does. `"0"`, `"no"` and `"False"` have characters in them, so they all count as true.
+
+=== quiz py-b07-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+day = "Monday"
+if day == "Saturday" or "Sunday":
+    print("weekend")
+else:
+    print("workday")
+--- choices
+( ) workday
+:: This is what the line seems to say in English. But Python does not repeat `day ==` for the second word.
+(x) weekend
+( ) weekend
+workday
+:: With `if` and `else`, one of the two blocks runs, never both.
+( ) An error message
+:: Python accepts a string as a condition, so there is no error. That makes this mistake hard to notice.
+--- explain
+The condition has two parts. `day == "Saturday"` is false. The other part is only the string `"Sunday"`, and a string that is not empty counts as true. With `or`, one true part is enough. The right way is `day == "Saturday" or day == "Sunday"`.
+
+=== quiz py-b07-q2
+type: mcq
+--- prompt
+A ticket is cheaper for everyone from 13 to 19, including 13 and 19. Which condition is right?
+--- choices
+( ) `age >= 13 or age <= 19`
+:: With `or`, one true part is enough, and that is the case for every age. 50 is at least 13, and 5 is at most 19.
+( ) `age >= 13 and <= 19`
+:: Each side of `and` has to be a complete comparison. Python stops with a `SyntaxError`.
+( ) `age > 13 and age < 19`
+:: `>` and `<` leave out the limits, so 13 and 19 would pay the full price.
+(x) `age >= 13 and age <= 19`
+--- verify
+ages = [5, 12, 13, 16, 19, 20, 50]
+print([a for a in ages if a >= 13 and a <= 19])
+print([a for a in ages if a >= 13 or a <= 19] == ages)
+print([a for a in ages if a > 13 and a < 19])
+--- output
+[13, 16, 19]
+True
+[16]
+--- explain
+Both limits must hold at the same time, so you need `and`. `>=` and `<=` include the limits. The short form `13 <= age <= 19` means the same.
+
+=== quiz py-b07-q3
+type: blank
+--- prompt
+Fill in the blank so the program complains when the name is empty.
+--- code
+name = ""
+if ____ name:
+    print("Please type your name.")
+--- accept
+not
+--- output
+Please type your name.
+--- wrong
+!
+:: Some other languages write it this way. Python uses the word `not`, and here `!` is a `SyntaxError`.
+no
+:: Close, but the word is `not`. Python does not know `no name` and stops with a `SyntaxError`.
+empty
+:: Python has no such word. You say "there is no name" by turning `name` around with `not`.
+--- explain
+The empty string counts as false. `not` turns that around, so `not name` is true when nothing was typed.
+
+=== exercise py-b07-x
+title: Check a password
+--- prompt
+Your program reads a password. It shows `Good password` when all three rules are met:
+
+- it has at least 8 characters
+- it contains `!` or `?` (or both)
+- it does not contain a space
+
+Otherwise it shows `Try again`.
+--- starter
+password = input()
+
+# Check the three rules
+print("Good password")
+--- hint
+Write the three conditions one by one first: one with `len`, one with `in`, one with `not in`. Then connect them.
+--- hint
+All three rules must be met, so connect them with `and`. The second rule has an `or` inside. Put that part in round brackets: `("!" in password or "?" in password)`
+--- solution
+password = input()
+
+long_enough = len(password) >= 8
+has_sign = "!" in password or "?" in password
+no_space = " " not in password
+
+if long_enough and has_sign and no_space:
+    print("Good password")
+else:
+    print("Try again")
+--- tests
+@ Long enough, with an exclamation mark
+< sunny!day42
+=> Good password
+@ Exactly 8 characters, with a question mark
+< rainbow?
+=> Good password
+@ 7 characters are not enough
+< hello!!
+=> Try again
+@ Neither ! nor ?
+< elephant99
+=> Try again
+@ A space is not allowed
+< my dog is big!
+=> Try again
+@ A question mark does not make up for the length
+< why?
+=> Try again
+@ Nothing was typed
+<
+=> Try again
+--- explain
+Giving each rule a name makes the `if` read like a sentence. It also solves the problem with the brackets, because the `or` is already worked out before the `and` comes.
+
+Without names or brackets, `why?` would pass. `and` goes before `or`, so Python would read the rules in the wrong groups.
+
+=== lesson py-b08
+title: Repeating with while
+level: beginner
+topic: Loops
+minutes: 9
+summary: Repeat lines until something happens, and stop at the right moment.
+--- explain
+A **loop** repeats a block of lines. A `while` loop goes on as long as its condition is true:
+
+```
+count = 3
+while count > 0:
+    print(count)
+    count = count - 1
+print("Go!")
+```
+```output
+3
+2
+1
+Go!
+```
+
+Before each round, Python checks the condition. If it is true, the whole block runs, and then Python goes back up and checks again. If it is false, the program continues below the block.
+
+A variable like `count`, which changes a little in every round, is called a **counter**. Such changes have a short form. `count -= 1` means `count = count - 1`, and `total += 5` means `total = total + 5`.
+
+### Leaving in the middle
+
+`break` ends the loop at once. It is often used with `while True:`, a loop that has no end of its own. This one looks for the first number from 50 on that can be divided by 7:
+
+```
+n = 50
+while True:
+    if n % 7 == 0:
+        break
+    n += 1
+print(n)
+```
+```output
+56
+```
+--- example
+# Type your steps, then "done"
+total = 0
+walks = 0
+
+while True:
+    answer = input()
+    if answer == "done":
+        break
+    total += int(answer)
+    walks += 1
+
+print("Walks:", walks)
+print("Steps:", total)
+--- input
+4200
+3100
+650
+done
+--- output
+Walks: 3
+Steps: 7950
+--- note
+A loop that never ends keeps your program busy forever. On this phone, tap **Stop** to end it. On a computer, press the keys Ctrl and C together.
+--- mistakes
+**Forgetting to change the counter.** Without the line `count = count - 1`, the countdown above would show 3 again and again. This is called an **endless loop**. Something in the block has to bring the end closer.
+
+**Not indenting the last line of the block.** If `count = count - 1` is not moved in, it no longer belongs to the loop. Then the counter never changes, and you have an endless loop again.
+
+**Stopping one round too early.** `<` leaves out the limit, `<=` includes it:
+
+```
+n = 1
+while n < 3:
+    print(n)
+    n += 1
+```
+```output
+1
+2
+```
+
+To show 3 as well, write `while n <= 3:`.
+
+=== quiz py-b08-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+n = 1
+while n < 20:
+    n = n * 3
+print(n)
+--- choices
+( ) 9
+:: 9 is still smaller than 20, so there is one more round.
+( ) 20
+:: A loop does not stop exactly at the limit. It stops at the first check where the condition is false.
+( ) 3
+9
+27
+:: The `print` is not indented. It does not belong to the loop and runs only once, at the end.
+(x) 27
+--- explain
+`n` goes from 1 to 3, then to 9, then to 27. The check happens before each round: 9 is below 20, so the block runs once more. 27 is not below 20, so the loop ends.
+
+=== quiz py-b08-q2
+type: output
+--- prompt
+What does this program show?
+--- code
+total = 0
+while True:
+    total += 4
+    if total > 10:
+        break
+    print(total)
+print("Finished")
+--- choices
+( ) 4
+8
+12
+Finished
+:: `break` leaves the loop at once. When `total` is 12, Python never reaches the `print(total)` below it.
+(x) 4
+8
+Finished
+( ) 4
+8
+:: `break` ends the loop, not the whole program. Python continues with the line below the loop.
+( ) 12
+Finished
+:: `print(total)` is part of the loop, so it also runs in the first two rounds.
+--- explain
+Round 1 shows 4 and round 2 shows 8. In round 3, `total` becomes 12. That is above 10, so `break` leaves the loop before the `print`. After the loop comes Finished.
+
+=== quiz py-b08-q3
+type: blank
+--- prompt
+Fill in the missing line so the program shows 10, 7, 4 and 1 and then stops.
+--- code
+fuel = 10
+while fuel > 0:
+    print(fuel)
+    ____
+--- accept
+fuel -= 3
+fuel = fuel - 3
+--- output
+10
+7
+4
+1
+--- wrong
+fuel - 3
+:: This works out a smaller number but does not store it anywhere. `fuel` stays 10, and the loop never ends.
+fuel =- 3
+:: The two signs are swapped. Python reads this as `fuel = -3`, so the loop ends after the first round.
+fuel += 3
+:: This makes the number bigger. It never gets down to 0, so the loop never ends.
+--- explain
+In each round, `fuel` has to become 3 smaller. After 1 comes -2. That is not greater than 0, so the loop ends.
+
+=== exercise py-b08-x
+title: Save for a bike
+--- prompt
+Your program reads two whole numbers: the price of a bike and the amount you save each week. The amount is always at least 1.
+
+After each week it shows how much you have saved so far. It stops as soon as you have enough. The last line shows the number of weeks. For a price of 100 and 30 a week:
+
+```text
+Week 1: 30
+Week 2: 60
+Week 3: 90
+Week 4: 120
+Weeks needed: 4
+```
+--- starter
+price = int(input())
+per_week = int(input())
+
+saved = 0
+week = 0
+
+# Repeat until you have saved enough
+
+print("Weeks needed:", week)
+--- hint
+How long does the loop have to go on? As long as the money you have saved is less than the price.
+--- hint
+Start with `while saved < price:`. In each round `week` grows by 1 and `saved` grows by `per_week`. After that, show both with an f-string.
+--- solution
+price = int(input())
+per_week = int(input())
+
+saved = 0
+week = 0
+
+while saved < price:
+    week += 1
+    saved += per_week
+    print(f"Week {week}: {saved}")
+
+print("Weeks needed:", week)
+--- tests
+@ A price of 100 with 30 a week
+< 100
+< 30
+=> Week 1: 30
+=> Week 2: 60
+=> Week 3: 90
+=> Week 4: 120
+=> Weeks needed: 4
+@ Stops when it is exactly enough
+< 50
+< 25
+=> Week 1: 25
+=> Week 2: 50
+=> Weeks needed: 2
+@ One week is enough
+< 15
+< 40
+=> Week 1: 40
+=> Weeks needed: 1
+@ A bike that costs nothing
+< 0
+< 10
+=> Weeks needed: 0
+--- explain
+With a price of 0, the condition is false at the very first check. So the block does not run at all, and the answer 0 is right without any extra line.
+
+=== lesson py-b09
+title: Repeating with for
+level: beginner
+topic: Loops
+minutes: 8
+summary: Go through numbers and letters one by one, and add things up.
+--- explain
+A `for` loop goes through a series of values. It runs its block once for each of them. `range` makes a series of numbers:
+
+```
+for i in range(4):
+    print(i)
+```
+```output
+0
+1
+2
+3
+```
+
+In every round, `i` gets the next number. `range(4)` gives 4 numbers. It starts at 0 and stops **before** 4.
+
+You can also choose where to start and how big the steps are:
+
+| Code | Numbers |
+| --- | --- |
+| `range(4)` | 0, 1, 2, 3 |
+| `range(2, 6)` | 2, 3, 4, 5 |
+| `range(0, 10, 3)` | 0, 3, 6, 9 |
+| `range(3, 0, -1)` | 3, 2, 1 |
+
+The stop number is never part of it.
+
+A `for` loop can go through a string too. Then you get one character per round:
+
+```
+for letter in "Oslo":
+    print(letter)
+```
+```output
+O
+s
+l
+o
+```
+
+### Adding things up
+
+Create the total before the loop and change it inside:
+
+```
+total = 0
+for n in range(1, 4):
+    total += n
+print(total)
+```
+```output
+6
+```
+
+Which loop should you take? Use `for` when you know what to go through. Use `while` when you wait for something to happen.
+--- example
+# A tower with 18 steps per floor
+steps = 0
+for floor in range(1, 5):
+    steps += 18
+    print(f"Floor {floor}: {steps}")
+
+# How often is there an e?
+word = "beekeeper"
+count = 0
+for letter in word:
+    if letter == "e":
+        count += 1
+print(f"{count} times e in {word}")
+--- output
+Floor 1: 18
+Floor 2: 36
+Floor 3: 54
+Floor 4: 72
+5 times e in beekeeper
+--- mistakes
+**Expecting the stop number.** `range(1, 10)` ends at 9. If you want 10 as well, write `range(1, 11)`.
+
+**Setting the total to 0 inside the loop.** Then it starts again in every round, and only the last number is left:
+
+```
+for n in range(1, 4):
+    total = 0
+    total += n
+print(total)
+```
+```output
+3
+```
+
+**Counting down without a step.** `range(5, 0)` is empty, because `range` counts up unless you tell it otherwise. The block never runs, and there is no error message. Write `range(5, 0, -1)`.
+
+=== quiz py-b09-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+for i in range(2, 5):
+    print(i)
+--- choices
+( ) 2
+3
+4
+5
+:: The stop number is never included. `range` ends before 5.
+( ) 2
+3
+4
+5
+6
+:: The 5 does not say how many numbers you get. It says where to stop.
+( ) 0
+1
+2
+3
+4
+:: That is `range(5)`. When there are two numbers, the first one is the start.
+(x) 2
+3
+4
+--- explain
+`range(2, 5)` starts at 2 and stops before 5. That makes 5 - 2 = 3 numbers.
+
+=== quiz py-b09-q2
+type: blank
+--- prompt
+Fill in the blank so the program counts down 3, 2, 1 and then shows Start!
+--- code
+for i in range(3, 0, ____):
+    print(i)
+print("Start!")
+--- accept
+-1
+--- output
+3
+2
+1
+Start!
+--- wrong
+1
+:: Steps of 1 go up, and going up from 3 never leads to 0. So `range` is empty and you see only Start!
+0
+:: With steps of 0 you would never move. Python stops with a `ValueError`.
+-
+:: A minus sign alone is not a number. You have to say how big the steps are.
+--- explain
+The third number is the step. With -1, every number is 1 smaller than the one before. The stop number 0 is not included, so 1 is the last one.
+
+=== quiz py-b09-q3
+type: output
+--- prompt
+What does this program show?
+--- code
+total = 10
+for n in range(3):
+    total -= n
+print(total)
+--- choices
+( ) 4
+:: This takes away 1, 2 and 3. But `range(3)` gives 0, 1 and 2.
+(x) 7
+( ) 1
+:: This takes away 3 in each of the three rounds. But `n` changes: it is 0, then 1, then 2.
+( ) 10
+9
+7
+:: The `print` is not indented, so it runs only once, after the loop.
+--- explain
+The loop runs three times and takes away 0, then 1, then 2. Together that is 3, and 10 - 3 is 7.
+
+=== exercise py-b09-x
+title: The coffee card
+--- prompt
+A coffee bar gives you a card: every 4th coffee is free. Your program reads how many coffees someone drinks, a whole number that can also be 0. It shows one line for each coffee. For the input `5` that is:
+
+```text
+Coffee 1: pay
+Coffee 2: pay
+Coffee 3: pay
+Coffee 4: free
+Coffee 5: pay
+```
+--- starter
+cups = int(input())
+
+for cup in range(cups):
+    print(f"Coffee {cup}: pay")
+--- hint
+Run it in your head for 5 cups. Which numbers does `range(5)` give, and which numbers do you want to see?
+--- hint
+You need `range(1, cups + 1)`. To find every 4th coffee, use `%`: nothing is left over when `cup % 4 == 0`.
+--- solution
+cups = int(input())
+
+for cup in range(1, cups + 1):
+    if cup % 4 == 0:
+        print(f"Coffee {cup}: free")
+    else:
+        print(f"Coffee {cup}: pay")
+--- tests
+@ 5 coffees, the 4th one is free
+< 5
+=> Coffee 1: pay
+=> Coffee 2: pay
+=> Coffee 3: pay
+=> Coffee 4: free
+=> Coffee 5: pay
+@ 8 coffees, two of them are free
+< 8
+=> Coffee 1: pay
+=> Coffee 2: pay
+=> Coffee 3: pay
+=> Coffee 4: free
+=> Coffee 5: pay
+=> Coffee 6: pay
+=> Coffee 7: pay
+=> Coffee 8: free
+@ A single coffee
+< 1
+=> Coffee 1: pay
+@ No coffee shows nothing
+< 0
+--- explain
+People count from 1, `range` counts from 0. `range(1, cups + 1)` moves the start and the stop by one, so the number of rounds stays the same.
+
+=== lesson py-b10
+title: Lists
+level: beginner
+topic: Lists and slicing
+minutes: 9
+summary: Keep many values in one place, add to them and go through them.
+--- explain
+A **list** keeps many values in order, under one name. You write it in square brackets:
+
+```
+scores = [12, 7, 15]
+print(scores[0])
+print(len(scores))
+```
+```output
+12
+3
+```
+
+The values in a list are called **items**. An index picks out one of them. As with strings, counting starts at 0.
+
+A list can change after you have made it. You can replace an item, or add one at the end:
+
+```
+scores = [12, 7, 15]
+scores[1] = 9
+scores.append(20)
+print(scores)
+```
+```output
+[12, 9, 15, 20]
+```
+
+`append` belongs to the list. That is why you write it after the list and a dot. Something you call this way is a **method**.
+
+### Going through a list
+
+A `for` loop gives you one item after the other:
+
+```
+for name in ["Ana", "Ben"]:
+    print("Hello,", name)
+```
+```output
+Hello, Ana
+Hello, Ben
+```
+
+Do you need the position too? Then go through the indexes: `for i in range(len(scores)):`. Inside the loop, `scores[i]` is the item at position `i`.
+
+`in` works with lists as well. `7 in scores` is true if one of the items is 7.
+
+You will often start with an empty list, written `[]`, and fill it in a loop. The example below does that.
+--- example
+# Pick out the heavy parcels
+kilos = [4, 11, 2, 8]
+heavy = []
+
+for k in kilos:
+    if k > 5:
+        heavy.append(k)
+
+print("All parcels:", len(kilos))
+print("Heavy ones:", heavy)
+
+# Indexes start at 0, people at 1
+for i in range(len(kilos)):
+    print(f"{i + 1}. {kilos[i]} kg")
+--- output
+All parcels: 4
+Heavy ones: [11, 8]
+1. 4 kg
+2. 11 kg
+3. 2 kg
+4. 8 kg
+--- mistakes
+**Going past the end.** A list with 3 items has the indexes 0, 1 and 2. Index 3 stops the program with an `IndexError`:
+
+```error
+colors = ["red", "green", "blue"]
+print(colors[3])
+```
+
+The last item is `colors[len(colors) - 1]`.
+
+**Storing the result of `append`.** `append` changes the list itself and gives nothing back. Python has a special value for "nothing", called `None`:
+
+```
+scores = [12, 7]
+scores = scores.append(15)
+print(scores)
+```
+```output
+None
+```
+
+Now the list is lost. Write `scores.append(15)` on a line of its own.
+
+**Mixing up the item and the index.** In `for s in scores:`, `s` is already the item, such as 12. `scores[s]` would look for index 12.
+
+=== quiz py-b10-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+trip = ["Rome", "Paris"]
+trip.append("Bern")
+trip[0] = "Genoa"
+print(trip)
+--- choices
+( ) ['Rome', 'Genoa', 'Bern']
+:: Index 0 is the first item, so Rome is replaced. Paris has index 1.
+( ) ['Genoa', 'Rome', 'Paris', 'Bern']
+:: `trip[0] = ...` does not push the other items back. It replaces the item at that place.
+(x) ['Genoa', 'Paris', 'Bern']
+( ) ['Genoa', 'Rome', 'Paris']
+:: `append` adds at the end, not at the beginning. So Bern is the last item, and Rome is the one that gets replaced.
+--- explain
+After `append` the list is Rome, Paris, Bern. Then Genoa takes the place of Rome. When you print a whole list, Python shows its strings with quotes.
+
+=== quiz py-b10-q2
+type: output
+--- prompt
+What does this program show?
+--- code
+prices = [3, 8, 2]
+for i in range(len(prices)):
+    print(i)
+--- choices
+(x) 0
+1
+2
+( ) 3
+8
+2
+:: `i` is the index, not the item. To see the prices, print `prices[i]`.
+( ) 1
+2
+3
+:: `range` starts at 0, and so do the indexes of a list.
+( ) 0
+1
+2
+3
+:: The length is 3, so this is `range(3)`. It stops before 3.
+--- explain
+The list has 3 items, so `range(len(prices))` is `range(3)`. The loop goes through the indexes 0, 1 and 2. The prices themselves are never printed.
+
+=== quiz py-b10-q3
+type: blank
+--- prompt
+Fill in the blank to collect the results in the list `doubled`.
+--- code
+doubled = []
+for n in [4, 7]:
+    doubled.____(n * 2)
+print(doubled)
+--- accept
+append
+--- output
+[8, 14]
+--- wrong
+add
+:: Lists have no method with this name, so Python stops with an `AttributeError`.
+push
+:: Some other languages call it that. In Python, lists have no `push`.
+insert
+:: `insert` puts an item at a certain position, so it needs two values: the index and the item. With one value you get a `TypeError`.
+--- explain
+The list starts empty. Each round puts one new item at the end, first 8 and then 14.
+
+=== exercise py-b10-x
+title: The guest list
+--- prompt
+Your program reads names, one per line, until an empty line comes. Then it shows all the names with a number in front, and the number of guests at the end. For Ana, Ben and Cleo:
+
+```text
+1. Ana
+2. Ben
+3. Cleo
+Guests: 3
+```
+
+The part that reads the names is already there, but it does not keep them yet.
+--- starter
+guests = []
+
+while True:
+    name = input()
+    if name == "":
+        break
+    # Keep the name
+
+# Show the names with their numbers
+
+print("Guests:", len(guests))
+--- hint
+Inside the loop, `append` puts the name at the end of `guests`. After the loop, go through the indexes of the list.
+--- hint
+`for i in range(len(guests)):` gives you 0, 1, 2. The number to show is `i + 1`, and the name is `guests[i]`.
+--- solution
+guests = []
+
+while True:
+    name = input()
+    if name == "":
+        break
+    guests.append(name)
+
+for i in range(len(guests)):
+    print(f"{i + 1}. {guests[i]}")
+
+print("Guests:", len(guests))
+--- tests
+@ Three guests
+< Ana
+< Ben
+< Cleo
+<
+=> 1. Ana
+=> 2. Ben
+=> 3. Cleo
+=> Guests: 3
+@ One guest
+< Dilan
+<
+=> 1. Dilan
+=> Guests: 1
+@ The same name twice counts twice
+< Mia
+< Mia
+<
+=> 1. Mia
+=> 2. Mia
+=> Guests: 2
+@ Nobody comes
+<
+=> Guests: 0
+--- explain
+If nobody comes, `range(len(guests))` is `range(0)`. It is empty, so the second loop does nothing. You do not need an extra `if` for this case.
+
+=== lesson py-b11
+title: Writing your own functions
+level: beginner
+topic: Functions
+minutes: 9
+summary: Give a block of code a name, pass values in and get a result back.
+--- explain
+A **function** is a block of code with a name. You have used some already: `print`, `len` and `int`. With `def` you make your own:
+
+```
+def greet(name):
+    print(f"Hello, {name}!")
+
+greet("Ida")
+greet("Omar")
+```
+```output
+Hello, Ida!
+Hello, Omar!
+```
+
+`def` only stores the function. Its block runs when you **call** the function, by writing its name with round brackets. `name` is a **parameter**: a variable that gets its value from the call.
+
+### Giving something back
+
+Many functions work out a value. `return` hands it back to the place where the function was called:
+
+```
+def area(width, height):
+    return width * height
+
+kitchen = area(4, 3)
+print(kitchen + area(2, 5))
+```
+```output
+22
+```
+
+**`print` or `return`?** `print` shows a value to a person. `return` gives it to your program, which can store it, compare it or calculate with it. So if a function works something out, let it return the result.
+
+`return` also ends the function at once, even in the middle of a loop. A function that reaches its end without a `return` gives back `None`, the value for "nothing".
+--- example
+# First hour free, 15 at most
+def parking_fee(hours):
+    if hours <= 1:
+        return 0
+    fee = (hours - 1) * 3
+    if fee > 15:
+        return 15
+    return fee
+
+def show(name, hours):
+    fee = parking_fee(hours)
+    print(f"{name}: {fee} euros")
+
+show("Lena", 1)
+show("Marc", 4)
+show("Yara", 9)
+--- output
+Lena: 0 euros
+Marc: 9 euros
+Yara: 15 euros
+--- mistakes
+**Printing instead of returning.** This function shows 10, but it gives nothing back. So `result` is `None`:
+
+```
+def double(n):
+    print(n * 2)
+
+result = double(5)
+print(result)
+```
+```output
+10
+None
+```
+
+Write `return n * 2` instead, and print the result outside.
+
+**Leaving out the brackets.** `greet` alone is only the name of the function. Nothing runs, and there is no error message. A function without parameters needs brackets too: `say_hi()`.
+
+**Calling a function above its `def`.** Python reads from top to bottom, so it does not know the name yet:
+
+```error
+say_hi()
+
+def say_hi():
+    print("Hi!")
+```
+
+=== quiz py-b11-q1
+type: output
+--- prompt
+What does this program show?
+--- code
+def triple(n):
+    n * 3
+
+print(triple(4))
+--- choices
+( ) 12
+:: The function works out 12, but without `return` the value goes nowhere.
+( ) 4
+:: `n * 3` does not change `n`, and the function does not give `n` back either.
+( ) Nothing at all
+:: `print` shows whatever it is given. A function without `return` gives back `None`, so that is what you see.
+(x) None
+--- explain
+The function has no `return`, so the call gives back `None`. To get 12, the line has to be `return n * 3`.
+
+=== quiz py-b11-q2
+type: output
+--- prompt
+What does this program show?
+--- code
+def first_big(numbers):
+    for n in numbers:
+        if n > 10:
+            return n
+    return 0
+
+print(first_big([4, 15, 22]))
+--- choices
+( ) 22
+:: The loop does not go on after 15. `return` ends the function at once, so nobody looks at 22.
+(x) 15
+( ) 15
+22
+:: `return` is not a kind of `print`. It gives back one value, and then the function is over.
+( ) 0
+:: Python reaches `return 0` only when the loop has ended without finding a number above 10.
+--- explain
+4 is not above 10, so the loop goes on. 15 is, so the function gives back 15 and ends, in the middle of the loop. This is a common way to search for the first match.
+
+=== quiz py-b11-q3
+type: output
+--- prompt
+What does this program show?
+--- code
+def minus(a, b):
+    return a - b
+
+a = 2
+b = 10
+print(minus(b, a))
+--- choices
+(x) 8
+( ) -8
+:: This matches the variables by name. But only the order counts: the first value goes to the first parameter.
+( ) None
+:: The function has a `return`, so it does give back a value.
+( ) An error message
+:: A variable outside may have the same name as a parameter. They are two separate things.
+--- explain
+The call is `minus(10, 2)`. Inside the function, `a` gets the first value, 10, and `b` gets the second, 2. So the result is 10 - 2. What the variables are called outside makes no difference.
+
+=== exercise py-b11-x
+title: Count the long words
+--- prompt
+Write the function `count_long(words, size)`. It gets a list of words and a number. It returns how many of the words have **more than** `size` letters.
+
+For example, `count_long(["pie", "banana", "fig", "cherry"], 3)` returns 2.
+
+The function should return the number, not print it.
+--- starter
+def count_long(words, size):
+    # Count the long words
+    return 0
+--- hint
+You need a counter that starts at 0 before the loop, and a loop that goes through the words.
+--- hint
+Inside the loop, `if len(word) > size:` finds the long words. The `return` belongs after the loop, at the same depth as the `for`.
+--- solution
+def count_long(words, size):
+    count = 0
+    for word in words:
+        if len(word) > size:
+            count += 1
+    return count
+--- tests
+@ Counts banana and cherry
+print(count_long(["pie", "banana", "fig", "cherry"], 3))
+=> 2
+@ A word with exactly that many letters does not count
+print(count_long(["rice", "soup"], 4))
+=> 0
+@ Looks at every word, also the last one
+print(count_long(["a", "bb", "ccc"], 1))
+=> 2
+@ An empty list gives 0
+print(count_long([], 2))
+=> 0
+@ The result can be used in a calculation
+print(count_long(["tea", "milk"], 3) + 10)
+=> 11
+--- explain
+If the `return` were indented inside the loop, the function would end after the first word. That is one of the most common mistakes with functions and loops.
+
+=== lesson py-b12
+title: Error messages and finding bugs
+level: beginner
+topic: Errors
+minutes: 10
+summary: Read an error message, find the line, and hunt down silent mistakes.
+--- explain
+Every programmer sees error messages, every day. They are there to help you. Take this program:
+
+```error
+prices = [4, 9]
+total = prices[0] + prices[2]
+print(total)
+```
+
+Python stops and shows a **traceback**:
+
+```text
+Traceback (most recent call last):
+  File "main.py", line 2, in <module>
+    total = prices[0] + prices[2]
+                        ~~~~~~^^^
+IndexError: list index out of range
+```
+
+Read it from the bottom. The last line says **what** went wrong: the kind of error and a short reason. The lines above say **where**: in line 2, and the small marks point at `prices[2]`. This list has only the indexes 0 and 1.
+
+These errors come up most often:
+
+- `SyntaxError`: a colon, a quote or a bracket is missing.
+- `NameError`: a name is misspelled or has no value yet.
+- `TypeError`: the wrong kind of value, such as text plus number.
+- `ValueError`: the right kind, but not usable, such as `int("ten")`.
+- `IndexError`: there is no item with this index.
+
+### Bugs without a message
+
+A mistake in a program is called a **bug**. The hardest ones show no error, only a wrong result. Then look inside while the program runs: add a line such as `print("so far:", total)` and compare what you see with what you expect. The bug sits between the last value that is right and the first one that is wrong.
+
+The example below has such a line, switched off with `#`. Remove the `#` and the space after it, and you can watch the total grow.
+--- example
+# Results of a quiz night
+def average(numbers):
+    total = 0
+    for n in numbers:
+        total += n
+        # print("so far:", total)
+    return total / len(numbers)
+
+names = ["Rosa", "Finn", "Aiko"]
+points = [14, 9, 16]
+
+middle = average(points)
+print("Average:", middle)
+
+for i in range(len(names)):
+    if points[i] > middle:
+        print("Above it:", names[i])
+--- output
+Average: 13.0
+Above it: Rosa
+Above it: Aiko
+--- mistakes
+**Reading only the first line of the message.** `Traceback (most recent call last)` looks the same every time. The information is in the last line.
+
+**Looking only at the line in the message.** It tells you where Python noticed the problem. The cause can be further up. Here line 3 fails, but the repair belongs in line 1, where the quotes make the price a string:
+
+```error
+price = "8"
+shipping = 3
+total = price + shipping
+```
+
+**Changing many things at once.** Then you do not know which change helped, and you may add a new bug. Take one small step at a time.
+
+=== quiz py-b12-q1
+type: mcq
+--- prompt
+A program stops with this message. The variable `points` holds the number 12. Which line repairs it?
+
+```text
+Traceback (most recent call last):
+  File "main.py", line 5, in <module>
+    print("Points: " + points)
+          ~~~~~~~~~~~^~~~~~~~
+TypeError: can only concatenate str (not "int") to str
+```
+--- choices
+( ) `print("Points: " + int(points))`
+:: `points` is a number already, so `int` changes nothing. The trouble is that `+` cannot join a string and a number.
+( ) `print("Points: " + "points")`
+:: The error is gone, but in quotes it is only the word. The program would show `Points: points`.
+(x) `print("Points:", points)`
+( ) `print(Points: + points)`
+:: Without the quotes, `Points:` is no longer text. Python stops with a `SyntaxError`.
+--- verify
+points = 12
+print("Points:", points)
+--- output
+Points: 12
+--- explain
+The last line of the message names the problem: `str` is Python's name for a string, and "concatenate" means joining. A string and an int cannot be joined with `+`. With a comma, `print` shows both. An f-string works too.
+
+=== quiz py-b12-q2
+type: bug
+bugline: 5
+--- prompt
+This should count the temperatures below zero and show 2. There is no error message, but the result is wrong. Which line has the bug?
+--- code
+temps = [-3, 5, -1, 8]
+cold = 0
+for t in temps:
+    if t < 0:
+        cold = 1
+print(cold)
+--- fixed
+temps = [-3, 5, -1, 8]
+cold = 0
+for t in temps:
+    if t < 0:
+        cold += 1
+print(cold)
+--- output
+2
+--- actual
+1
+--- explain
+`cold = 1` stores the number 1 every time. To count, the old value has to grow by 1, and that is `cold += 1`. An extra `print(cold)` below line 5 would show 1 and then 1 again, where you expect 1 and then 2.
+
+=== quiz py-b12-q3
+type: output
+outcome: runtime-error
+match: IndexError
+--- prompt
+What does this program show?
+--- code
+print("one")
+numbers = [5, 6]
+print(numbers[2])
+print("four")
+--- choices
+( ) only an error message
+:: That happens with a `SyntaxError`, which Python finds before it starts. An `IndexError` comes up only when the line runs.
+( ) one, an error message, then four
+:: An error ends the program. The lines after it do not run any more.
+( ) one, then 6, then four
+:: 6 has index 1. Index 2 would be a third item, and there is none.
+(x) one, then an error message
+--- output
+one
+--- explain
+Python runs line by line. The first `print` works. Line 3 asks for an index that does not exist, so the program ends there with an `IndexError`. This helps when you search for a bug: everything that was shown before the error did run.
+
+=== exercise py-b12-x
+title: Repair the order program
+--- prompt
+This program works out what a customer has to pay. Shipping costs 5, but it is free when the order is 50 **or more**. For two items that cost 20 and 10, it should show:
+
+```text
+To pay: 35
+```
+
+Three bugs are hiding in it. One of them stops the program with an error message. The other two only lead to wrong results. Press **Check**, read what comes back, and repair one bug at a time.
+--- starter
+def order_total(prices):
+    total = 0
+    for i in range(1, len(prices)):
+        total += prices[i]
+    return total
+
+def shipping(total):
+    if total > 50:
+        return 0
+    return 5
+
+def to_pay(prices):
+    total = order_total(prices)
+    return total + shipping(total)
+
+print("To pay: " + to_pay([20, 10]))
+--- hint
+Read the last line of the error message. Which two kinds of values does `+` try to join in the last line of the program?
+--- hint
+Which price is missing from `order_total([20, 10])`? Put a `print(i)` into the loop to see which indexes it uses.
+--- hint
+Read the rule for free shipping once more. What does `shipping(50)` give back, and what should it be?
+--- solution
+def order_total(prices):
+    total = 0
+    for i in range(len(prices)):
+        total += prices[i]
+    return total
+
+def shipping(total):
+    if total >= 50:
+        return 0
+    return 5
+
+def to_pay(prices):
+    total = order_total(prices)
+    return total + shipping(total)
+
+print("To pay:", to_pay([20, 10]))
+--- tests
+@ Shows what the customer has to pay
+=> To pay: 35
+@ order_total adds every price, also the first one
+print(order_total([20, 10]))
+=> 30
+@ Shipping is free from exactly 50
+print(shipping(49), shipping(50))
+=> 5 0
+@ Both functions work together
+print(to_pay([30, 45]))
+=> 75
+@ An empty order has a total of 0
+print(order_total([]))
+=> 0
+--- explain
+1. `"To pay: " + ...` tried to join a string and a number. A comma in `print` or an f-string solves that.
+2. `range(1, len(prices))` left out index 0, so the first price was missing.
+3. `>` left out exactly 50. The rule says 50 or more, and that is `>=`.
+
+The error message led you to the first bug. To find the other two, you needed an example whose right result you know. Such examples are called **tests**.

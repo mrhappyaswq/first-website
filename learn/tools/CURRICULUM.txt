@@ -1,0 +1,68 @@
+The lesson plan. Ids are <prefix>-<level letter><number>, for example java-i05. 41 lessons per language.
+
+PYTHON (py)
+b01 Your first program: print, text, comments | b02 Variables | b03 Numbers: + - * / // % **, int and float, order
+b04 Text: strings, + and *, len, f-strings, one character by index | b05 Reading input: input(), int(), float(), str()
+b06 Making decisions: if, elif, else, comparisons | b07 Combining conditions: and, or, not, in, truthiness
+b08 while loops: counters, break, endless loops | b09 for loops and range | b10 Lists: create, index, append, len, loop
+b11 Functions: def, parameters, return versus print | b12 Reading error messages and finding bugs, a small whole program
+i01 Slicing and negative indexes | i02 Changing lists: insert, pop, remove, sort versus sorted | i03 Tuples and unpacking
+i04 Dictionaries | i05 Sets | i06 String methods: split, join, strip, replace, find | i07 References and copies: is, ==, shallow copy
+i08 Function arguments: defaults, keyword, *args, the mutable default trap | i09 Exceptions: try, except, else, finally, raise
+i10 Comprehensions | i11 Modules and files: import, math, random, with open
+a01 Classes and objects | a02 Special methods: __str__, __repr__, __eq__, __len__ | a03 Inheritance and composition | a04 Recursion
+a05 Big-O: how work grows | a06 Searching and sorting: binary search, key functions | a07 Stacks, queues and deque
+a08 Iterators and generators | a09 Scope and closures: LEGB, nonlocal | a10 Counting and grouping: Counter, defaultdict, lookup patterns
+e01 Decorators | e02 Linked lists and trees | e03 Heaps and priority queues | e04 Graphs: BFS and DFS | e05 Dynamic programming and memoization
+e06 Context managers | e07 Async basics and the GIL | e08 Type hints, dataclasses and testing with assert
+
+JAVA (java)
+b01 Your first program: class, main, println, comments | b02 Variables and types: int, double, boolean, char, String, var
+b03 Numbers: integer division, %, casting, order | b04 Strings: +, length, charAt, substring | b05 Reading input with Scanner
+b06 if, else if, else | b07 && || ! and the classic switch | b08 while and do-while | b09 for loops and off-by-one
+b10 Arrays | b11 Methods: static, parameters, return | b12 Compile errors, exceptions and finding bugs, a small whole program
+i01 Classes and objects | i02 Constructors and this | i03 private, getters and static | i04 Comparing and building strings: equals, immutability, StringBuilder
+i05 ArrayList and wrapper types | i06 HashMap and HashSet | i07 References and copies: pass by value | i08 Inheritance and overriding
+i09 Interfaces and polymorphism | i10 Exceptions: try, catch, finally, checked | i11 Enums, records and switch expressions
+a01 Generics | a02 equals and hashCode | a03 Lambdas and functional interfaces | a04 Streams | a05 Recursion | a06 Big-O: how work grows
+a07 Searching and sorting: Comparable, Comparator | a08 Stacks, queues and ArrayDeque | a09 Abstract classes, sealed types, pattern matching
+a10 A linked list by hand, Iterator
+e01 Trees and binary search trees | e02 Heaps and PriorityQueue | e03 Graphs: BFS and DFS | e04 Dynamic programming
+e05 Threads and synchronized | e06 Executors and CompletableFuture | e07 Memory: stack, heap, garbage collection, leaks | e08 Immutability, composition and Optional
+
+C++ (cpp)
+b01 Your first program: #include, main, std::cout | b02 Variables and types, auto, initialization with {} | b03 Numbers: integer division, %, double
+b04 std::string | b05 Reading input: std::cin and std::getline | b06 if, else if, else | b07 && || ! and switch | b08 while and do-while
+b09 for loops and off-by-one | b10 std::vector basics | b11 Functions | b12 Compiler errors and finding bugs, a small whole program
+i01 References and const | i02 Pointers and nullptr | i03 Arrays, std::array and vector | i04 Structs and classes | i05 Constructors and destructors
+i06 Passing by value, reference and const reference | i07 map, set and unordered_map | i08 Iterators, range-for and auto& | i09 STL algorithms and lambdas
+i10 Exceptions | i11 Undefined behavior and how to avoid it
+a01 RAII and smart pointers | a02 Moves and the rule of zero and five | a03 Inheritance, virtual functions, slicing | a04 Operator overloading
+a05 Templates | a06 Recursion | a07 Big-O and what containers cost | a08 Searching and sorting | a09 stack, queue, priority_queue | a10 A linked list with unique_ptr
+e01 Trees and binary search trees | e02 Graphs: BFS and DFS | e03 Dynamic programming | e04 Hash tables inside: unordered_map, custom hash
+e05 Concepts, constexpr and variadic templates | e06 Value categories and perfect forwarding | e07 optional, variant, string_view and span | e08 Memory layout, padding and cache-friendly code
+
+C (c)
+b01 Your first program: #include, main, printf | b02 Variables and types: int, double, char | b03 Numbers: integer division, %, printf formats
+b04 Characters and a first look at strings | b05 Reading input: scanf and fgets | b06 if, else if, else | b07 && || ! and switch
+b08 while and do-while | b09 for loops and off-by-one | b10 Arrays | b11 Functions and prototypes | b12 Warnings, errors and finding bugs, a small whole program
+i01 Pointers: & and * | i02 Pointers and arrays, pointer arithmetic | i03 Strings in depth: the ending zero, strlen, strcmp, buffers
+i04 Functions that change your variables: pointer parameters | i05 Structs | i06 malloc and free | i07 Scope, static and lifetime
+i08 The preprocessor and header files | i09 Bits: & | ^ ~ << >> | i10 Integer types, limits and overflow | i11 enum, typedef and union
+a01 Undefined behavior | a02 Growing arrays with realloc | a03 Pointers to pointers and 2D arrays | a04 Function pointers and qsort | a05 Recursion
+a06 Big-O: how work grows | a07 Searching and sorting | a08 Linked lists | a09 Stacks and queues | a10 Files and error handling
+e01 Hash tables | e02 Binary search trees | e03 Heaps | e04 Graphs: BFS and DFS | e05 Dynamic programming | e06 Stack, heap, alignment and padding
+e07 const, volatile, restrict and strict aliasing | e08 Generic containers with void* and an arena allocator
+
+RUST (rust)
+b01 Your first program: fn main, println!, comments | b02 Variables, mut and shadowing | b03 Numbers: types, integer division, as, overflow
+b04 Text: &str and String, a first look | b05 if as a statement and a value | b06 loop and while, break with a value | b07 for and ranges
+b08 Functions: parameters, return value without semicolon | b09 Tuples and arrays | b10 Vectors: Vec, push, len, get | b11 Turning text into numbers: parse, and how reading input works
+b12 Reading compiler errors and finding bugs, a small whole program
+i01 Ownership and moves | i02 Borrowing: & and &mut | i03 Slices and string slices | i04 Structs and methods | i05 Enums and match | i06 Option
+i07 Result and the ? operator | i08 Strings and vectors in depth: chars, bytes, iteration | i09 HashMap and HashSet | i10 Patterns: if let, let else, destructuring, guards
+i11 Copy, Clone and when values move
+a01 Traits | a02 Generics and trait bounds | a03 Lifetimes | a04 Closures | a05 Iterators | a06 Errors in depth: your own error types, From, Box<dyn Error>
+a07 Big-O: how work grows | a08 Searching and sorting | a09 Recursion and Box | a10 Stacks, queues and VecDeque
+e01 Rc, RefCell and Weak | e02 Trees with Option<Box<Node>> | e03 Graphs: BFS and DFS | e04 BinaryHeap and Dijkstra | e05 Dynamic programming
+e06 Threads, Arc, Mutex and channels | e07 Trait objects, dyn and operator overloading | e08 Modules, tests and macros

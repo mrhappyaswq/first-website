@@ -69,6 +69,7 @@ self.onmessage = async ({ data }) => {
     const threads = Object.values(data.sources).some(s => THREADS.test(s));
     if (main.includes('.')) return post({ type: 'errors', line: 0, text: 'Remove the "package" line at the top. This app runs single files without a package.\n' });
     if (!compile({ ...data.sources, 'BpLaunch.java': launcher(main, threads) })) return post({ type: 'errors', text: report(data.sources), line: 0 });
+    c.trackLines('(BpLaunch|Tests)(\\$.*)?\\.class');        // so that an exception can say which line it came from
     const ok = await c.generateWebAssembly({ outputName: 'app', mainClass: 'BpLaunch', obfuscated: true });
     if (!ok) {
       const missing = notes.filter(n => n.type === 'teavm' && n.severity === 'error').map(n => n.message);

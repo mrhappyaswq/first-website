@@ -8,7 +8,7 @@ export const LANGS = {
   java: {
     name: 'Java', badge: 'Ja', ext: 'java', exts: ['java'], packs: ['java'], engine: 'java', main: 'Main.java',
     hello: 'public class Main {\n  public static void main(String[] args) {\n    String name = "world";\n    System.out.println("Hello, " + name + "!");\n  }\n}\n',
-    notes: ['Compiles Java 25 code on this phone.', 'Threads work, but they take turns instead of running at the same moment.', 'Error reports have no line numbers, and a few rarely used library classes are missing.'],
+    notes: ['Compiles Java 25 code on this phone.', 'Threads work, but they take turns instead of running at the same moment.', 'Error reports show the line where it went wrong, but not the whole call chain. A few rarely used library classes are missing.'],
   },
   cpp: {
     name: 'C++', badge: 'C++', ext: 'cpp', exts: ['cpp', 'cc', 'cxx', 'hpp', 'hh'], packs: ['clang', 'cpp'], engine: 'clang', main: 'main.cpp',

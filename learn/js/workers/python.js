@@ -50,7 +50,15 @@ def _run(main, *, debug=None, loop_factory=None):
             asyncio.events._set_running_loop(page_loop)
 asyncio.run = _run
 
+_recursion = sys.getrecursionlimit()
+
 def _bp_main(code, name):
+    # The interpreter stays loaded between runs, so undo what the last program may have changed.
+    sys.stdout, sys.stderr, sys.stdin = sys.__stdout__, sys.__stderr__, sys.__stdin__
+    sys.setrecursionlimit(_recursion)
+    sys.settrace(None)
+    os.chdir('/home/user')
+    asyncio.run = _run
     for key, mod in list(sys.modules.items()):
         if str(getattr(mod, '__file__', '') or '').startswith('/home/user/'):
             del sys.modules[key]

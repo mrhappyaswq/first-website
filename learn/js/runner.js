@@ -101,7 +101,7 @@ class CompiledEngine {
     if (r.type === 'limit') return { outcome: 'limit' };
     if (r.type === 'crash') return { outcome: 'failed', message: r.message };
     if (r.crash) on({ type: 'out', stream: 'stderr', text: r.crash + '\n' });
-    const at = job.lang !== 'java' && r.status ? ends.match(/^[\w.-]+:(\d+):\d+: undefined behavior/m) : null;
+    const at = r.status ? ends.match(job.lang === 'java' ? /^\tat .*\(\w+\.java:(\d+)\)/m : /^[\w.-]+:(\d+):\d+: undefined behavior/m) : null;
     const hint = r.note === 'stuck' ? 'Some threads are still waiting, so on a computer this program would never end. Did you forget to call shutdown() on a pool, or are two threads waiting for each other?' : undefined;
     return { outcome: r.status ? 'error' : 'ok', status: r.status, line: at ? Number(at[1]) : 0, ms: r.ms, needsInput: r.needsInput, hint };
   }

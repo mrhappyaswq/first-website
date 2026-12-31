@@ -26,13 +26,13 @@
   ]
  },
  "java": {
-  "version": "25-0.17.0-1",
-  "size": 4555886,
+  "version": "25-0.17.0-2",
+  "size": 4589386,
   "files": [
    {
     "path": "java/compiler.wasm.gz",
-    "size": 1879439,
-    "sha256": "1f5582d53d42fd8eeb364c8e3b2893c69c4c24f9e54202c5343152e17cf5c2e8"
+    "size": 1913674,
+    "sha256": "41c2783f7fc85d054661b0c8966f0d8f8475f0e7b8254610d2520acd9eb922bd"
    },
    {
     "path": "java/compiler.wasm-runtime.js",
@@ -46,13 +46,13 @@
    },
    {
     "path": "java/runtime-classlib-teavm.bin",
-    "size": 2409756,
-    "sha256": "2a7f59f3a139203e5d554be51eafaf9310dfa5509b1ad2ee9ec17a8cfaddf58b"
+    "size": 2409021,
+    "sha256": "ac6c162eb083869ffb7edcdcd21bb84c725a73d023b9de5ef3dde110397953ff"
    },
    {
     "path": "java/extras.jar",
     "size": 32381,
-    "sha256": "1ba84de0a89e9dc6b87d7d3a2eb28188e75f516ae6185dad356f6b060a9fea61"
+    "sha256": "41325e462c534732f5d08b6391a9d6ef02a60d0dec3a7f30d37ee64c5feda80b"
    }
   ]
  },

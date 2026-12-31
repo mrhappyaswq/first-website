@@ -1,0 +1,27 @@
+{
+  "python": {
+    "topics": ["Basics", "Variables and types", "Numbers", "Strings", "Conditions", "Loops", "Functions", "Scope", "Lists and slicing", "Tuples and sets", "Dictionaries", "References and copies", "Comprehensions", "Generators", "Classes", "Decorators and closures", "Errors", "Modules and files", "Async", "Recursion", "Algorithms", "Data structures", "Big-O"],
+    "lessons": ["python/lessons-beginner.txt"],
+    "questions": ["python/questions-1.txt"]
+  },
+  "java": {
+    "topics": ["Basics", "Variables and types", "Numbers", "Strings", "Conditions", "Loops", "Methods", "Scope", "Arrays", "Classes and objects", "Inheritance and interfaces", "Equality", "References and copies", "Collections", "Generics", "Lambdas and streams", "Records, enums and switch", "Errors", "Concurrency", "Memory", "Recursion", "Algorithms", "Data structures", "Big-O"],
+    "lessons": ["java/lessons-beginner.txt"],
+    "questions": ["java/questions-1.txt"]
+  },
+  "cpp": {
+    "topics": ["Basics", "Variables and types", "Numbers", "Strings", "Conditions", "Loops", "Functions", "Scope", "References and pointers", "Memory and RAII", "Classes", "Inheritance", "STL containers", "STL algorithms and iterators", "Lambdas", "Templates", "Copy and move", "Errors", "Undefined behavior", "Recursion", "Algorithms", "Data structures", "Big-O"],
+    "lessons": ["cpp/lessons-beginner.txt"],
+    "questions": ["cpp/questions-1.txt"]
+  },
+  "c": {
+    "topics": ["Basics", "Variables and types", "Numbers", "Strings", "Conditions", "Loops", "Functions", "Scope", "Arrays", "Pointers", "Memory", "Structs and unions", "Bits", "Preprocessor", "Input and files", "Undefined behavior", "Recursion", "Algorithms", "Data structures", "Big-O"],
+    "lessons": ["c/lessons-beginner.txt"],
+    "questions": ["c/questions-1.txt"]
+  },
+  "rust": {
+    "topics": ["Basics", "Variables and types", "Numbers", "Strings and slices", "Conditions", "Loops", "Functions", "Scope", "Ownership", "Borrowing", "Lifetimes", "Structs and enums", "Pattern matching", "Option and Result", "Collections", "Traits and generics", "Closures and iterators", "Smart pointers", "Concurrency", "Modules and macros", "Recursion", "Algorithms", "Data structures", "Big-O"],
+    "lessons": ["rust/lessons-beginner.txt"],
+    "questions": ["rust/questions-1.txt"]
+  }
+}

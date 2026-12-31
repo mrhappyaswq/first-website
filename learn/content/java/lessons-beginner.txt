@@ -1,0 +1,1787 @@
+Java lessons, Beginner. The format is explained in tools/AUTHORING.md.
+
+=== lesson java-b01
+title: Your first program
+level: beginner
+topic: Basics
+minutes: 7
+summary: Read a whole Java program, show text on the screen and leave notes in your code.
+--- explain
+A **program** is a list of instructions for the computer. This is a complete one:
+
+```
+public class Main {
+  public static void main(String[] args) {
+    System.out.println("Hello");
+  }
+}
+```
+
+The line in the middle does the work. `System.out.println` shows a line of text. The round brackets hold the text, and the quotes mark where it starts and ends. The quotes themselves are not shown.
+
+The lines around it are a frame that stays the same:
+
+- `public class Main` starts a **class**, a container for code. This one is named `Main`.
+- `public static void main(String[] args)` marks the place where Java starts. Copy it exactly for now. Later lessons explain its words.
+- The curly braces `{` and `}` show where each part begins and ends.
+
+An instruction like the one in the middle is called a **statement**. It ends with a semicolon `;`. Java runs the statements in `main` from top to bottom.
+
+Before that, Java **compiles** the program: it checks all the code and translates it for the computer. If it finds a mistake, you get an error message and nothing runs.
+
+The `ln` in `println` is short for line. After the text, a new line begins. `System.out.print` stays on the same line.
+
+Text after `//` is a **comment**, a note for people. Java skips it:
+
+```
+// Greet the user
+System.out.println("Hello"); // skipped too
+```
+--- example
+// My first Java program
+public class Main {
+  public static void main(String[] args) {
+    System.out.println("Good evening!");
+    System.out.print("Two parts, ");
+    System.out.println("one line.");
+    System.out.println();
+    System.out.println("Mind the gap above.");
+  }
+}
+--- output
+Good evening!
+Two parts, one line.
+
+Mind the gap above.
+--- mistakes
+**Forgetting the semicolon.** Java says `';' expected`, and the program does not start.
+
+```error
+System.out.println("Hello")
+```
+
+**Mixing up small and capital letters.** For Java, `System` and `system` are two different names. `System` and `String` start with a capital letter, `main` and `println` do not.
+
+**Losing a curly brace.** Every `{` needs its own `}`. If one is missing, Java often complains at the very end of the file: `reached end of file while parsing`.
+
+**Leaving out the quotes.** Without them, Java takes `Hello` for the name of something it should know and says `cannot find symbol`.
+
+=== quiz java-b01-q1
+type: output
+--- prompt
+What does this program print?
+--- code
+public class Main {
+  public static void main(String[] args) {
+    System.out.print("Tick");
+    // System.out.print("Tock");
+    System.out.println("Boom");
+  }
+}
+--- choices
+( ) Tick
+Boom
+:: Only `println` starts a new line after its text. `print` does not, so Boom follows on the same line.
+( ) TickTockBoom
+:: The line with Tock starts with `//`. That makes it a comment, and Java skips it.
+(x) TickBoom
+( ) Tick Boom
+:: `print` adds nothing of its own, not even a space. You only see what stands between the quotes.
+--- explain
+The line that starts with `//` is a comment, so two statements are left. `print` shows Tick and stays on the line. `println` puts Boom directly behind it and then ends the line.
+
+=== quiz java-b01-q2
+type: bug
+bugline: 4
+outcome: compile-error
+match: ';' expected
+--- prompt
+This program should print two lines, but it does not compile. Which line has the bug?
+--- code
+public class Main {
+  public static void main(String[] args) {
+    System.out.println("Tea is ready.");
+    System.out.println("Come and sit down.")
+  }
+}
+--- fixed
+public class Main {
+  public static void main(String[] args) {
+    System.out.println("Tea is ready.");
+    System.out.println("Come and sit down.");
+  }
+}
+--- output
+Tea is ready.
+Come and sit down.
+--- explain
+Every statement ends with a semicolon, and the one in line 4 has none. Java reports `';' expected`.
+
+Lines 1 and 2 are fine without one. They end with `{` because they open a part of the program that goes on until the matching `}`.
+
+=== quiz java-b01-q3
+type: mcq
+--- prompt
+What is the line `public static void main(String[] args) {` for?
+--- choices
+( ) It shows the text between its round brackets
+:: That is the job of `System.out.println`. The brackets after `main` do not hold text to show.
+( ) It gives the program its name
+:: The name comes from the line above it, `public class Main`.
+( ) It is a note for people that Java skips
+:: Notes start with `//`. Without a `main`, Java would not know where to begin.
+(x) It marks the place where Java starts to run the program
+--- explain
+Java looks for `main` and runs the statements between its curly braces, from top to bottom. The class around it is the container for the code.
+
+=== exercise java-b01-x
+title: A sign for the door
+--- prompt
+Write a program that shows this sign. It has three lines, and the second one is empty:
+
+```text
+Closed today
+
+Back on Monday at 9
+```
+--- starter
+public class Main {
+  public static void main(String[] args) {
+    System.out.println("Closed today");
+    // Write the other two lines here
+  }
+}
+--- hint
+Each line needs its own statement, and that includes the empty one.
+--- hint
+`System.out.println();` with nothing in the brackets shows an empty line.
+--- solution
+public class Main {
+  public static void main(String[] args) {
+    System.out.println("Closed today");
+    System.out.println();
+    System.out.println("Back on Monday at 9");
+  }
+}
+--- tests
+@ Shows the sign with the empty line
+=> Closed today
+=>
+=> Back on Monday at 9
+--- explain
+`println()` without text still ends the line, and that is what makes the empty line.
+
+=== lesson java-b02
+title: Variables and types
+level: beginner
+topic: Variables and types
+minutes: 8
+summary: Give a value a name, and tell Java what kind of value it is.
+--- explain
+A **variable** is a name for a value. In Java you also say which **type** of value it holds. The type comes first, then the name, then the value:
+
+```
+int seats = 12;
+System.out.println(seats);
+```
+
+Read it as "seats is an int, and it gets the value 12". These five types will take you a long way:
+
+| Type | Holds | Example |
+| --- | --- | --- |
+| `int` | a whole number | `12` |
+| `double` | a number with a decimal point | `2.5` |
+| `boolean` | yes or no | `true`, `false` |
+| `char` | one character | `'A'` |
+| `String` | text | `"Yusuf"` |
+
+Mind the quotes: single ones for a `char`, double ones for a `String`.
+
+To give a variable a new value, leave out the type. Java works out the right side first and then stores the result:
+
+```
+int score = 10;
+score = score + 5;
+System.out.println(score);
+```
+```output
+15
+```
+
+`+` also joins text with a value, which is handy for printing:
+
+```
+double km = 4.5;
+System.out.println("Distance: " + km);
+```
+```output
+Distance: 4.5
+```
+
+If you write `var` instead of a type, Java takes the type from the value. `var city = "Quito";` makes a `String`.
+
+With or without `var`, the type of a variable never changes. Java checks this when it compiles, so it finds a mix-up before the program runs.
+--- example
+public class Main {
+  public static void main(String[] args) {
+    String film = "Paper Boats";
+    int minutes = 95;
+    double rating = 7.5;
+    char row = 'C';
+    boolean soldOut = false;
+    var hall = 4;
+
+    minutes = minutes + 15; // with the ads
+    System.out.println(film + ", hall " + hall);
+    System.out.println("Minutes: " + minutes);
+    System.out.println("Rating: " + rating);
+    System.out.println("Row: " + row);
+    System.out.println("Sold out: " + soldOut);
+  }
+}
+--- output
+Paper Boats, hall 4
+Minutes: 110
+Rating: 7.5
+Row: C
+Sold out: false
+--- mistakes
+**Writing the type a second time.** A type in front of a name creates a new variable. The name is already taken, so this does not compile. To store a new value, write `score = 20;`.
+
+```error
+int score = 10;
+int score = 20;
+```
+
+**Mixing up the quotes.** Single quotes hold exactly one character, so `'Yusuf'` does not compile. `"A"` is a `String`, even with one letter in it, so it does not fit into a `char`.
+
+**Putting 2.5 into an `int`.** An `int` holds whole numbers only. Java does not drop the .5 for you. It refuses to compile. Use a `double`.
+
+**Using a variable before it has a value.** `int total;` creates a variable without a value. Java does not let you print it until you have stored something in it.
+
+=== quiz java-b02-q1
+type: compiles
+outcome: compile-error
+match: String cannot be converted to char
+--- prompt
+Does this compile?
+--- code
+public class Main {
+  public static void main(String[] args) {
+    String name = "Ida";
+    char first = "I";
+    System.out.println(first + ": " + name);
+  }
+}
+--- choices
+( ) Yes, it prints `I: Ida`
+:: It would with `'I'` in single quotes. Double quotes always make a `String`, even around a single letter.
+(x) No, `"I"` is a `String` and does not fit into a `char`
+( ) No, a `char` cannot hold a capital letter
+:: A `char` holds one character, and capital letters are characters too.
+( ) No, a `char` cannot be joined with text
+:: `+` joins text with a value of any type, and that includes `char`.
+--- explain
+The quotes decide the type. `'I'` is a `char`, and `"I"` is a `String` with one character in it. Line 4 promises a `char` but gets a `String`, so Java stops with `incompatible types`.
+
+=== quiz java-b02-q2
+type: output
+--- prompt
+What does this program print?
+--- code
+public class Main {
+  public static void main(String[] args) {
+    int lives = 3;
+    lives = lives - 1;
+    lives = lives - 1;
+    System.out.println("lives: " + lives);
+  }
+}
+--- choices
+(x) lives: 1
+( ) lives: 2
+:: Each line starts from the value that is stored at that moment. The second subtraction starts from 2, not from 3.
+( ) 1: 1
+:: Inside quotes, `lives` is plain text and is shown as it is. Only the `lives` outside the quotes stands for the value.
+( ) lives: 3
+:: The two lines in the middle store new values under the same name. The 3 is gone.
+--- explain
+Java works out the right side with the current value and then stores the result. 3 - 1 gives 2, and then 2 - 1 gives 1. In the last line, the text in quotes stays as it is and the value is joined to it.
+
+=== quiz java-b02-q3
+type: blank
+--- prompt
+Fill in the missing type.
+--- code
+public class Main {
+  public static void main(String[] args) {
+    ____ rain = 12.5;
+    System.out.println(rain + " mm");
+  }
+}
+--- accept
+double
+var
+--- output
+12.5 mm
+--- wrong
+int
+:: An `int` holds whole numbers only, and Java does not drop the .5 for you. This does not compile.
+String
+:: 12.5 has no quotes, so it is a number and not text.
+float
+:: This is a real type, but 12.5 on its own is a `double`, and Java does not squeeze it into a `float`.
+Double
+:: With a capital D this is a different type, an object that wraps a number. It gives the same result here, but `double` is the normal choice for a plain number.
+--- explain
+A number with a decimal point is a `double`. `var` works too, because Java can see the type from the value 12.5.
+
+=== exercise java-b02-x
+title: After the match
+--- prompt
+The starter describes a player before a match. After the match, four of the variables need a new value:
+
+- `points` goes up by 15
+- `hours` becomes 9.5
+- `grade` becomes the letter A
+- `winner` becomes true
+
+Leave the first five variables as they are and add your lines below the comment. The program then shows:
+
+```text
+Tove
+55
+9.5
+A
+true
+```
+--- starter
+public class Main {
+  public static void main(String[] args) {
+    String player = "Tove";
+    int points = 40;
+    double hours = 8.0;
+    char grade = 'B';
+    boolean winner = false;
+
+    // Store the new values here
+
+    System.out.println(player);
+    System.out.println(points);
+    System.out.println(hours);
+    System.out.println(grade);
+    System.out.println(winner);
+  }
+}
+--- hint
+The variables exist already, so leave out the type: `hours = 9.5;`
+--- hint
+`points = points + 15;` starts from the old value. The letter A needs single quotes, and `true` needs no quotes at all.
+--- solution
+public class Main {
+  public static void main(String[] args) {
+    String player = "Tove";
+    int points = 40;
+    double hours = 8.0;
+    char grade = 'B';
+    boolean winner = false;
+
+    points = points + 15;
+    hours = 9.5;
+    grade = 'A';
+    winner = true;
+
+    System.out.println(player);
+    System.out.println(points);
+    System.out.println(hours);
+    System.out.println(grade);
+    System.out.println(winner);
+  }
+}
+--- tests
+@ Shows the values after the match
+=> Tove
+=> 55
+=> 9.5
+=> A
+=> true
+--- explain
+With a type in front, you create a variable. Without it, you store a new value in one that exists already.
+
+=== lesson java-b03
+title: Numbers
+level: beginner
+topic: Numbers
+minutes: 9
+summary: Calculate with whole and decimal numbers, and know when the decimals get lost.
+--- explain
+Java calculates with `+`, `-`, `*` (times) and `/` (divided by). `*` and `/` come before `+` and `-`, as in school. Round brackets go first:
+
+```
+System.out.println(10 - 2 * 3);
+System.out.println((10 - 2) * 3);
+```
+```output
+4
+24
+```
+
+Division has a surprise. If both numbers are `int`, the result is an `int` too, and everything after the decimal point is cut off. If at least one of them is a `double`, the decimals stay:
+
+```
+System.out.println(11 / 4);
+System.out.println(11 / 4.0);
+```
+```output
+2
+2.75
+```
+
+`%` gives the **remainder**, the part that is left over. 4 fits into 11 two times, and 3 is left, so `11 % 4` is 3. You can use it to ask "is this number even?" (then `n % 2` is 0) or "how many minutes are left after the full hours?" (`minutes % 60`).
+
+A **cast** turns a value into another type. Write that type in round brackets in front of the value:
+
+```
+int points = 11;
+int games = 4;
+System.out.println((double) points / games);
+System.out.println((int) 2.75);
+```
+```output
+2.75
+2
+```
+
+The first cast turns 11 into 11.0 before Java divides, so the decimals stay. The second one goes the other way. A cast to `int` cuts off the decimals and does not round.
+--- example
+public class Main {
+  public static void main(String[] args) {
+    int minutes = 135;
+    int hours = minutes / 60;
+    int rest = minutes % 60;
+    System.out.println(hours + " h " + rest + " min");
+
+    int km = 90;
+    double speed = km / (minutes / 60.0);
+    System.out.println("Speed: " + speed);
+
+    double price = 17.8;
+    int whole = (int) price;
+    System.out.println("Whole euros: " + whole);
+  }
+}
+--- output
+2 h 15 min
+Speed: 40.0
+Whole euros: 17
+--- mistakes
+**Hoping that a `double` variable saves the decimals.** The division is finished before the variable gets the result, and by then the decimals are gone:
+
+```
+double half = 1 / 2;
+System.out.println(half);
+```
+```output
+0.0
+```
+
+Write `1 / 2.0`, or put `(double)` in front of one of the variables you divide.
+
+**Casting too late.** `(double) (points / games)` divides first and gets 2. The cast can only make 2.0 out of that. Put it directly in front of one of the two numbers.
+
+**Going past the largest `int`.** An `int` ends at 2147483647. One step further, it jumps to -2147483648 without any error. For larger whole numbers there is the type `long`.
+
+=== quiz java-b03-q1
+type: output
+--- prompt
+What does this program print?
+--- code
+public class Main {
+  public static void main(String[] args) {
+    int cookies = 19;
+    int kids = 5;
+    System.out.println(cookies / kids);
+    System.out.println(cookies % kids);
+  }
+}
+--- choices
+( ) 3.8
+4
+:: Both variables are `int`, so the result of the division is an `int` too. The .8 is cut off.
+( ) 4
+4
+:: Java does not round here. It cuts off everything after the decimal point, so 3.8 becomes 3.
+( ) 3
+0.8
+:: `%` does not give the digits after the decimal point. It gives what is left over when every kid has 3 cookies.
+(x) 3
+4
+--- explain
+5 fits into 19 three times, so `19 / 5` is 3. That uses up 3 * 5 = 15 cookies. The remainder is 19 - 15 = 4.
+
+=== quiz java-b03-q2
+type: output
+--- prompt
+What does this program print?
+--- code
+public class Main {
+  public static void main(String[] args) {
+    double liters = 3.7;
+    System.out.println((int) liters * 2);
+    System.out.println((int) (liters * 2));
+  }
+}
+--- choices
+( ) 7
+7
+:: In the first line the cast belongs to `liters` alone. 3.7 becomes 3 before Java multiplies.
+(x) 6
+7
+( ) 8
+7
+:: A cast to `int` does not round 3.7 up to 4. It cuts off the decimals.
+( ) 6
+6
+:: In the second line the inner brackets go first. 3.7 * 2 is 7.4, and the cast makes 7 out of it.
+--- explain
+A cast applies to what stands directly behind it. In the first line that is `liters`, so the result is 3 * 2. In the second line it is the whole bracket, so Java multiplies first and cuts off the decimals at the end.
+
+=== quiz java-b03-q3
+type: blank
+--- prompt
+Four games brought 23 points. Fill in the blank so that the program prints the exact average, 5.75.
+--- code
+public class Main {
+  public static void main(String[] args) {
+    int total = 23;
+    int count = 4;
+    double average = ____ total / count;
+    System.out.println(average);
+  }
+}
+--- accept
+(double)
+1.0 *
+--- output
+5.75
+--- wrong
+double
+:: The type alone is not a cast. It needs its own round brackets: `(double)`.
+(int)
+:: `total` is an `int` already, so this changes nothing. The division still cuts off the .75.
+0.0 +
+:: Division comes before addition. `total / count` is still divided as `int`, and 0.0 is added to the 5.
+--- explain
+The cast turns `total` into 23.0. Now one side of the division is a `double`, so Java keeps the decimals. `1.0 * total / count` works as well, because Java multiplies first and gets 23.0.
+
+=== exercise java-b03-x
+title: Share the pizza
+--- prompt
+Some people share slices of pizza. Show how many whole slices each person gets, how many slices are left over, and the exact share with decimals.
+
+For 29 slices and 8 people the program shows:
+
+```text
+Each: 3
+Left over: 5
+Exact: 3.625
+```
+
+Let Java work out the three numbers from the two variables.
+--- starter
+public class Main {
+  public static void main(String[] args) {
+    int slices = 29;
+    int people = 8;
+
+    // Replace the three zeros
+    int each = 0;
+    int left = 0;
+    double exact = 0;
+
+    System.out.println("Each: " + each);
+    System.out.println("Left over: " + left);
+    System.out.println("Exact: " + exact);
+  }
+}
+--- hint
+`/` with two `int` values gives the whole slices. Which operator gives what is left over?
+--- hint
+For the exact share, one of the two numbers must be a `double` before Java divides: `(double) slices / people`.
+--- solution
+public class Main {
+  public static void main(String[] args) {
+    int slices = 29;
+    int people = 8;
+
+    int each = slices / people;
+    int left = slices % people;
+    double exact = (double) slices / people;
+
+    System.out.println("Each: " + each);
+    System.out.println("Left over: " + left);
+    System.out.println("Exact: " + exact);
+  }
+}
+--- tests
+@ Shows the three numbers
+=> Each: 3
+=> Left over: 5
+=> Exact: 3.625
+--- explain
+`/` and `%` belong together: 8 people times 3 slices, plus the 5 that are left over, is 29 again. The cast stands in front of `slices`, so the division itself is done with decimals.
+
+=== lesson java-b04
+title: Working with text
+level: beginner
+topic: Strings
+minutes: 9
+summary: Join text, measure it and take it apart.
+--- explain
+`+` joins text with other text or with a value. Java works from left to right. As soon as the left side is text, `+` joins instead of calculating:
+
+```
+System.out.println("Sum: " + 2 + 3);
+System.out.println("Sum: " + (2 + 3));
+```
+```output
+Sum: 23
+Sum: 5
+```
+
+Every character in a `String` has a position, its **index**. Counting starts at 0:
+
+```text
+p  l  a  n  e  t
+0  1  2  3  4  5
+```
+
+A `String` comes with **methods**, pieces of code that you run by their name. Write a dot after the variable, then the name and round brackets:
+
+```
+String word = "planet";
+System.out.println(word.length());
+System.out.println(word.charAt(0));
+System.out.println(word.substring(1, 4));
+System.out.println(word.substring(4));
+System.out.println(word.toUpperCase());
+```
+```output
+6
+p
+lan
+et
+PLANET
+```
+
+- `length()` gives the number of characters.
+- `charAt(0)` gives the character at index 0, as a `char`. The last index is `length() - 1`.
+- `substring(1, 4)` gives the part from index 1 up to index 4, without the character at 4. With only one number, it goes on to the end.
+- `toUpperCase()` gives the text in capital letters, `toLowerCase()` in small ones.
+
+None of these methods changes the `String`. Each one gives you a new value that you can print, store or use in the next step.
+--- example
+public class Main {
+  public static void main(String[] args) {
+    String code = "OSL-LIS-0815";
+    String from = code.substring(0, 3);
+    String to = code.substring(4, 7);
+    String time = code.substring(8);
+
+    System.out.println(from + " to " + to);
+    System.out.println("Departs at " + time);
+    System.out.println(code.charAt(3));
+    System.out.println(code.length());
+  }
+}
+--- output
+OSL to LIS
+Departs at 0815
+-
+12
+--- mistakes
+**Using the length as an index.** Counting starts at 0, so "planet" has 6 characters but its last index is 5. Anything larger stops the program with an error:
+
+```error
+String word = "planet";
+System.out.println(word.charAt(6));
+```
+
+**Expecting the text itself to change.** The new text is lost if you do not store it:
+
+```
+String city = "lima";
+city.toUpperCase();
+System.out.println(city);
+```
+```output
+lima
+```
+
+Write `city = city.toUpperCase();` to keep the result.
+
+**Adding two `char` values.** `'a' + 'b'` is a number, because Java adds the codes that stand for the two characters. Put text in front to join them: `"" + 'a' + 'b'`.
+
+**Quotes inside the text.** The second quote ends the text, so `"Say "hi""` does not compile. Put a backslash in front of the inner ones: `"Say \"hi\""`.
+
+=== quiz java-b04-q1
+type: output
+--- prompt
+What does this program print?
+--- code
+public class Main {
+  public static void main(String[] args) {
+    int a = 1;
+    int b = 2;
+    System.out.println(a + b + " keys " + a + b);
+  }
+}
+--- choices
+( ) 3 keys 3
+:: At the last two `+` signs the left side is already text, so `a` and `b` are joined one after the other.
+(x) 3 keys 12
+( ) 12 keys 12
+:: The first `+` has a number on both sides, so Java adds. Text only takes over from the point where it appears.
+( ) 12 keys 3
+:: It is the other way round. Before the text Java adds, and after it Java joins.
+--- explain
+Java goes from left to right. `a + b` has two numbers, so it gives 3. Then `3 + " keys "` gives text, and from there on everything is joined: first the 1, then the 2.
+
+=== quiz java-b04-q2
+type: mcq
+output: a o
+--- prompt
+Which expression gives the last character of `name`, no matter how long the text is?
+--- choices
+( ) `name.charAt(name.length())`
+:: Counting starts at 0, so this index is one too far. The program stops with an error.
+( ) `name.charAt(-1)`
+:: Some languages count backwards from the end like this. Java does not, and it stops with an error.
+(x) `name.charAt(name.length() - 1)`
+( ) `name.length() - 1`
+:: This is the index of the last character, a number. You still need `charAt` to get the character itself.
+--- verify
+String name = "Eva";
+System.out.print(name.charAt(name.length() - 1) + " ");
+name = "Jo";
+System.out.println(name.charAt(name.length() - 1));
+--- explain
+A text with 3 characters has the indexes 0, 1 and 2. The last index is always one less than the length. An empty text has no last character, so there even this expression stops with an error.
+
+=== quiz java-b04-q3
+type: blank
+--- prompt
+Fill in the blank so that the program prints `den`.
+--- code
+public class Main {
+  public static void main(String[] args) {
+    String word = "garden";
+    System.out.println(word.____);
+  }
+}
+--- accept
+substring(3)
+substring(3, 6)
+substring(word.length() - 3)
+--- output
+den
+--- wrong
+substring(4)
+:: Counting starts at 0, so index 4 is the letter e. This prints `en`.
+substring(3, 5)
+:: The character at the second index is left out. This stops before the n and prints `de`.
+charAt(3)
+:: `charAt` gives one single character. This prints `d`.
+--- explain
+The letters g, a, r have the indexes 0, 1, 2, so d is at index 3. With one number, `substring` runs from there to the end of the text.
+
+=== exercise java-b04-x
+title: Caps lock was on
+--- prompt
+Someone typed a city name with caps lock on, so small and capital letters are the wrong way round. Print the name with a capital letter first and small letters after it. Then print how many letters it has:
+
+```text
+Marseille
+9 letters
+```
+
+Build both lines from the variable `city`, so that they would be right for any other city too.
+--- starter
+public class Main {
+  public static void main(String[] args) {
+    String city = "mARSEILLE";
+
+    // Repair the name, then print both lines
+    System.out.println(city);
+  }
+}
+--- hint
+Take the text apart: the first letter on its own, and the rest. Each part needs a different method.
+--- hint
+Methods can follow each other: `city.substring(0, 1).toUpperCase()`. The rest starts at index 1.
+--- solution
+public class Main {
+  public static void main(String[] args) {
+    String city = "mARSEILLE";
+
+    String first = city.substring(0, 1).toUpperCase();
+    String rest = city.substring(1).toLowerCase();
+    System.out.println(first + rest);
+    System.out.println(city.length() + " letters");
+  }
+}
+--- tests
+@ Shows the repaired name and its length
+=> Marseille
+=> 9 letters
+--- explain
+`charAt(0)` would not work here. It gives a `char`, and a `char` has no methods of its own. `substring(0, 1)` gives the same letter as a `String`.
+
+=== lesson java-b05
+title: Reading input with Scanner
+level: beginner
+topic: Basics
+minutes: 10
+summary: Ask for text and numbers, and avoid the famous nextInt trap.
+--- explain
+So far, every value was written in the program itself. With a `Scanner`, your program can read what someone types. Two lines set it up:
+
+```
+import java.util.Scanner;
+
+Scanner in = new Scanner(System.in);
+```
+
+The first line is an **import**. It tells Java where to find `Scanner`, and it goes to the very top of the file, above `public class Main`. The second line goes into `main`. It makes a Scanner that reads from `System.in`, the input of your program, and gives it the name `in`.
+
+Now you can read one value at a time:
+
+| Call | Gives you |
+| --- | --- |
+| `in.nextLine()` | the rest of the line, as a `String` |
+| `in.nextInt()` | the next whole number, as an `int` |
+| `in.nextDouble()` | the next number with decimals, as a `double` |
+
+There is one famous trap. `nextInt()` takes the digits and leaves the end of the line behind. A `nextLine()` right after it reads that leftover, and the leftover is empty:
+
+```text
+12      nextInt() takes the 12
+        nextLine() takes the empty rest
+Sam     is still waiting to be read
+```
+
+The fix is one extra `in.nextLine();` directly after you read the number. It finishes the line, and nobody needs the empty text it gives back. The next `nextLine()` then gives you Sam.
+--- example
+import java.util.Scanner;
+
+public class Main {
+  public static void main(String[] args) {
+    Scanner in = new Scanner(System.in);
+    System.out.println("How old is your pet?");
+    int age = in.nextInt();
+    in.nextLine(); // finish the line
+
+    System.out.println("What is its name?");
+    String name = in.nextLine();
+    int next = age + 1;
+    System.out.println(name + " turns " + next);
+  }
+}
+--- input
+4
+Captain Fluff
+--- output
+How old is your pet?
+What is its name?
+Captain Fluff turns 5
+--- note
+On a computer, the program stops at each of these calls and waits until you type something. In this app you prepare the answers first. Tap **Open in IDE**, then **Input**, and write one answer per line. Then press **Run**. If the program asks for more than you wrote, it stops with a `NoSuchElementException`.
+--- mistakes
+**Forgetting the import.** Java then says `cannot find symbol` and names `class Scanner`:
+
+```error
+public class Main {
+  public static void main(String[] args) {
+    Scanner in = new Scanner(System.in);
+  }
+}
+```
+
+**Asking for a number and getting something else.** When the input is `ten` or `2.5`, `nextInt()` stops the program with an `InputMismatchException`. So tell people in your question what kind of answer you need.
+
+**Making a new Scanner for every question.** One is enough. The first Scanner may already have read ahead, and then the second one misses that part. Create it once at the start of `main` and use it everywhere.
+
+=== quiz java-b05-q1
+type: output
+--- prompt
+The user types 3 on the first line and Porto on the second. What does this program print?
+--- code
+import java.util.Scanner;
+
+public class Main {
+  public static void main(String[] args) {
+    Scanner in = new Scanner(System.in);
+    int days = in.nextInt();
+    String city = in.nextLine();
+    System.out.println(days + " days");
+    System.out.println("City: [" + city + "]");
+  }
+}
+--- input
+3
+Porto
+--- choices
+( ) 3 days
+City: [Porto]
+:: That is what the program was meant to do. But `nextInt()` leaves the end of the first line behind, and `nextLine()` reads that leftover first.
+( ) 3 days
+City: [3]
+:: `nextInt()` has already taken the 3. A Scanner never gives you the same input twice.
+( ) 3 days
+City: [
+]
+:: `nextLine()` reads up to the end of the line, but the line break itself is not part of the text it gives you.
+(x) 3 days
+City: []
+--- explain
+`nextInt()` takes the 3 and stops directly behind it. `nextLine()` then reads the rest of that same line, and there is nothing left on it. So `city` is an empty text, and Porto is never read. An extra `in.nextLine();` after line 6 fixes it.
+
+=== quiz java-b05-q2
+type: mcq
+output: Ana Maria Silva
+--- prompt
+Someone types their full name on one line: Ana Maria Silva. Which line stores all of it?
+--- choices
+( ) `String name = in.next();`
+:: `next()` exists, but it reads only up to the next space. You would get Ana and leave the rest behind.
+(x) `String name = in.nextLine();`
+( ) `String name = Scanner.nextLine();`
+:: You have to ask the Scanner you created, and its name is `in`. This line does not compile.
+( ) `String name = in.nextString();`
+:: It looks like a partner for `nextInt()`, but Scanner has no method with this name.
+--- verify
+Scanner in = new Scanner("Ana Maria Silva\n");
+String name = in.nextLine();
+System.out.println(name);
+--- explain
+`nextLine()` reads everything up to the end of the line, spaces included. That makes it the right choice for names, titles and sentences.
+
+=== quiz java-b05-q3
+type: mcq
+output: stopped
+--- prompt
+The program has reached `int n = in.nextInt();` and the input is the word `five`. What happens?
+--- choices
+(x) The program stops with an `InputMismatchException`
+( ) `n` gets the value 5
+:: A Scanner understands digits, not words for numbers.
+( ) `n` gets the value 0
+:: Java does not make up a value. If the input does not fit, it reports an error.
+( ) It skips the word and waits for a number
+:: `nextInt()` skips spaces and empty lines, but never input that does not fit.
+--- verify
+try {
+  int n = new Scanner("five\n").nextInt();
+} catch (InputMismatchException e) {
+  System.out.println("stopped");
+}
+--- explain
+`nextInt()` promises to give you an `int`. When the next piece of input is not a whole number, it cannot keep that promise, so it stops the program with an error that says what went wrong.
+
+=== exercise java-b05-x
+title: Order tickets
+--- prompt
+Read three lines: how many tickets someone wants, the name of the show, and the price of one ticket. Then print the order with the total price. For this input
+
+```text
+3
+The Blue Whale
+12.5
+```
+
+the program prints one line:
+
+```text
+3 x The Blue Whale = 37.5
+```
+
+Print only that line, without any questions.
+--- starter
+import java.util.Scanner;
+
+public class Main {
+  public static void main(String[] args) {
+    Scanner in = new Scanner(System.in);
+    int count = in.nextInt();
+
+    // Read the name and the price here
+
+    System.out.println(count + " x ");
+  }
+}
+--- hint
+The name comes right after a number. What is still left on the first line when you want to read it?
+--- hint
+Write `in.nextLine();` once to finish the first line. Then read the name with `nextLine()` and the price with `nextDouble()`.
+--- solution
+import java.util.Scanner;
+
+public class Main {
+  public static void main(String[] args) {
+    Scanner in = new Scanner(System.in);
+    int count = in.nextInt();
+    in.nextLine();
+    String show = in.nextLine();
+    double price = in.nextDouble();
+
+    String order = count + " x " + show;
+    System.out.println(order + " = " + count * price);
+  }
+}
+--- tests
+@ Three tickets
+< 3
+< The Blue Whale
+< 12.5
+=> 3 x The Blue Whale = 37.5
+@ One ticket for a show with a short name
+< 1
+< Carmen
+< 40
+=> 1 x Carmen = 40.0
+@ No tickets at all
+< 0
+< Jazz Night
+< 18.5
+=> 0 x Jazz Night = 0.0
+--- explain
+`count * price` multiplies an `int` by a `double`, so the total is a `double`. That is why the second order shows 40.0 and not 40.
+
+=== lesson java-b06
+title: Making decisions with if
+level: beginner
+topic: Conditions
+minutes: 9
+summary: Run code only when a condition is true, and choose between several cases.
+--- explain
+An `if` runs code only when a **condition** is true. A condition is a question that Java can answer with `true` or `false`:
+
+```
+int seats = 3;
+if (seats < 5) {
+  System.out.println("Almost sold out");
+}
+```
+```output
+Almost sold out
+```
+
+The condition stands in round brackets, the code in curly braces. These signs compare two numbers:
+
+| Sign | True when the left side is |
+| --- | --- |
+| `<` and `>` | smaller, larger |
+| `<=` and `>=` | at most, at least |
+| `==` and `!=` | equal, not equal |
+
+`else` says what happens otherwise, and `else if` adds more questions in between:
+
+```
+int hour = 14;
+if (hour < 12) {
+  System.out.println("Good morning");
+} else if (hour < 18) {
+  System.out.println("Good afternoon");
+} else {
+  System.out.println("Good evening");
+}
+```
+```output
+Good afternoon
+```
+
+Java goes from top to bottom and runs the **first** block whose condition is true. Then it skips the rest. So when Java gets to the second question, it is certain that `hour` is 12 or more.
+
+To compare text, write `name.equals("Ida")` instead of `==`. For two texts with the same letters, `==` can still say false. A later lesson shows why.
+--- example
+import java.util.Scanner;
+
+public class Main {
+  public static void main(String[] args) {
+    Scanner in = new Scanner(System.in);
+    System.out.println("How many degrees?");
+    int degrees = in.nextInt();
+
+    if (degrees <= 0) {
+      System.out.println("Watch out for ice.");
+    } else if (degrees < 15) {
+      System.out.println("Take a jacket.");
+    } else {
+      System.out.println("A T-shirt will do.");
+    }
+    System.out.println("Have a good day!");
+  }
+}
+--- input
+9
+--- output
+How many degrees?
+Take a jacket.
+Have a good day!
+--- mistakes
+**A semicolon after the condition.** It ends the `if` right there. The block below no longer belongs to it, so it always runs:
+
+```
+int age = 8;
+if (age >= 65); {
+  System.out.println("Senior ticket");
+}
+```
+```output
+Senior ticket
+```
+
+**One `=` instead of two.** `=` stores a value, `==` compares. `if (age = 8)` does not compile.
+
+**Leaving out the curly braces.** Then only the next statement belongs to the `if`, no matter how you indent the lines after it. Write the braces every time.
+
+**Asking the wide question first.** After `if (points > 50)`, an `else if (points > 90)` can never run, because everything above 90 is also above 50. Start with the strictest condition.
+
+=== quiz java-b06-q1
+type: output
+--- prompt
+What does this program print?
+--- code
+public class Main {
+  public static void main(String[] args) {
+    int points = 95;
+    if (points > 50) {
+      System.out.println("Passed");
+    } else if (points > 90) {
+      System.out.println("Excellent");
+    }
+    System.out.println("Done");
+  }
+}
+--- choices
+( ) Passed
+Excellent
+Done
+:: That would take two separate `if` statements. Java looks at an `else if` only when every condition before it was false.
+( ) Excellent
+Done
+:: 95 is above 90, but Java never gets to that question. The first condition is already true.
+(x) Passed
+Done
+( ) Passed
+:: The last `println` stands behind the whole `if`, so it always runs.
+--- explain
+95 is above 50, so Java prints Passed and skips the rest of the chain. The word Excellent can never appear in this program. Asking `points > 90` first would fix that.
+
+=== quiz java-b06-q2
+type: mcq
+output: true false
+--- prompt
+Delivery is free for orders of 50 euros or more. Which line is right?
+--- choices
+( ) `if (total > 50) {`
+:: This leaves out an order of exactly 50 euros.
+(x) `if (total >= 50) {`
+( ) `if (total => 50) {`
+:: The two signs are swapped, so this does not compile. The `=` always comes second.
+( ) `if (total == 50) {`
+:: This is true for exactly 50 euros only. An order of 80 euros would have to pay.
+--- verify
+int total = 50;
+System.out.println((total >= 50) + " " + (total > 50));
+--- explain
+"50 or more" includes 50 itself, and `>=` means greater or equal. For every condition, try the border by hand: what should happen at exactly 50?
+
+=== quiz java-b06-q3
+type: output
+--- prompt
+What does this program print?
+--- code
+public class Main {
+  public static void main(String[] args) {
+    int stock = 4;
+    if (stock == 0)
+      System.out.println("Sold out");
+      System.out.println("Back on Friday");
+    System.out.println("In stock: " + stock);
+  }
+}
+--- choices
+(x) Back on Friday
+In stock: 4
+( ) In stock: 4
+:: The two lines look like a pair, but Java ignores the spaces in front of them. Without curly braces, the `if` covers only the next statement.
+( ) Sold out
+Back on Friday
+In stock: 4
+:: 4 is not equal to 0, so the statement that belongs to the `if` is skipped.
+( ) Back on Friday
+:: The last line has nothing to do with the `if`. It always runs.
+--- explain
+Without curly braces, only the first statement after the condition depends on it. The second one is indented as if it did, but it runs every time. If you always write the braces, this cannot happen to you.
+
+=== exercise java-b06-x
+title: Name the battery level
+--- prompt
+Read the charge of a battery, a whole number from 0 to 100, and print one word:
+
+- `Empty` for 0
+- `Low` for 1 to 20
+- `OK` for 21 to 99
+- `Full` for 100
+--- starter
+import java.util.Scanner;
+
+public class Main {
+  public static void main(String[] args) {
+    Scanner in = new Scanner(System.in);
+    int charge = in.nextInt();
+
+    // Choose the right word for this charge
+    System.out.println("OK");
+  }
+}
+--- hint
+Four words need a chain: `if`, two times `else if`, and `else`. Start at one end, for example with 0.
+--- hint
+After `if (charge == 0)`, the next question can be `else if (charge <= 20)`. Java only gets there when the charge is not 0.
+--- solution
+import java.util.Scanner;
+
+public class Main {
+  public static void main(String[] args) {
+    Scanner in = new Scanner(System.in);
+    int charge = in.nextInt();
+
+    if (charge == 0) {
+      System.out.println("Empty");
+    } else if (charge <= 20) {
+      System.out.println("Low");
+    } else if (charge < 100) {
+      System.out.println("OK");
+    } else {
+      System.out.println("Full");
+    }
+  }
+}
+--- tests
+@ 0 is empty
+< 0
+=> Empty
+@ 1 is low
+< 1
+=> Low
+@ 20 is still low
+< 20
+=> Low
+@ 21 is OK
+< 21
+=> OK
+@ 99 is not full yet
+< 99
+=> OK
+@ 100 is full
+< 100
+=> Full
+--- explain
+The order does part of the work. You never have to write "from 1 to 20", because 0 is already dealt with when Java gets to `charge <= 20`. The tests look at both sides of every border, since that is where mistakes hide.
+
+=== lesson java-b07
+title: Combining conditions and switch
+level: beginner
+topic: Conditions
+minutes: 10
+summary: Join conditions with and, or and not, and pick one of many fixed values.
+--- explain
+Often one condition is not enough. Three operators combine them:
+
+- `a && b` means **and**. It is true when both sides are true.
+- `a || b` means **or**. It is true when at least one side is true.
+- `!a` means **not**. It turns true into false, and false into true.
+
+```
+int hour = 13;
+boolean holiday = false;
+boolean open = hour >= 9 && hour < 17 && !holiday;
+System.out.println(open);
+```
+```output
+true
+```
+
+Java stops as soon as the answer is certain. If the left side of `&&` is false, it does not even look at the right side. The same goes for `||` if the left side is true. That makes this code safe, although dividing by 0 would stop the program with an error:
+
+```
+int games = 0;
+int goals = 0;
+if (games > 0 && goals / games >= 2) {
+  System.out.println("Strong team");
+}
+```
+
+A `switch` compares one value with several fixed ones:
+
+```
+int day = 6;
+switch (day) {
+  case 6:
+  case 7:
+    System.out.println("Weekend");
+    break;
+  default:
+    System.out.println("Working day");
+}
+```
+```output
+Weekend
+```
+
+Java jumps to the matching `case` and runs everything from there until it meets a `break`. If nothing matches, it jumps to `default`. Without a `break`, it runs on into the next case. This is called **fall-through**. Here it is useful, because 6 and 7 share the same code. In most programs it is a forgotten `break`.
+
+There is also a newer form with arrows, `case 6, 7 ->`. A later lesson covers it.
+--- example
+public class Main {
+  public static void main(String[] args) {
+    int age = 70;
+    boolean student = false;
+    if (age < 12 || age >= 65 || student) {
+      System.out.println("Reduced ticket");
+    } else {
+      System.out.println("Normal ticket");
+    }
+
+    char size = 'M';
+    switch (size) {
+      case 'S':
+        System.out.println("Small, 250 ml");
+        break;
+      case 'M':
+        System.out.println("Medium, 350 ml");
+        break;
+      default:
+        System.out.println("Unknown size");
+    }
+  }
+}
+--- output
+Reduced ticket
+Medium, 350 ml
+--- mistakes
+**Writing a range as in math.** `1 <= x` gives true or false, and Java cannot compare that with 10. Name the variable twice: `x >= 1 && x <= 10`.
+
+```error
+int x = 7;
+if (1 <= x <= 10) {
+  System.out.println("In range");
+}
+```
+
+**Leaving out half of a comparison.** `if (day == 6 || 7)` does not compile. Both sides of `||` must be complete: `day == 6 || day == 7`.
+
+**Forgetting a `break`.** The program compiles, but the next case runs as well. When a `switch` prints too much, look for the missing `break` first.
+
+**Mixing `&&` and `||` without brackets.** Java does `&&` before `||`, so `a || b && c` means `a || (b && c)`. Write the round brackets, and nobody has to remember this rule.
+
+=== quiz java-b07-q1
+type: output
+--- prompt
+What does this program print?
+--- code
+public class Main {
+  public static void main(String[] args) {
+    int floor = 1;
+    switch (floor) {
+      case 0:
+        System.out.println("Shoes");
+      case 1:
+        System.out.println("Books");
+      case 2:
+        System.out.println("Toys");
+        break;
+      default:
+        System.out.println("Roof");
+    }
+  }
+}
+--- choices
+( ) Books
+:: This would need a `break` after Books. Without one, Java runs on into the next case.
+( ) Shoes
+Books
+Toys
+:: Java jumps straight to `case 1`. The case above it is never run.
+(x) Books
+Toys
+( ) Books
+Toys
+Roof
+:: The `break` after Toys ends the `switch`, so `default` is not reached.
+--- explain
+`floor` is 1, so Java starts at `case 1` and prints Books. There is no `break`, so it falls through into `case 2` and prints Toys. Then a `break` ends the `switch`. The matching `case` only decides where Java starts.
+
+=== quiz java-b07-q2
+type: mcq
+output: true
+--- prompt
+A youth club is for people from 13 to 19: `age >= 13 && age <= 19`. Which condition is true for everybody else?
+--- choices
+( ) `age < 13 && age > 19`
+:: Nobody is younger than 13 and older than 19 at the same time. This is never true.
+( ) `age <= 13 || age >= 19`
+:: This is also true for people who are exactly 13 or 19, and they belong to the club.
+( ) `!age >= 13 && !age <= 19`
+:: `!` works only on true or false. `age` is a number, so this does not compile.
+(x) `age < 13 || age > 19`
+--- verify
+boolean right = true;
+for (int age = 0; age < 120; age++) {
+  boolean club = age >= 13 && age <= 19;
+  boolean other = age < 13 || age > 19;
+  if (club == other) right = false;
+}
+System.out.println(right);
+--- explain
+The opposite of "both are true" is "at least one is false". So `&&` turns into `||`, and each comparison turns into its opposite: `>=` into `<`, and `<=` into `>`. You can also put a `!` in front of the whole condition in brackets: `!(age >= 13 && age <= 19)`.
+
+=== quiz java-b07-q3
+type: output
+--- prompt
+What does this program print?
+--- code
+public class Main {
+  public static void main(String[] args) {
+    int slices = 8;
+    int guests = 0;
+    if (guests == 0 || slices / guests > 2) {
+      System.out.println("Plenty of cake");
+    } else {
+      System.out.println("Small pieces");
+    }
+  }
+}
+--- choices
+( ) An error, because of a division by 0
+:: Java never gets to the division. The left side of `||` is already true, so the answer is certain.
+(x) Plenty of cake
+( ) Small pieces
+:: `guests == 0` is true, and one true side is enough for `||`.
+( ) Plenty of cake
+Small pieces
+:: Of an `if` and its `else`, exactly one block runs.
+--- explain
+Java looks at the left side first. `guests == 0` is true, so the whole `||` is true, and `slices / guests` is never worked out. If you swapped the two sides, the program would stop with an error.
+
+=== exercise java-b07-x
+title: Is the shop open?
+--- prompt
+Read two whole numbers: the day (1 is Monday, 7 is Sunday) and the hour (0 to 23). Print `Open` or `Closed`.
+
+- Monday to Friday: open from 9 until 18
+- Saturday: open from 10 until 14
+- Sunday: closed
+
+At 9 the shop is already open on a Monday. At 18 it is closed.
+--- starter
+import java.util.Scanner;
+
+public class Main {
+  public static void main(String[] args) {
+    Scanner in = new Scanner(System.in);
+    int day = in.nextInt();
+    int hour = in.nextInt();
+    boolean open = false;
+
+    // Set open to true or false for this day and hour
+
+    if (open) {
+      System.out.println("Open");
+    } else {
+      System.out.println("Closed");
+    }
+  }
+}
+--- hint
+Let a `switch` on `day` choose the opening hours. Saturday and Sunday need a `case` each, and all other days can share `default`.
+--- hint
+A comparison is a value too, so you can store it: `open = hour >= 10 && hour < 14;`. Do not forget the `break`.
+--- solution
+import java.util.Scanner;
+
+public class Main {
+  public static void main(String[] args) {
+    Scanner in = new Scanner(System.in);
+    int day = in.nextInt();
+    int hour = in.nextInt();
+    boolean open = false;
+
+    switch (day) {
+      case 6:
+        open = hour >= 10 && hour < 14;
+        break;
+      case 7:
+        open = false;
+        break;
+      default:
+        open = hour >= 9 && hour < 18;
+    }
+
+    if (open) {
+      System.out.println("Open");
+    } else {
+      System.out.println("Closed");
+    }
+  }
+}
+--- tests
+@ Wednesday at 9: opens right now
+< 3
+< 9
+=> Open
+@ Friday at 18: closes right now
+< 5
+< 18
+=> Closed
+@ Saturday at 9: too early
+< 6
+< 9
+=> Closed
+@ Saturday at 13: the last hour
+< 6
+< 13
+=> Open
+@ Sunday at noon
+< 7
+< 12
+=> Closed
+--- explain
+"From 9 until 18" is `hour >= 9 && hour < 18`. The start is included and the end is not. If you forget the `break` after Saturday, Sunday's `open = false` runs as well, and the shop never opens on a Saturday.
+
+=== lesson java-b08
+title: Repeating with while
+level: beginner
+topic: Loops
+minutes: 9
+summary: Repeat code until a condition changes, and stop at the right moment.
+--- explain
+A **loop** repeats code. `while` repeats its block as long as the condition is true:
+
+```
+int left = 3;
+while (left > 0) {
+  System.out.println(left);
+  left = left - 1;
+}
+System.out.println("Go!");
+```
+```output
+3
+2
+1
+Go!
+```
+
+Java checks the condition **before** every round. If it is false at the start, the block never runs. Something in the block must bring the condition closer to false. Here that is `left = left - 1`. Otherwise the loop never ends.
+
+There are short forms for changing a variable:
+
+- `total += 5;` means `total = total + 5;`. You can do the same with `-=`, `*=` and `/=`.
+- `count++;` adds 1, and `count--;` takes 1 away.
+
+`do` with `while` at the end checks **after** every round. So the block always runs at least once, even though this condition is false from the start:
+
+```
+int tries = 0;
+do {
+  System.out.println("One try is free");
+} while (tries > 0);
+```
+```output
+One try is free
+```
+
+`break` leaves a loop at once, no matter what the condition says. Java goes on with the first line after the loop.
+--- example
+public class Main {
+  public static void main(String[] args) {
+    int saved = 40;
+    int weeks = 0;
+    while (saved < 100) {
+      saved += 25;
+      weeks++;
+      System.out.println("Now: " + saved);
+    }
+    System.out.println("Weeks: " + weeks);
+  }
+}
+--- output
+Now: 65
+Now: 90
+Now: 115
+Weeks: 3
+--- mistakes
+**A loop that never ends.** If you forget `left = left - 1`, `left` stays 3 and the program prints 3 forever. Press **Stop**. Then look for the line that should make the condition false one day.
+
+**A semicolon after the condition.** `while (left > 0);` repeats nothing at all, again and again. The program hangs without printing anything.
+
+**Stepping over the end.** This loop would never stop if it said `n != 10`, because `n` goes from 8 straight to 12. With `<` it ends:
+
+```
+int n = 0;
+while (n < 10) {
+  n += 4;
+}
+System.out.println(n);
+```
+```output
+12
+```
+
+=== quiz java-b08-q1
+type: output
+--- prompt
+What does this program print?
+--- code
+public class Main {
+  public static void main(String[] args) {
+    int n = 1;
+    while (n < 20) {
+      n = n * 3;
+    }
+    System.out.println(n);
+  }
+}
+--- choices
+( ) 9
+:: 9 is still less than 20, so Java starts one more round.
+( ) 20
+:: The loop does not stop at the 20 itself. Java only looks at `n` between two rounds, and `n` is never 20.
+( ) 81
+:: When `n` is 27, the condition is false. There is no further round.
+(x) 27
+--- explain
+`n` goes through 1, 3, 9 and 27. Before every round Java asks if `n` is less than 20. For 9 the answer is yes, so `n` becomes 27. For 27 the answer is no, and the loop ends. After a loop, the variable has the first value that did **not** pass the check.
+
+=== quiz java-b08-q2
+type: output
+--- prompt
+What does this program print?
+--- code
+public class Main {
+  public static void main(String[] args) {
+    int tickets = 0;
+    do {
+      System.out.println("Sold one");
+      tickets--;
+    } while (tickets > 0);
+    System.out.println(tickets);
+  }
+}
+--- choices
+( ) 0
+:: This is what a normal `while` loop would do, because it checks first. `do` runs its block once before the first check.
+(x) Sold one
+-1
+( ) Sold one
+0
+:: The block contains `tickets--` too, so the first round also changes the number.
+( ) Sold one
+Sold one
+-2
+:: After the first round `tickets` is -1. That is not greater than 0, so there is no second round.
+--- explain
+The check comes at the end, so the block runs once although there are no tickets. It prints a line and takes 1 away from 0. This is why `do` fits only when the first round is always right. Here a normal `while` would be the better choice.
+
+=== quiz java-b08-q3
+type: blank
+--- prompt
+This program looks for the first number after 47 that 7 divides without a remainder. Fill in the blank so that the loop ends there.
+--- code
+public class Main {
+  public static void main(String[] args) {
+    int n = 47;
+    while (true) {
+      n++;
+      if (n % 7 == 0) {
+        ____;
+      }
+    }
+    System.out.println(n);
+  }
+}
+--- accept
+break
+--- output
+49
+--- wrong
+return
+:: `return` would leave the whole program, not only the loop. Java notices that the last line could never run and does not compile this.
+continue
+:: `continue` starts the next round instead of leaving the loop. This loop would never end. Java notices that and does not compile the program.
+stop
+:: Java has no word `stop` for this.
+exit
+:: Java has no such word for leaving a loop.
+--- explain
+`while (true)` has no end of its own, so the loop needs a `break`. As soon as `n` is 49, Java leaves the loop and goes on with the `println` below it.
+
+=== exercise java-b08-x
+title: Count the digits
+--- prompt
+Read a whole number, 0 or larger, and print how many digits it has. For 2048 the program prints 4. For 0 it prints 1.
+
+Work with the number itself. Dividing a whole number by 10 removes its last digit: 2048 / 10 is 204.
+--- starter
+import java.util.Scanner;
+
+public class Main {
+  public static void main(String[] args) {
+    Scanner in = new Scanner(System.in);
+    int n = in.nextInt();
+    int digits = 0;
+
+    // Remove one digit per round and count the rounds
+
+    System.out.println(digits);
+  }
+}
+--- hint
+Divide `n` by 10 again and again until it is 0. Every round is one digit. Does your loop also give 1 for the number 0?
+--- hint
+0 needs one round too, so the check has to come at the end: `do { ... } while (n > 0);`
+--- solution
+import java.util.Scanner;
+
+public class Main {
+  public static void main(String[] args) {
+    Scanner in = new Scanner(System.in);
+    int n = in.nextInt();
+    int digits = 0;
+
+    do {
+      n /= 10;
+      digits++;
+    } while (n > 0);
+
+    System.out.println(digits);
+  }
+}
+--- tests
+@ A number with four digits
+< 2048
+=> 4
+@ A single digit
+< 7
+=> 1
+@ Zero has one digit
+< 0
+=> 1
+@ Zeros in the middle and at the end count too
+< 1005000
+=> 7
+--- explain
+A normal `while (n > 0)` works for every number except 0, because then it never starts. `do` runs the block once before it checks, and that gives the right answer for 0 as well.

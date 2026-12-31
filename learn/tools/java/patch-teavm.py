@@ -309,6 +309,19 @@ lib('util/stream/TCollectors.java',
 lib('lang/TDefaultUncaughtExceptionHandler.java',
     ('        e.printStackTrace();', '        System.err.print("Exception in thread \\"" + t.getName() + "\\" ");\n        e.printStackTrace();'))
 
+# ---- Where an exception happened. LineTracker.java keeps these two fields up to date inside the learner's code.
+lib('lang/TThrowable.java',
+    ('    private LazyStackSupplier lazyStackTrace;', '    private LazyStackSupplier lazyStackTrace;\n    public static int codeLine;\n    public static String codeWhere;'),
+    ('            lazyStackTrace = takeWasmGCStack(JSString.valueOf(getClass().getName()));', '''            var where = codeWhere;
+            if (where == null || codeLine == 0) {
+                stackTrace = new TStackTraceElement[0];
+            } else {
+                int bracket = where.lastIndexOf('(');
+                int dot = where.lastIndexOf('.', bracket);
+                stackTrace = new TStackTraceElement[] { new TStackTraceElement(where.substring(0, dot),
+                        where.substring(dot + 1, bracket), where.substring(bracket + 1), codeLine) };
+            }'''))
+
 # ---- printf and String.format
 lib('util/TIllegalFormatConversionException.java',
     ('super("Can\'t format argument of " + argumentClass + " using " + conversion + " conversion");', 'super(conversion + " != " + argumentClass.getName());'))
