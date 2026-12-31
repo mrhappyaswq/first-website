@@ -5,4 +5,4 @@ It lives entirely in `/learn` and needs only static hosting (GitHub Pages works)
 
 ## Status
 
-Stage 1 is done: app shell, editor and offline Python. See the bottom for what comes next.
+Stages 1 and 2 are done: app shell, editor, offline Python, Java, C and C++, and Rust through the Rust Playground.

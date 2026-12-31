@@ -24,5 +24,83 @@
     "sha256": "2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28"
    }
   ]
+ },
+ "java": {
+  "version": "25-0.17.0-1",
+  "size": 4555886,
+  "files": [
+   {
+    "path": "java/compiler.wasm.gz",
+    "size": 1879439,
+    "sha256": "1f5582d53d42fd8eeb364c8e3b2893c69c4c24f9e54202c5343152e17cf5c2e8"
+   },
+   {
+    "path": "java/compiler.wasm-runtime.js",
+    "size": 17549,
+    "sha256": "82975b5e1ee8b97e563974b7906578892a12b1d6c9d7666b93e808884c7ecf91"
+   },
+   {
+    "path": "java/compile-classlib-teavm.bin",
+    "size": 216761,
+    "sha256": "5fc7aaeb0a3dee16c2021d940bca42787875560e64bed8da1b485d1eb56e2ae1"
+   },
+   {
+    "path": "java/runtime-classlib-teavm.bin",
+    "size": 2409756,
+    "sha256": "2a7f59f3a139203e5d554be51eafaf9310dfa5509b1ad2ee9ec17a8cfaddf58b"
+   },
+   {
+    "path": "java/extras.jar",
+    "size": 32381,
+    "sha256": "1ba84de0a89e9dc6b87d7d3a2eb28188e75f516ae6185dad356f6b060a9fea61"
+   }
+  ]
+ },
+ "clang": {
+  "version": "22.1.6-13",
+  "size": 23524654,
+  "files": [
+   {
+    "path": "clang/clang.js",
+    "size": 252751,
+    "sha256": "8c0fb832c0fe52a505987e79578fee7c66f356f54a6c16833aaaebe2f75c1cea"
+   },
+   {
+    "path": "clang/llvm.core.wasm.gz",
+    "size": 22646446,
+    "sha256": "efac9c5290cf815f8268cf1dc79ab27191029d74c2852c20f8bf15b0c15fbd53"
+   },
+   {
+    "path": "clang/llvm.core2.wasm",
+    "size": 37626,
+    "sha256": "960c326eb9b5db7aedbc169540421587a2d3f3ff987e93d6ad5b4da43430ffd4"
+   },
+   {
+    "path": "clang/llvm.core3.wasm",
+    "size": 5458,
+    "sha256": "63680c043192abac4700bbda6a78e4c19b139fa086b1e872d1c6915d37a428a8"
+   },
+   {
+    "path": "clang/llvm.core4.wasm",
+    "size": 787,
+    "sha256": "f544dc9cc46f88a0f22d1b839a4fb0853dce2d6e231d880bd19754c59a5a234d"
+   },
+   {
+    "path": "clang/c-files.bin.gz",
+    "size": 581586,
+    "sha256": "dcefe94ffbf7790c8f7b9a35a8269d7662627082a0e25b0cce919ae37a8b89d2"
+   }
+  ]
+ },
+ "cpp": {
+  "version": "22.1.6-13-eh1",
+  "size": 1544250,
+  "files": [
+   {
+    "path": "clang/cpp-files.bin.gz",
+    "size": 1544250,
+    "sha256": "b531d8cd0afcbca434c274af747c98c27bab746fccdd34e98cad98cd0302acdc"
+   }
+  ]
  }
 }

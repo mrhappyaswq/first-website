@@ -41,10 +41,10 @@ export async function openStore() {
 
 export function onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
+// Writes at most 250 ms after the first change, even while more changes keep coming.
 export function save(now = false) {
-  clearTimeout(timer);
-  const write = () => { if (db) store('kv', 'readwrite').put(structuredClone(state), 'state'); };
-  if (now) write(); else timer = setTimeout(write, 250);
+  const write = () => { clearTimeout(timer); timer = 0; if (db) store('kv', 'readwrite').put(structuredClone(state), 'state'); };
+  if (now) write(); else timer ||= setTimeout(write, 250);
   for (const fn of listeners) fn();
 }
 addEventListener('pagehide', () => save(true));

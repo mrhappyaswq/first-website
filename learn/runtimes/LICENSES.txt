@@ -1,0 +1,21 @@
+What is in this folder, where it comes from, and its licence
+============================================================
+
+python/   Pyodide 314.0.8 (npm package "pyodide"), MPL 2.0. https://github.com/pyodide/pyodide
+          Contains CPython 3.14 and its standard library, PSF licence. https://github.com/python/cpython
+          Unmodified, except that the WebAssembly file is compressed.
+
+clang/    @yowasp/clang 22.0.0-git20695-13 (Clang and LLD 22.1.6), ISC, and Apache 2.0 with LLVM exceptions.
+          https://github.com/YoWASP/clang and https://github.com/llvm/llvm-project
+          Includes wasi-libc (Apache 2.0, MIT and others). https://github.com/WebAssembly/wasi-libc
+          libc++, libc++abi and libunwind were rebuilt from LLVM 22.1.6 with exceptions turned on.
+          The build script and our own additions are in ../tools: build-cxx-runtime.mjs, pack-clang.mjs, cxx/.
+
+java/     teavm-javac, Apache 2.0. https://github.com/konsoletyper/teavm-javac
+          TeaVM 0.17.0, Apache 2.0. https://github.com/konsoletyper/teavm
+          Contains the Java compiler from OpenJDK 25 (jdk25u revision 6c48f4ed707bf0b15f9b6098de30db8aae6fa40f),
+          GPL version 2 with the Classpath Exception. Source: https://github.com/openjdk/jdk25u
+          Our patches to TeaVM's library and the extra classes are in ../tools/java, with the full build script.
+
+../lib/editor.js   CodeMirror 6 and Lezer, MIT. https://codemirror.net  Source of the bundle: ../tools/editor
+../fonts           Atkinson Hyperlegible Next and Mono, SIL Open Font License 1.1 (see ../fonts/LICENSE.txt)

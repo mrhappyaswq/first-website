@@ -1,8 +1,8 @@
 // Made by tools/build.mjs. Do not edit.
 const PRECACHE = {
- "version": "842dfa960b35",
+ "version": "31ac6a1abcc9",
  "files": {
-  "app.css": "f323aab91b6e8c46",
+  "app.css": "9095ca83836de7d1",
   "fonts/mono.woff2": "98129880b10eb55d",
   "fonts/next-italic.woff2": "efe1f190df02d577",
   "fonts/next.woff2": "0a86f2809c02d36f",
@@ -15,19 +15,24 @@ const PRECACHE = {
   "js/console.js": "597e77cbe6438e6b",
   "js/dom.js": "b122ab389f774d5e",
   "js/downloads.js": "082f31cf649d16bc",
-  "js/langs.js": "db5956a0ae9446b1",
-  "js/runner.js": "5adedab10e0bfd14",
+  "js/engines/rust.js": "376a96a30349c7cc",
+  "js/langs.js": "d5bb39c3213bb391",
+  "js/runner.js": "7e3b3579b4744a25",
   "js/snippets.js": "7448d7b41fa1ba82",
-  "js/store.js": "43d3afb9427027cb",
-  "js/views/code.js": "66616bf977c60125",
+  "js/store.js": "bd634a9322248913",
+  "js/views/code.js": "af64062f5cbee9bd",
   "js/views/download.js": "8e05a489a6ff4c66",
   "js/views/settings.js": "0321615b43aca1f9",
   "js/views/today.js": "3af49e6c8dc916a4",
+  "js/workers/clang.js": "11333e3fabce89f8",
+  "js/workers/exec.js": "4105feeb0b9b0c33",
+  "js/workers/java.js": "8e91e050da96f7c1",
   "js/workers/python.js": "dd5d09fd7752adaf",
   "js/workers/shared.js": "30c3ed7a8c7d13d2",
+  "js/workers/wasi.js": "39c2c40ae7c71b9b",
   "js/zip.js": "153ac23bdbc754a3",
   "lib/editor.js": "e4d6babd91356f2d",
   "manifest.webmanifest": "76630b6d84348618",
-  "runtimes/packs.json": "6f75b0fe3e8973e8"
+  "runtimes/packs.json": "34bb13579b18314c"
  }
 };

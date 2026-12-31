@@ -19,22 +19,32 @@ const KEYS = {
 
 let ui = null;            // built once, then kept so the editor remembers its place
 let file = null;          // the open file. file.scratch means it is a snippet that has not been edited yet
-let pending = 0;
+let pending = null;       // the file that still has to be saved, and its timer
 
 export const runnable = () => ORDER.filter(id => canRun(id) && LANGS[id].packs.every(packExists));
 
-async function keep(now = false) {
-  clearTimeout(pending);
-  const write = async () => {
-    if (file.scratch) { file.name = await files.freeName(file.name); delete file.scratch; drawHead(); }
-    file.updated = Date.now();
-    await files.put(file);
-    state.recent.file = file.id; save();
-  };
-  if (now) await write(); else pending = setTimeout(write, 350);
+// Saves at most 300 ms after a change, and at once when you switch files or leave the app.
+function keep() {
+  if (pending && pending.file !== file) flush();
+  pending ??= { file, timer: setTimeout(flush, 300) };
 }
+async function flush() {
+  const job = pending;
+  if (!job) return;
+  clearTimeout(job.timer); pending = null;
+  const f = job.file;
+  if (f.scratch) { delete f.scratch; f.name = await files.freeName(f.name); if (f === file) drawHead(); }
+  f.updated = Date.now();
+  if (f === file) state.recent.file = f.id;
+  await files.put(f);
+  save();
+}
+const saveNow = () => { keep(); return flush(); };
+addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
 function open(next) {
+  flush();
   if (isRunning()) stop();
   file = next;
   ui.editor.set(file.code, file.lang);
@@ -157,7 +167,7 @@ function menuSheet() {
     title: file.name, body: [h('ul', { class: 'menu' },
       item('Rename', async () => {
         const name = await askText({ title: 'Rename file', label: 'File name', value: file.name, check: badName(file.lang) });
-        if (name && name !== file.name) { file.name = await files.freeName(name); await keep(true); drawHead(); }
+        if (name && name !== file.name) { file.name = await files.freeName(name); await saveNow(); drawHead(); }
       }),
       item('Duplicate', async () => { const copy = files.make(await files.freeName(file.name), file.lang, file.code, { stdin: file.stdin }); await files.put(copy); open(copy); toast(`Opened ${copy.name}.`); }),
       item('Export file', () => giveFile(file.name, file.code)),
@@ -165,6 +175,7 @@ function menuSheet() {
       item('Comment or uncomment lines', () => ui.editor.command('comment')),
       item('Delete file', async () => {
         if (!await ask({ title: `Delete ${file.name}?`, text: 'This cannot be undone.', yes: 'Delete', danger: true })) return;
+        clearTimeout(pending?.timer); pending = null;
         await files.remove(file.id); open((await files.list())[0] ?? starter());
       }, 'danger')),
       h('div', { class: 'note' }, h('h3', {}, `${LANGS[file.lang].name} in this app`), h('ul', {}, LANGS[file.lang].notes.map(n => h('li', {}, n))))],
@@ -194,7 +205,7 @@ function build() {
     h('div', { class: 'panel' }, h('div', { class: 'panel-output' }, ui.console.el), h('div', { class: 'panel-input' }, ui.inputNote, ui.input)));
   dragToResize(ui.bar);
   const s = state.settings;
-  ui.editor = createEditor({ parent: ui.host, lang: 'python', wrap: s.wrap, suggest: s.suggest, onRun: toggleRun, onSave: () => keep(true).then(() => toast('Saved.')), onChange: text => { file.code = text; keep(); } });
+  ui.editor = createEditor({ parent: ui.host, lang: 'python', wrap: s.wrap, suggest: s.suggest, onRun: toggleRun, onSave: () => saveNow().then(() => toast('Saved.')), onChange: text => { file.code = text; keep(); } });
   addEventListener('settings', () => { ui.editor.setWrap(s.wrap); ui.editor.setSuggest(s.suggest); });
   addEventListener('keyboard', () => requestAnimationFrame(() => ui.editor.reveal()));
   drawRun(false);

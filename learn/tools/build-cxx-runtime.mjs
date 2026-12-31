@@ -5,6 +5,7 @@
 // clang, using WebAssembly exception handling (supported by Safari 15.2+).
 //
 // Usage: node build-cxx-runtime.mjs <yowasp-package-dir> <llvm-project-dir> <out-dir>
+// It also builds cxx/ubcheck.c, which explains undefined behavior in plain words.
 //   <llvm-project-dir> must be a checkout of the tag that `clang --version` reports (see NOTES.md).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -58,8 +59,12 @@ if (isMainThread) {
     args: ['clang', '-std=c17', ...OPT, ...EH, '-w', '-I', 'libunwind/include', '-I', 'libunwind/src',
       '-D_LIBUNWIND_IS_NATIVE_ONLY', '-D_LIBUNWIND_HAS_NO_THREADS', '-D_LIBUNWIND_HIDE_SYMBOLS', '-c', 'libunwind/src/Unwind-wasm.c'],
   });
+  jobs.push({ lib: 'unwind', obj: 'cpp_exception.o', args: ['clang', ...EH, '-c', '__cpp_exception.S'] });       // the tag that C++ throws
+  jobs.push({ lib: 'ubcheck', obj: 'ubcheck.o', args: ['clang', '-std=c17', ...OPT, '-Wall', '-c', 'ubcheck.c'] });
+  jobs.push({ lib: 'unwind', obj: 'main_wrap.o', args: ['clang++', '-std=c++20', ...OPT, ...EH, '-c', 'main_wrap.cpp'] });
+  jobs.find(j => j.obj === 'cxx_verbose_abort.o').args.splice(-1, 1, 'verbose_abort.cpp');                       // our wording
   if (process.env.ONLY) jobs.splice(0, jobs.length, ...jobs.filter(j => j.obj.match(process.env.ONLY)));
-  const objs = { 'c++': {}, 'c++abi': {}, unwind: {} };
+  const objs = { 'c++': {}, 'c++abi': {}, unwind: {}, ubcheck: {} };
   const failed = [];
   let next = 0, done = 0;
   await Promise.all(Array.from({ length: Math.min(os.cpus().length, 4) }, () => new Promise((resolve, reject) => {
@@ -75,6 +80,7 @@ if (isMainThread) {
     w.on('error', reject);
   })));
   if (failed.length) { console.error('failed:', failed.join(' ')); process.exit(1); }
+  for (const lib of Object.keys(objs)) if (!Object.keys(objs[lib]).length) delete objs[lib];
   const { runLLVM } = await import(path.resolve(pkg, 'gen/bundle.js'));
   fs.mkdirSync(out, { recursive: true });
   for (const [lib, files] of Object.entries(objs)) {
@@ -91,6 +97,10 @@ if (isMainThread) {
     libunwind: { src: readTree(path.join(workerData.llvm, 'libunwind/src')), include: readTree(path.join(workerData.llvm, 'libunwind/include')) },
     libc: { shared: readTree(path.join(workerData.llvm, 'libc/shared')), src: readTree(path.join(workerData.llvm, 'libc/src')),
       include: readTree(path.join(workerData.llvm, 'libc/include')), hdr: readTree(path.join(workerData.llvm, 'libc/hdr')) },
+    '__cpp_exception.S': new Uint8Array(fs.readFileSync(path.join(workerData.llvm, 'compiler-rt/lib/builtins/wasm/__cpp_exception.S'))),
+    'ubcheck.c': new Uint8Array(fs.readFileSync(new URL('cxx/ubcheck.c', import.meta.url))),
+    'main_wrap.cpp': new Uint8Array(fs.readFileSync(new URL('cxx/main_wrap.cpp', import.meta.url))),
+    'verbose_abort.cpp': new Uint8Array(fs.readFileSync(new URL('cxx/verbose_abort.cpp', import.meta.url))),
   };
   // Two small source fixes: WASI has no copy_file_range(), and the compiler's virtual files cannot resolve "../".
   const edit = (dir, name, fn) => { dir[name] = new TextEncoder().encode(fn(new TextDecoder().decode(dir[name]))); };
