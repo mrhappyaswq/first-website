@@ -1,0 +1,1375 @@
+# beginner How interviews work, how to trace code by hand, and how to talk about speed.
+== process What happens in a coding interview
+You usually get 30 to 45 minutes, one or two problems and a shared editor. The interviewer wants to see how you think, so a good conversation counts for as much as working code.
+
+### Six steps that fit almost any problem
+
+1. **Repeat the problem** in your own words.
+2. **Ask about the input.** Can it be empty? Sorted? Are there duplicates or negative numbers? How big does it get?
+3. **Work through an example** by hand, including an awkward one.
+4. **Say the simple solution first**, with its cost. Then look for a better one.
+5. **Agree on the plan, then write it.** Keep talking while you type.
+6. **Test it** by tracing your example line by line. Then name the time and memory it takes.
+
+Here’s how that looks for “find two numbers that add up to a target”:
+
+- “So I get a list and a target, and return the positions of two different items?”
+- “Could there be several answers? Can I use the same item twice?”
+- “Checking every pair works, and takes n² steps.”
+- “If I remember the numbers I’ve passed in a dictionary, one pass is enough.”
+
+```py
+def two_sum(nums, target):
+    seen = {}
+    for i, n in enumerate(nums):
+        if target - n in seen:
+            return [seen[target - n], i]
+        seen[n] = i
+    return None
+
+print(two_sum([4, 9, 2, 7], 11))
+```
+```out
+[1, 2]
+```
+
+### When you’re stuck
+
+- Say what you’re thinking, even when it doesn’t work yet.
+- Solve a smaller or simpler version.
+- Ask yourself what work is being repeated, and what you could remember instead.
+- Go through the usual tools: sort it, use a dictionary, two pointers, a stack, a heap, recursion.
+
+A hint isn’t a failure. Take it, say how it changes your plan, and go on.
+
+### Language
+
+Use the one you know best, unless the job asks for another. This course uses Python because it reads almost like plain English. The coding challenges under Practice can be solved in all five languages.
+
+? What should you do first with a new problem?
+- Start typing
+= Make sure you’ve understood it, with questions and an example
+- Name the best algorithm
+> Solving the wrong problem is the most common way to fail. Two minutes of questions prevents it.
+
+! Two numbers
+Return the positions of two different items that add up to `target`, or `None`. Use one pass.
+```start
+def find_pair(nums, target):
+    return None
+```
+```test
+find_pair([4, 9, 2, 7], 11) => [1, 2]
+find_pair([3, 3], 6) => [0, 1]
+find_pair([5], 10) => None
+```
+```solution
+def find_pair(nums, target):
+    seen = {}
+    for i, n in enumerate(nums):
+        if target - n in seen:
+            return [seen[target - n], i]
+        seen[n] = i
+    return None
+```
+
+== dry-run Doing a dry run
+Many interviews ask “what does this print?”. The trick is not to guess from how the code looks. Be the computer: go line by line and write down every change.
+
+```py
+x = [1, 2, 3]
+total = 0
+for i in range(len(x)):
+    total += x[i]
+    x[i] = total
+print(x, total)
+```
+```out
+[1, 3, 6] 6
+```
+
+Make a small table with one column per variable and one row per round:
+
+| i | x[i] before | total | x after |
+| 0 | 1 | 1 | [1, 2, 3] |
+| 1 | 2 | 3 | [1, 3, 3] |
+| 2 | 3 | 6 | [1, 3, 6] |
+
+### What to look for
+
+These questions nearly always turn on one of a few things. Check them in this order.
+
+- **Copy or reference?** After `b = a`, is there one list or two?
+- **When does it run?** Default arguments, generators and closures run at surprising times.
+- **Ends of ranges.** Is the last number included?
+- **Types.** Is `/` a whole-number division? Is `+` adding or joining?
+- **Order.** Left to right, `and` and `or` stopping early, `i++` against `++i`.
+- **Scope.** Which `x` is meant here?
+- **Does it even run?** “It doesn’t compile” and “it throws” are fair answers.
+
+```py
+a = [[]] * 2
+a[0].append(1)
+b = a[0] is a[1]
+print(a, b)
+```
+```out
+[[1], [1]] True
+```
+
+That one is about references: `* 2` repeats the same inner list.
+
+### Answer out loud
+
+Say the output, then the rule behind it: “It prints `[[1], [1]]`, because multiplying a list copies references, not the inner lists.” The rule is what they want to hear. If you aren’t sure, say which two answers you’re torn between and what decides it.
+
+? You trace a loop and run out of room in your head. What helps most?
+- Reading the code again faster
+= Writing a row of values for each round
+- Starting from the last line
+> Paper doesn’t forget. In an online interview, write the table as comments in the editor.
+
+! Trace it
+Without running it, work out what this loop leaves in `n` when it starts at 10: while `n` is above 1, halve it if it’s even, otherwise subtract 1. Count the rounds and return that number.
+```start
+def rounds():
+    return 0
+```
+```test
+rounds() => 4
+```
+```solution
+def rounds():
+    # 10 -> 5 -> 4 -> 2 -> 1
+    return 4
+```
+
+== big-o How fast is it? Big O
+Big O says how the work grows when the input grows. It ignores constant factors and smaller terms: 3n + 50 steps is O(n).
+
+| Name | n = 1,000 | Typical code |
+| O(1) | 1 | get by index, look up a key |
+| O(log n) | 10 | halve the range each time |
+| O(n) | 1,000 | one loop |
+| O(n log n) | 10,000 | sorting |
+| O(n²) | 1,000,000 | a loop in a loop |
+| O(2ⁿ) | hopeless | every subset |
+
+### Working it out
+
+- Steps after one another: add, and keep the largest.
+- A loop inside a loop: multiply.
+- Halving each time: log n.
+- Recursion: number of calls times the work in each.
+
+```py
+def count_steps(n):
+    steps = 0
+    i = n
+    while i > 1:
+        i //= 2
+        steps += 1
+    return steps
+
+print(count_steps(1000), count_steps(1000000))
+```
+```out
+9 19
+```
+
+A thousand times more input costs ten more steps. That’s O(log n).
+
+### Hidden loops
+
+Some innocent lines do a lot of work.
+
+```py
+def has_duplicates(items):
+    seen = []
+    for x in items:
+        if x in seen:
+            return True
+        seen.append(x)
+    return False
+
+print(has_duplicates([3, 1, 3]))
+```
+```out
+True
+```
+
+`x in seen` searches the whole list, so this is O(n²). With `seen = set()` and `add`, it’s O(n). Slicing, `insert(0, x)`, `pop(0)` and joining strings with `+=` are hidden loops too.
+
+### Memory counts as well
+
+The set makes it faster and uses O(n) extra memory. Interviewers like to hear that trade. Recursion uses memory too: one stack frame per level.
+
+### Worst, average, amortised
+
+A dictionary lookup is O(1) on average and O(n) in the worst case. Adding to the end of a list is O(1) *amortised*: now and then it has to copy everything, but spread over all the calls it’s constant.
+
+### What size allows what
+
+About 10⁸ simple steps per second is a fair guess in C++, and 10⁷ in Python. So with n = 100,000, O(n²) is too slow, and you need O(n log n) or better. The size limits in a problem tell you what they’re after.
+
+? Two loops, one after the other, each over n items. What’s the cost?
+= O(n)
+- O(n²)
+- O(2n)
+> They add up to 2n, and constants are dropped. Only nested loops multiply.
+
+? What does sorting first and then one pass cost?
+- O(n²)
+= O(n log n)
+- O(n)
+> n log n + n, and the larger term wins.
+
+! Make it linear
+Return the first character that appears only once, or `None`. Searching the whole text again for every character would be O(n²), so find a way that’s O(n).
+```start
+def first_unique(s):
+    return None
+```
+```test
+first_unique("aabcb") => 'c'
+first_unique("aabb") => None
+first_unique("z") => 'z'
+```
+```solution
+def first_unique(s):
+    count = {}
+    for c in s:
+        count[c] = count.get(c, 0) + 1
+    for c in s:
+        if count[c] == 1:
+            return c
+    return None
+```
+
+# intermediate The patterns behind most interview problems.
+== hash-maps Remember it: dictionaries and sets
+When a problem says “seen before”, “count”, “group” or “find the match for”, think of a dictionary. It trades memory for speed: you look something up instead of searching again.
+
+### Counting
+
+```py
+def is_anagram(a, b):
+    if len(a) != len(b):
+        return False
+    count = {}
+    for c in a:
+        count[c] = count.get(c, 0) + 1
+    for c in b:
+        if count.get(c, 0) == 0:
+            return False
+        count[c] -= 1
+    return True
+
+print(is_anagram("listen", "silent"))
+```
+```out
+True
+```
+
+### Grouping by a key
+
+Find something that’s the same for everything in a group, and use it as the key. Anagrams have the same sorted letters.
+
+```py
+def group(words):
+    groups = {}
+    for w in words:
+        key = "".join(sorted(w))
+        groups.setdefault(key, []).append(w)
+    return list(groups.values())
+
+print(group(["tea", "tan", "eat", "nat"]))
+```
+```out
+[['tea', 'eat'], ['tan', 'nat']]
+```
+
+### Running totals
+
+To find a stretch of a list that adds up to `k`, remember how often each running total has come up. If the total so far is 12 and `k` is 5, then every earlier total of 7 marks the start of a match.
+
+```py
+def count_sums(nums, k):
+    seen = {0: 1}
+    total = found = 0
+    for n in nums:
+        total += n
+        found += seen.get(total - k, 0)
+        seen[total] = seen.get(total, 0) + 1
+    return found
+
+print(count_sums([1, 2, 3, -3, 3], 3))
+```
+```out
+5
+```
+
+The matches are `[1, 2]`, `[3]`, `[3, -3, 3]`, the last `[3]`, and `[1, 2, 3, -3]`. Trying all of them by hand would take n² steps.
+
+### What can be a key?
+
+Something that doesn’t change: numbers, text, tuples. In Java and C++, your own types need proper equality and a hash.
+
+? Why does `seen` start with `{0: 1}`?
+- To avoid an empty dictionary
+= So that stretches starting at the first item are counted
+- It’s the number of items
+> A total of 0 exists before anything has been added.
+
+! Longest run
+Return the length of the longest run of consecutive numbers, in any order in the list. `[100, 4, 200, 1, 3, 2]` has 1, 2, 3, 4. Do it in O(n).
+```start
+def longest_run(nums):
+    return 0
+```
+```test
+longest_run([100, 4, 200, 1, 3, 2]) => 4
+longest_run([]) => 0
+longest_run([5, 5, 6]) => 2
+```
+```solution
+def longest_run(nums):
+    s = set(nums)
+    best = 0
+    for n in s:
+        if n - 1 not in s:
+            end = n
+            while end + 1 in s:
+                end += 1
+            best = max(best, end - n + 1)
+    return best
+```
+
+== two-pointers Two pointers and sliding windows
+Instead of trying every pair, move two positions through the data in a clever way. That turns O(n²) into O(n).
+
+### From both ends
+
+In a sorted list, if the sum is too small, move the left end up. If it’s too big, move the right end down.
+
+```py
+def pair_sorted(nums, target):
+    i, j = 0, len(nums) - 1
+    while i < j:
+        s = nums[i] + nums[j]
+        if s == target:
+            return [nums[i], nums[j]]
+        if s < target:
+            i += 1
+        else:
+            j -= 1
+    return None
+
+print(pair_sorted([1, 3, 4, 8, 11], 12))
+```
+```out
+[1, 11]
+```
+
+Each step rules out one item for good, so there are at most n steps.
+
+### Slow and fast
+
+One pointer reads, the other marks where to write. This removes items in place.
+
+```py
+def remove_zeros(nums):
+    write = 0
+    for n in nums:
+        if n != 0:
+            nums[write] = n
+            write += 1
+    return nums[:write]
+
+print(remove_zeros([0, 5, 0, 7, 9]))
+```
+```out
+[5, 7, 9]
+```
+
+In a linked list, a fast pointer that moves two steps at a time finds the middle, and meets the slow one if there’s a loop.
+
+### Sliding window
+
+For “the longest or shortest stretch where…”, keep a window. Grow it on the right, and shrink it on the left whenever it breaks the rule.
+
+```py
+def longest_unique(s):
+    seen = set()
+    left = best = 0
+    for right, c in enumerate(s):
+        while c in seen:
+            seen.remove(s[left])
+            left += 1
+        seen.add(c)
+        best = max(best, right - left + 1)
+    return best
+
+print(longest_unique("abcabcbb"))
+```
+```out
+3
+```
+
+There’s a loop in a loop, but `left` only ever moves forward, so both together take at most 2n steps.
+
+### When does it fit?
+
+- Sorted data and pairs: two ends.
+- Change a list in place: slow and fast.
+- A connected stretch of a list or text: sliding window. It needs a rule that gets worse as the window grows and better as it shrinks.
+
+? A sliding window has a `while` inside a `for`. Why isn’t that O(n²)?
+- Python optimises it
+= The left end moves at most n times in total
+- The inner loop runs once
+> Count the total movement of each pointer, not the nesting.
+
+! Best days
+Return the largest sum of `k` days in a row. Don’t add up each window from scratch.
+```start
+def best_sum(nums, k):
+    return 0
+```
+```test
+best_sum([2, 1, 5, 1, 3, 2], 3) => 9
+best_sum([4], 1) => 4
+best_sum([-1, -2, -3], 2) => -3
+```
+```solution
+def best_sum(nums, k):
+    window = best = sum(nums[:k])
+    for i in range(k, len(nums)):
+        window += nums[i] - nums[i - k]
+        best = max(best, window)
+    return best
+```
+
+== stacks Stacks, queues and heaps
+### Stack: last in, first out
+
+Use one when the most recent open thing has to be closed first: brackets, undo, nested calls.
+
+```py
+def balanced(s):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for c in s:
+        if c in "([{":
+            stack.append(c)
+        elif c in pairs:
+            if not stack or stack.pop() != pairs[c]:
+                return False
+    return not stack
+
+print(balanced("{[()]}"), balanced("(]"), balanced("("))
+```
+```out
+True False False
+```
+
+The last line matters: anything left open means it isn’t balanced.
+
+### Monotonic stack
+
+For “the next larger item”, keep a stack of items still waiting for an answer. A new, larger item answers all the smaller ones at once.
+
+```py
+def next_warmer(temps):
+    wait = [0] * len(temps)
+    stack = []
+    for i, t in enumerate(temps):
+        while stack and temps[stack[-1]] < t:
+            j = stack.pop()
+            wait[j] = i - j
+        stack.append(i)
+    return wait
+
+print(next_warmer([20, 18, 19, 25, 21]))
+```
+```out
+[3, 1, 1, 0, 0]
+```
+
+Every position is pushed once and popped at most once, so it’s O(n).
+
+### Queue: first in, first out
+
+Use one to handle things in the order they arrived, such as the breadth-first search you’ll see with graphs. In Python that’s `collections.deque`.
+
+### Heap: always the smallest next
+
+A heap gives you the smallest item in one step, and adds or removes in log n. It’s the tool for “the k largest”, “merge sorted lists” and “what’s next?”.
+
+```py
+import heapq
+
+def k_largest(nums, k):
+    heap = []
+    for n in nums:
+        heapq.heappush(heap, n)
+        if len(heap) > k:
+            heapq.heappop(heap)
+    return sorted(heap, reverse=True)
+
+print(k_largest([5, 1, 9, 7, 3], 2))
+```
+```out
+[9, 7]
+```
+
+The heap never holds more than `k` items, so this is O(n log k), and it works on data too big to sort. Python’s heap is smallest-first. For the largest first, store negative numbers.
+
+? Which structure fits “undo the last action”?
+= A stack
+- A queue
+- A heap
+> The last thing done is the first to be undone.
+
+! Simplify a path
+Turn `/a/./b/../c` into `/a/c`. A dot means “here”, two dots mean “up one level”.
+```start
+def simplify(path):
+    return path
+```
+```test
+simplify("/a/./b/../c") => '/a/c'
+simplify("/../x//y/") => '/x/y'
+simplify("/") => '/'
+```
+```solution
+def simplify(path):
+    stack = []
+    for part in path.split("/"):
+        if part == "..":
+            if stack:
+                stack.pop()
+        elif part and part != ".":
+            stack.append(part)
+    return "/" + "/".join(stack)
+```
+
+== binary-search Binary search
+When data is sorted, look in the middle and throw away the half that can’t contain the answer. A million items take 20 steps.
+
+```py
+def search(nums, target):
+    lo, hi = 0, len(nums) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+
+print(search([1, 3, 5, 8, 9], 8))
+```
+```out
+3
+```
+
+### The details people get wrong
+
+- `lo <= hi` and not `<`, when `hi` is a position you still have to check.
+- `mid + 1` and `mid - 1`. Plain `mid` can loop forever.
+- In C, C++ and Java, `(lo + hi) / 2` can overflow. Write `lo + (hi - lo) / 2`.
+
+### Find a boundary instead
+
+Most interview versions don’t look for a value. They look for the first position where something becomes true. One template covers them all:
+
+```py
+def first_true(lo, hi, ok):
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if ok(mid):
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
+
+nums = [1, 3, 3, 3, 7]
+print(first_true(0, 5, lambda i: nums[i] >= 3))
+print(first_true(0, 5, lambda i: nums[i] > 3))
+```
+```out
+1
+4
+```
+
+The first call finds where the 3s begin, the second where they end. Here `hi` starts one past the last item, and is the answer if nothing is true.
+
+### Search the answer
+
+You can also search over possible answers, if “is x enough?” is easy to test and stays true once it’s true. What’s the smallest speed at which all the work gets done in time?
+
+```py
+def min_speed(piles, hours):
+    def enough(speed):
+        need = sum((p + speed - 1) // speed
+                   for p in piles)
+        return need <= hours
+    lo, hi = 1, max(piles)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if enough(mid):
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
+
+print(min_speed([3, 6, 7, 11], 8))
+```
+```out
+4
+```
+
+? Searching 1,000 sorted items takes about 10 steps. How many for 1,000,000?
+- 10,000
+- 100
+= 20
+> A million is a thousand times a thousand, so it’s ten steps plus ten steps.
+
+! Insert position
+Return the position where `x` belongs in the sorted list: the first item that’s at least `x`. Don’t use a loop over all items.
+```start
+def position(nums, x):
+    return 0
+```
+```test
+position([1, 3, 5, 6], 5) => 2
+position([1, 3, 5, 6], 2) => 1
+position([1, 3, 5, 6], 9) => 4
+position([], 1) => 0
+```
+```solution
+def position(nums, x):
+    lo, hi = 0, len(nums)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if nums[mid] >= x:
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
+```
+
+== recursion Recursion and backtracking
+A recursive function solves a problem by calling itself on a smaller one. It needs two parts: a case small enough to answer directly, and a step that gets closer to it.
+
+```py
+def power(x, n):
+    if n == 0:
+        return 1
+    half = power(x, n // 2)
+    return half * half * (x if n % 2 else 1)
+
+print(power(2, 10), power(3, 5))
+```
+```out
+1024 243
+```
+
+Halving `n` makes this O(log n). When you write recursion, trust that the smaller call works, and only think about how to use its result.
+
+### Backtracking: try, go on, undo
+
+To build every combination, make a choice, explore what follows, then take the choice back and try the next.
+
+```py
+def subsets(nums):
+    out, path = [], []
+    def go(i):
+        if i == len(nums):
+            out.append(path[:])
+            return
+        go(i + 1)
+        path.append(nums[i])
+        go(i + 1)
+        path.pop()
+    go(0)
+    return out
+
+print(subsets([1, 2]))
+```
+```out
+[[], [2], [1], [1, 2]]
+```
+
+`path[:]` saves a copy. Without it, every entry would be the same list, which ends up empty.
+
+### Permutations
+
+```py
+def permutations(s):
+    if len(s) <= 1:
+        return [s]
+    out = []
+    for i, c in enumerate(s):
+        rest = s[:i] + s[i + 1:]
+        for p in permutations(rest):
+            out.append(c + p)
+    return out
+
+print(permutations("abc"))
+```
+```out
+['abc', 'acb', 'bac', 'bca', 'cab', 'cba']
+```
+
+There are 2ⁿ subsets and n! permutations, so this only works for small inputs: about 20 and 10. Stop early when a path can’t lead anywhere. That’s called pruning, and it’s what makes problems such as n-queens or sudoku possible.
+
+### Recursion and memory
+
+Every open call uses stack space. Python stops at about 1,000 levels. Any recursion can be rewritten with a loop and a stack of your own.
+
+? What happens if a recursive function has no base case?
+- It returns None
+= It calls itself until the stack is full
+- It runs once
+> Python raises RecursionError, Java throws StackOverflowError, and C and C++ simply crash.
+
+! Combinations
+Return all ways to add up to `target` with the given numbers. Each can be used several times. Keep each way, and the list of ways, in the order of `nums`.
+```start
+def ways(nums, target):
+    return []
+```
+```test
+ways([2, 3], 6) => [[2, 2, 2], [3, 3]]
+ways([5], 3) => []
+ways([1, 2], 3) => [[1, 1, 1], [1, 2]]
+```
+```solution
+def ways(nums, target):
+    out, path = [], []
+    def go(i, left):
+        if left == 0:
+            out.append(path[:])
+            return
+        for j in range(i, len(nums)):
+            if nums[j] <= left:
+                path.append(nums[j])
+                go(j, left - nums[j])
+                path.pop()
+    go(0, target)
+    return out
+```
+
+# advanced Trees, graphs and dynamic programming.
+== trees Trees
+A binary tree node has a value and up to two children. Nearly every tree problem is a short recursion: ask both children, combine the answers.
+
+```py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def height(n):
+    if n is None:
+        return 0
+    return 1 + max(height(n.left), height(n.right))
+
+root = Node(5, Node(3, Node(1)), Node(8))
+print(height(root))
+```
+```out
+3
+```
+
+### Orders
+
+```py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def inorder(n):
+    if n is None:
+        return []
+    return inorder(n.left) + [n.val] + inorder(n.right)
+
+def preorder(n):
+    if n is None:
+        return []
+    return [n.val] + preorder(n.left) + preorder(n.right)
+
+root = Node(5, Node(3, Node(1)), Node(8))
+print(inorder(root), preorder(root))
+```
+```out
+[1, 3, 5, 8] [5, 3, 1, 8]
+```
+
+Inorder puts the node between its children, preorder first, postorder last. Level order goes row by row and uses a queue.
+
+### Binary search trees
+
+In a binary search tree (BST), everything on the left is smaller and everything on the right is larger. So inorder gives sorted values, and searching takes one path down. That’s log n if the tree is balanced, and n if it has degenerated into a line.
+
+The famous trap is checking whether a tree is a valid BST. Comparing each node only with its children isn’t enough. Pass the allowed range down:
+
+```py
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def valid(n, lo=float("-inf"), hi=float("inf")):
+    if n is None:
+        return True
+    if not lo < n.val < hi:
+        return False
+    return (valid(n.left, lo, n.val)
+            and valid(n.right, n.val, hi))
+
+bad = Node(5, Node(3, None, Node(9)), Node(8))
+print(valid(bad))
+```
+```out
+False
+```
+
+The 9 is right of 3, which is fine, but it’s in the left half of 5.
+
+### Carrying more than one answer
+
+Sometimes a child has to report one thing while you track another. For the longest path between any two nodes, each call returns its height and updates the best sum of two heights on the way.
+
+### Cost
+
+Visiting each node once is O(n) time. Memory is the height of the tree, for the open calls.
+
+? How do you get the values of a BST in sorted order?
+- Level order
+= Inorder
+- Preorder
+> Left, node, right visits them from smallest to largest.
+
+! Same on both sides
+Return whether a tree is a mirror image of itself.
+```start
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def symmetric(root):
+    return None
+```
+```test
+symmetric(Node(1, Node(2, Node(3)), Node(2, None, Node(3)))) => True
+symmetric(Node(1, Node(2, Node(3)), Node(2, Node(3)))) => False
+symmetric(None) => True
+```
+```solution
+class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def symmetric(root):
+    def same(a, b):
+        if a is None or b is None:
+            return a is b
+        return (a.val == b.val and same(a.left, b.right)
+                and same(a.right, b.left))
+    return root is None or same(root.left, root.right)
+```
+
+== graphs Graphs
+A graph is things (nodes) and connections (edges): cities and roads, tasks and what they depend on, the cells of a grid. Store it as a dictionary from each node to its neighbours.
+
+### Breadth first: nearest first
+
+Use a queue. It visits everything one step away, then two steps, and so on, so it finds the **shortest path** when all steps cost the same.
+
+```py
+from collections import deque
+
+def steps(graph, start, goal):
+    queue = deque([(start, 0)])
+    seen = {start}
+    while queue:
+        node, d = queue.popleft()
+        if node == goal:
+            return d
+        for n in graph[node]:
+            if n not in seen:
+                seen.add(n)
+                queue.append((n, d + 1))
+    return -1
+
+g = {"a": ["b", "c"], "b": ["d"],
+     "c": ["d"], "d": ["e"], "e": []}
+print(steps(g, "a", "e"))
+```
+```out
+3
+```
+
+Mark nodes as seen when you **add** them, not when you take them out. Otherwise they get added many times.
+
+### Depth first: as far as possible
+
+Use recursion or a stack. It’s good for “is there a path?”, counting groups and finding cycles. A grid is a graph too:
+
+```py
+def islands(grid):
+    rows, cols = len(grid), len(grid[0])
+    seen = set()
+    def sink(r, c):
+        if (r, c) in seen or not (
+                0 <= r < rows and 0 <= c < cols):
+            return
+        if grid[r][c] == "0":
+            return
+        seen.add((r, c))
+        for dr, dc in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+            sink(r + dr, c + dc)
+    count = 0
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == "1" and (r, c) not in seen:
+                sink(r, c)
+                count += 1
+    return count
+
+print(islands(["1100", "0100", "0011"]))
+```
+```out
+2
+```
+
+Both searches take O(nodes + edges).
+
+### Order with dependencies: topological sort
+
+Repeatedly take a task nothing else is waiting for. If some are left over at the end, they depend on each other in a circle.
+
+```py
+from collections import deque
+
+def order(n, needs):
+    after = [[] for _ in range(n)]
+    missing = [0] * n
+    for task, before in needs:
+        after[before].append(task)
+        missing[task] += 1
+    queue = deque(i for i in range(n) if not missing[i])
+    done = []
+    while queue:
+        t = queue.popleft()
+        done.append(t)
+        for x in after[t]:
+            missing[x] -= 1
+            if missing[x] == 0:
+                queue.append(x)
+    return done if len(done) == n else []
+
+print(order(4, [(1, 0), (2, 0), (3, 1), (3, 2)]))
+print(order(2, [(0, 1), (1, 0)]))
+```
+```out
+[0, 1, 2, 3]
+[]
+```
+
+### Different costs: Dijkstra
+
+If edges have different costs, replace the queue with a heap and always continue from the cheapest node reached so far. It takes O(E log V) and doesn’t work with negative costs.
+
+? Which search finds the fewest steps in an unweighted graph?
+= Breadth first
+- Depth first
+- Either
+> Depth first finds a path, but not necessarily the shortest.
+
+! Can you get there?
+Return whether there’s a path from `a` to `b`. The edges go both ways.
+```start
+def connected(edges, a, b):
+    return False
+```
+```test
+connected([(1, 2), (2, 3), (4, 5)], 1, 3) => True
+connected([(1, 2), (2, 3), (4, 5)], 1, 5) => False
+connected([], 7, 7) => True
+```
+```solution
+def connected(edges, a, b):
+    near = {}
+    for x, y in edges:
+        near.setdefault(x, []).append(y)
+        near.setdefault(y, []).append(x)
+    stack, seen = [a], {a}
+    while stack:
+        n = stack.pop()
+        if n == b:
+            return True
+        for m in near.get(n, []):
+            if m not in seen:
+                seen.add(m)
+                stack.append(m)
+    return False
+```
+
+== dynamic-programming Dynamic programming
+If a recursion keeps solving the same smaller problems, remember the answers. That’s all dynamic programming is.
+
+### From slow to fast
+
+How many ways are there to climb `n` stairs, taking one or two at a time? The last step was either one or two, so `ways(n) = ways(n - 1) + ways(n - 2)`.
+
+```py
+from functools import lru_cache
+
+@lru_cache(None)
+def ways(n):
+    if n <= 1:
+        return 1
+    return ways(n - 1) + ways(n - 2)
+
+print(ways(5), ways(50))
+```
+```out
+8 20365011074
+```
+
+Without the cache, `ways(50)` would take billions of calls. With it, 50.
+
+### Bottom up
+
+Start with the small answers and fill a table. There’s no recursion, and often you only need the last few entries.
+
+```py
+def ways(n):
+    a, b = 1, 1
+    for _ in range(n - 1):
+        a, b = b, a + b
+    return b
+
+print(ways(5))
+```
+```out
+8
+```
+
+### A recipe
+
+1. **State**: what do I need to know to describe a smaller problem? Here it’s the number of stairs.
+2. **Choice**: what can the last step be?
+3. **Rule**: combine the answers of the smaller problems.
+4. **Start**: the smallest cases.
+5. **Order**: make sure smaller answers are ready first.
+
+### Fewest coins
+
+State: an amount. Choice: which coin was last. Rule: one more than the best for the rest.
+
+```py
+def coins(amount, kinds):
+    best = [0] + [float("inf")] * amount
+    for a in range(1, amount + 1):
+        for c in kinds:
+            if c <= a:
+                best[a] = min(best[a], best[a - c] + 1)
+    return best[amount]
+
+print(coins(11, [1, 2, 5]), coins(3, [2]))
+```
+```out
+3 inf
+```
+
+Always taking the largest coin first (being greedy) fails for some sets: with coins 1, 3 and 4, the amount 6 takes two 3s, not 4 + 1 + 1.
+
+### Two dimensions
+
+To compare two texts, the state is a position in each. The longest common subsequence:
+
+```py
+def lcs(a, b):
+    t = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i, x in enumerate(a, 1):
+        for j, y in enumerate(b, 1):
+            if x == y:
+                t[i][j] = t[i - 1][j - 1] + 1
+            else:
+                t[i][j] = max(t[i - 1][j], t[i][j - 1])
+    return t[-1][-1]
+
+print(lcs("abcde", "ace"))
+```
+```out
+3
+```
+
+### How to spot it
+
+The question asks for a count, a minimum, a maximum or “is it possible”, and each choice leads to a smaller version of the same problem. In an interview, write the plain recursion first, then add the cache. That’s a complete answer, and you can offer the table version as an improvement.
+
+? What’s the difference between memoisation and a bottom-up table?
+- The results
+= Memoisation starts from the big problem and remembers, a table starts from the small ones
+- A table is always faster
+> Both solve each smaller problem once. Memoisation only visits those it needs.
+
+! House robber
+You can’t take from two neighbouring houses. Return the most you can collect.
+```start
+def rob(houses):
+    return 0
+```
+```test
+rob([2, 7, 9, 3, 1]) => 12
+rob([2, 1, 1, 2]) => 4
+rob([]) => 0
+```
+```solution
+def rob(houses):
+    skip = take = 0
+    for h in houses:
+        skip, take = max(skip, take), skip + h
+    return max(skip, take)
+```
+
+== sorting Sorting and intervals
+You’ll rarely write a sort at work, but interviewers ask how they work, and sorting first makes many problems easy.
+
+| Sort | Average | Worst | Extra memory | Stable |
+| Merge sort | n log n | n log n | n | yes |
+| Quicksort | n log n | n² | log n | no |
+| Heapsort | n log n | n log n | 1 | no |
+| Insertion sort | n² | n² | 1 | yes |
+| Counting sort | n + k | n + k | k | yes |
+
+Stable means equal items keep their order. Insertion sort is the best choice for tiny or almost sorted lists, and real libraries switch to it for small pieces.
+
+### Merge sort
+
+Split in half, sort both halves, merge them.
+
+```py
+def merge_sort(a):
+    if len(a) <= 1:
+        return a
+    mid = len(a) // 2
+    left = merge_sort(a[:mid])
+    right = merge_sort(a[mid:])
+    out, i, j = [], 0, 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            out.append(left[i])
+            i += 1
+        else:
+            out.append(right[j])
+            j += 1
+    return out + left[i:] + right[j:]
+
+print(merge_sort([5, 2, 9, 1, 5]))
+```
+```out
+[1, 2, 5, 5, 9]
+```
+
+Using `<=` and not `<` is what keeps it stable.
+
+### Quicksort
+
+Pick a pivot, put smaller items on its left and larger ones on its right, then do the same with both parts. A bad pivot, such as the first item of a sorted list, makes it n². A random one avoids that.
+
+### Intervals
+
+Sort by start. Then each interval only has to be compared with the last one you kept.
+
+```py
+def merge(intervals):
+    out = []
+    for start, end in sorted(intervals):
+        if out and start <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], end)
+        else:
+            out.append([start, end])
+    return out
+
+print(merge([[8, 10], [1, 3], [2, 6]]))
+```
+```out
+[[1, 6], [8, 10]]
+```
+
+The `max` handles an interval that lies completely inside another.
+
+To fit in as many meetings as possible, sort by **end** and always take the next one that fits.
+
+? Why can no comparison sort beat n log n?
+- Nobody has found one yet
+= There are n! possible orders, and each comparison only rules out half
+- Memory is too slow
+> log₂(n!) is about n log n. Counting sort gets around it by not comparing.
+
+! Enough rooms
+Given meetings as `(start, end)`, return how many rooms you need. A meeting that ends at 3 frees the room for one that starts at 3.
+```start
+def rooms(meetings):
+    return 0
+```
+```test
+rooms([(0, 30), (5, 10), (15, 20)]) => 2
+rooms([(1, 3), (3, 5)]) => 1
+rooms([]) => 0
+```
+```solution
+import heapq
+
+def rooms(meetings):
+    ends = []
+    most = 0
+    for start, end in sorted(meetings):
+        while ends and ends[0] <= start:
+            heapq.heappop(ends)
+        heapq.heappush(ends, end)
+        most = max(most, len(ends))
+    return most
+```
+
+# expert System design and talking about your own work.
+== system-design System design
+“Design a link shortener.” There’s no single right answer. They want to see you ask questions, make choices and explain what each one costs.
+
+### A plan for 45 minutes
+
+1. **What should it do?** (5 min) Agree on two or three features, and say what you’ll leave out.
+2. **How much?** (5 min) Users, requests per second, data per year. Is it mostly reading or writing?
+3. **The interface and the data.** (5 min) A few calls, a few tables.
+4. **The big picture.** (10 min) Client, load balancer, servers, database, cache. Follow one request through it.
+5. **Go deep.** (15 min) Pick the hard part, or let them pick.
+6. **What breaks?** (5 min) Name the bottleneck, and what happens when a machine dies.
+
+### Rough numbers
+
+- A day has about 100,000 seconds. So 10 million requests a day is about 100 per second.
+- Memory: 100 nanoseconds. SSD: 100 microseconds. Within a data centre: half a millisecond. Across an ocean: 100 milliseconds or more.
+- One ordinary server handles thousands of simple requests per second. One database handles thousands of writes.
+
+```py
+per_day = 100_000_000
+per_second = per_day / 100_000
+bytes_per_year = per_day * 500 * 365
+print(per_second, bytes_per_year / 1e12, "TB")
+```
+```out
+1000.0 18.25 TB
+```
+
+### Building blocks
+
+| Block | Solves | Costs |
+| Load balancer | spreads requests, hides dead servers | one more part that can fail |
+| Cache | repeated reads | old data, and deciding when to drop it |
+| Read replicas | more reads | copies lag behind |
+| Sharding | more data and writes | joins and moving data get hard |
+| Queue | slow work, sudden peaks | results come later, maybe twice |
+| CDN | files far from users | updating them everywhere |
+
+### Choices you’ll have to defend
+
+- **SQL or not?** Start with a relational database, unless you can say why not. It gives you transactions and flexible queries. Key-value and document stores scale writes more easily if you always look up by one key.
+- **Consistency or availability?** When the network between two copies breaks, you either refuse some requests or accept that copies differ for a while (the CAP theorem). A bank balance needs the first. A like counter is fine with the second.
+- **Push or pull?** Should a post be copied to all followers when it’s written, or collected when they read? Most big systems do both: push for normal accounts, pull for celebrities.
+
+### Things that impress
+
+- Making repeated requests harmless (idempotent), for example with an ID from the client.
+- Timeouts, retries with growing pauses, and a limit on them.
+- Saying how you’d notice a problem: metrics, logs, alerts.
+- Starting simple, and adding parts only when a number forces you to.
+
+? Your product page is read 1,000 times for every change. What’s the first thing to add?
+- Sharding
+= A cache
+- A message queue
+> Almost all reads can then be answered without touching the database. The price is that a change may take a moment to show.
+
+! Pick a shard
+Return which of `n` servers a key belongs to. The same key must always give the same server, also after a restart. Use the sum of the character codes.
+```start
+def shard(key, n):
+    return 0
+```
+```test
+shard("ada", 4) => 2
+shard("bo", 4) => 1
+shard("ada", 4) == shard("ada", 4) => True
+```
+```solution
+def shard(key, n):
+    return sum(ord(c) for c in key) % n
+```
+
+== behavioral Questions about you
+Almost every process has a round like this: “Tell me about a time when…”. It decides as many offers as the coding does, and you can prepare nearly all of it.
+
+### Prepare five stories
+
+Choose real ones that can answer many questions:
+
+- Something difficult you built, and your part in it
+- A disagreement, and how it ended
+- A mistake, and what you changed afterwards
+- A time you had too little information or time
+- A time you helped someone, or took the lead
+
+### Tell them in four parts
+
+1. **Situation**: one or two sentences. Who, what, why it mattered.
+2. **Task**: what was your responsibility?
+3. **Action**: what did *you* do? This is most of the answer. Say “I”, not only “we”, and explain why you chose it.
+4. **Result**: what changed? Use a number if you have one. Then say what you learned.
+
+That’s called STAR. Keep it under two minutes, then stop and let them ask.
+
+An example, for “tell me about a mistake”:
+
+> “I shipped a change that deleted old sessions, and it also logged out people on slow connections. I noticed it in the error graph, rolled it back within ten minutes and told support. Afterwards I added a test for slow clients and a check of that graph to our release steps. It hasn’t happened since.”
+
+It names the mistake plainly, blames nobody, and ends with something that lasted.
+
+### What they listen for
+
+- Do you take responsibility without blaming others?
+- Can you explain a technical choice, including what you gave up?
+- How do you behave when you’re wrong, or when someone else is?
+
+### Your questions for them
+
+Having none looks like you don’t care. Good ones:
+
+- “What does a typical week look like for this team?”
+- “How does a change get from an idea to users?”
+- “What’s the hardest part of the job right now?”
+- “How would you know after six months that this hire went well?”
+
+### “Tell me about yourself”
+
+One minute: what you do now, one thing you’re proud of that fits this job, and why you’re here. Don’t recite your CV.
+
+? “What’s your biggest weakness?” Which answer works best?
+- “I work too hard”
+- “I don’t have any”
+= A real one that isn’t central to the job, and what you’re doing about it
+> They’re checking whether you know yourself. A disguised strength sounds rehearsed.
+
+? You don’t know the answer to a technical question. What do you say?
+- Something that sounds right
+= “I don’t know that. Here’s how I’d find out, and what I’d guess and why.”
+- Nothing
+> Bluffing is easy to spot, and it makes them doubt your other answers.

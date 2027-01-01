@@ -1,0 +1,914 @@
+== index-last | write | 1 | Lists
+Get the last item of the list, whatever its length.
+```py
+nums = [4, 8, 15, 16, 23]
+print(___)
+```
+= nums[-1]
+~ nums[len(nums) - 1]
+~ nums[len(nums)-1]
+```out
+23
+```
+> Negative indexes count from the end, so `-1` is the last item. `nums[len(nums)]` would be one too far, because indexes start at 0.
+
+== index-third | write | 1 | Lists
+Get the third item.
+```py
+colors = ["red", "green", "blue", "pink"]
+print(___)
+```
+= colors[2]
+~ colors[-2]
+```out
+blue
+```
+> Indexes start at 0, so the third item is number 2.
+
+== slice-first-three | write | 1 | Lists
+Get the first three items as a new list.
+```py
+nums = [4, 8, 15, 16, 23]
+print(___)
+```
+= nums[:3]
+~ nums[0:3]
+```out
+[4, 8, 15]
+```
+> A slice includes the start and stops before the end. Leaving out the start means “from the beginning”.
+
+== reverse-copy | write | 1 | Lists
+Make a reversed copy using a slice.
+```py
+nums = [1, 2, 3]
+print(___)
+```
+= nums[::-1]
+```out
+[3, 2, 1]
+```
+> A step of `-1` walks backwards through the whole list. `nums.reverse()` also reverses, but it changes the list itself and returns `None`.
+
+== nested-index | write | 1 | Lists
+Get the 6 out of this grid.
+```py
+grid = [[1, 2, 3], [4, 5, 6]]
+print(___)
+```
+= grid[1][2]
+~ grid[-1][-1]
+~ grid[1][-1]
+~ grid[-1][2]
+```out
+6
+```
+> First pick the row, then the item in it. `grid[1, 2]` is a TypeError for plain lists. That form is only for NumPy arrays.
+
+== dict-default | write | 1 | Dictionaries
+Look up `"kiwi"` and get `0` if it isn’t there.
+```py
+stock = {"apple": 3}
+print(stock.___)
+```
+= get("kiwi", 0)
+~ get('kiwi', 0)
+```out
+0
+```
+> `stock["kiwi"]` would raise KeyError. `get` returns its second argument when the key is missing, or `None` if you leave it out.
+
+== enumerate-loop | write | 1 | Loops
+Fill in the call that gives position and item together, counting from 1.
+```py
+for i, name in ___:
+    print(i, name)
+```
+= enumerate(["Ada", "Bo"], start=1)
+~ enumerate(["Ada", "Bo"], 1)
+~ enumerate(("Ada", "Bo"), 1)
+~ enumerate(('Ada', 'Bo'), 1)
+~ enumerate(['Ada', 'Bo'], 1)
+~ enumerate(['Ada', 'Bo'], start=1)
+```out
+1 Ada
+2 Bo
+```
+> `enumerate` gives (index, item) pairs. Its second argument is the first number, 0 by default. The names here are Ada and Bo.
+
+== sort-by-second | write | 2 | Sorting
+Sort the pairs by their number.
+```py
+people = [("Ada", 36), ("Bo", 19)]
+print(sorted(people, key=___))
+```
+= lambda p: p[1]
+~ lambda x: x[1]
+~ lambda t: t[1]
+~ lambda person: person[1]
+~ lambda a: a[1]
+```out
+[('Bo', 19), ('Ada', 36)]
+```
+> `key` is a function that’s called on each item, and the results are compared. `operator.itemgetter(1)` does the same.
+
+== swap | write | 1 | Basics
+Swap the two variables in one line.
+```py
+a, b = 1, 2
+___
+print(a, b)
+```
+= a, b = b, a
+~ (a, b) = (b, a)
+```out
+2 1
+```
+> The right side is packed into a tuple first, then unpacked, so no temporary variable is needed.
+
+== join-words | write | 1 | Strings
+Join the words with spaces.
+```py
+words = ["dry", "run", "it"]
+print(___)
+```
+= " ".join(words)
+~ ' '.join(words)
+```out
+dry run it
+```
+> `join` is a method of the separator, not of the list. Every item has to be a string already.
+
+== set-common | write | 2 | Sets
+Get the values that are in both sets.
+```py
+a = {1, 2, 3}
+b = {2, 3, 4}
+print(___)
+```
+= a & b
+~ b & a
+~ a.intersection(b)
+~ b.intersection(a)
+```out
+{2, 3}
+```
+> `&` is intersection, `|` union, `-` difference and `^` “in exactly one of them”.
+
+== flatten | write | 2 | Comprehensions
+Flatten the grid into one list with a comprehension.
+```py
+grid = [[1, 2], [3], [4, 5]]
+print([___])
+```
+= x for row in grid for x in row
+~ n for row in grid for n in row
+~ x for r in grid for x in r
+~ item for row in grid for item in row
+~ i for row in grid for i in row
+```out
+[1, 2, 3, 4, 5]
+```
+> The loops go in the same order as normal nested loops: outer first, then inner.
+
+== counter-top | write | 2 | Standard library
+Get the most common letter with its count.
+```py
+from collections import Counter
+c = Counter("mississippi")
+print(c.___)
+```
+= most_common(1)
+```out
+[('i', 4)]
+```
+> `most_common(n)` returns a list of (item, count) pairs, highest first. Ties keep the order in which they were first seen, so `i` comes before `s`.
+
+== walrus | write | 3 | Syntax
+Store the length in `n` and test it in the same expression.
+```py
+text = "interview"
+if (___) > 5:
+    print(n)
+```
+= n := len(text)
+~ n:=len(text)
+```out
+9
+```
+> `:=` (the walrus operator) assigns and gives the value back. It’s handy in `while` conditions and comprehensions.
+
+== mutable-default | output | 2 | Functions
+```py
+def add(x, items=[]):
+    items.append(x)
+    return items
+
+add(1)
+add(2)
+print(add(3))
+```
+= [1, 2, 3]
+- [3]
+- [1]
+- [3, 2, 1]
+> The default list is created once, when `def` runs, and every call shares it. Use `items=None` and create the list inside the function.
+
+== late-binding | output | 2 | Functions
+```py
+fs = []
+for i in range(3):
+    fs.append(lambda: i)
+print([f() for f in fs])
+```
+= [2, 2, 2]
+- [0, 1, 2]
+- [3, 3, 3]
+- [0, 0, 0]
+> The lambdas remember the variable `i`, not its value. By the time they’re called the loop is over and `i` is 2. Write `lambda i=i: i` to keep each value.
+
+== is-vs-eq | output | 1 | Basics
+```py
+a = [1, 2]
+b = [1, 2]
+print(a == b, a is b)
+```
+= True False
+- True True
+- False False
+- False True
+> `==` compares contents, `is` checks whether they’re the same object. Two separate list displays always create two objects.
+
+== alias | output | 1 | Lists
+```py
+a = [1, 2, 3]
+b = a
+b.append(4)
+print(len(a))
+```
+= 4
+- 3
+- 1
+> `b = a` doesn’t copy anything. Both names refer to one list. Use `a.copy()` or `a[:]` for a separate one.
+
+== grid-multiply | output | 2 | Lists
+```py
+grid = [[0] * 2] * 3
+grid[0][0] = 1
+print(grid)
+```
+= [[1, 0], [1, 0], [1, 0]]
+- [[1, 0], [0, 0], [0, 0]]
+- [[1, 0]]
+- [[1, 1], [1, 1], [1, 1]]
+> `* 3` repeats a reference to the same inner list, so all three rows are one list. Use `[[0] * 2 for _ in range(3)]`.
+
+== slice-out-of-range | output | 1 | Lists
+```py
+nums = [1, 2, 3]
+print(nums[5:])
+print(nums[1:100])
+```
+= []\n[2, 3]
+- !IndexError
+- []\n!then IndexError
+- None\n[2, 3]
+> Slices never raise for positions that don’t exist. They return whatever is there. Only a single index such as `nums[5]` raises.
+
+== sort-returns-none | output | 1 | Lists
+```py
+nums = [3, 1, 2]
+result = nums.sort()
+print(result)
+```
+= None
+- [1, 2, 3]
+- [3, 1, 2]
+> Methods that change a list in place return `None`, as a reminder. Use `sorted(nums)` to get a new list.
+
+== bool-int | output | 2 | Basics
+```py noisy
+one = 1
+print(True + True, True == 1, True is one)
+```
+= 2 True False
+- !TypeError
+- 2 True True
+- 2 False False
+> `bool` is a kind of `int`, so `True` counts as 1. It’s still a different object from `1`, so `is` gives False.
+
+== chained-compare | output | 2 | Basics
+```py
+print(3 > 2 == True)
+print((3 > 2) == True)
+```
+= False\nTrue
+- True\nTrue
+- False\nFalse
+- True\nFalse
+> Comparisons chain: `3 > 2 == True` means `3 > 2 and 2 == True`. The second part is false because `2 == 1` is false.
+
+== round-half | output | 2 | Numbers
+```py
+print(round(0.5), round(1.5), round(2.5))
+```
+= 0 2 2
+- 1 2 3
+- 0 1 2
+- 1 2 2
+> Python rounds halves to the nearest even number. That avoids a bias upward when you add up many rounded values.
+
+== floor-neg | output | 2 | Numbers
+```py
+print(-7 // 2, -7 % 2)
+```
+= -4 1
+- -3 -1
+- -4 -1
+- -3 1
+> `//` rounds down, toward negative infinity. The remainder takes the sign of the divisor, so `(-4) * 2 + 1 == -7`. C, C++, Java and Rust round toward zero and give -3 and -1.
+
+== float-sum | output | 1 | Numbers
+```py
+print(0.1 + 0.2 == 0.3)
+print(0.5 + 0.25 == 0.75)
+```
+= False\nTrue
+- True\nTrue
+- False\nFalse
+> 0.1, 0.2 and 0.3 can’t be stored exactly in binary, and the errors don’t cancel. 0.5, 0.25 and 0.75 are sums of powers of two, so they’re exact.
+
+== tuple-plus-equals | output | 3 | Tuples
+```py
+t = ([1], 2)
+try:
+    t[0] += [9]
+except TypeError:
+    print("error")
+print(t)
+```
+= error\n([1, 9], 2)
+- error\n([1], 2)
+- ([1, 9], 2)
+> `+=` does two things: it extends the list in place, which works, then stores the result back into the tuple, which raises. The list has already changed by then.
+
+== dict-key-clash | output | 3 | Dictionaries
+```py
+d = {1: "int", 1.0: "float", True: "bool"}
+print(d)
+```
+= {1: 'bool'}
+- {1: 'int', 1.0: 'float', True: 'bool'}
+- {True: 'bool'}
+- {1: 'int'}
+> 1, 1.0 and True are equal and have the same hash, so they’re one key. The first key object stays, and each later value replaces the one before.
+
+== scope-unbound | output | 2 | Scope
+```py crash
+x = 5
+def f():
+    print(x)
+    x = 1
+f()
+```
+= !UnboundLocalError
+- 5
+- 1
+- 5\n!then an error
+> Because `f` assigns `x` somewhere, `x` is local in the whole function, even before that line. Reading it first is an error. Use `global x` if you really mean the outer one.
+
+== finally-return | output | 2 | Errors
+```py noisy
+def f():
+    try:
+        return "try"
+    finally:
+        print("finally")
+
+print(f())
+```
+= finally\ntry
+- try\nfinally
+- try
+- finally
+> The return value is worked out, then `finally` runs, then the function really returns. If `finally` had its own `return`, that one would win.
+
+== generator-once | output | 2 | Generators
+```py
+g = (x for x in range(3))
+print(list(g), list(g))
+```
+= [0, 1, 2] []
+- [0, 1, 2] [0, 1, 2]
+- [0, 1, 2] None
+- !StopIteration
+> A generator can only be used up once. The second `list` finds nothing left.
+
+== generator-lazy | output | 2 | Generators
+```py
+def gen():
+    print("start")
+    yield 1
+    print("end")
+
+g = gen()
+print("made")
+next(g)
+```
+= made\nstart
+- start\nmade
+- start\nmade\nend
+- made\nstart\nend
+> Calling a generator function runs none of its body. `next` runs up to the first `yield` and stops there, so “end” is never reached.
+
+== modify-while-loop | output | 2 | Lists
+```py
+nums = [1, 2, 3, 4]
+for n in nums:
+    nums.remove(n)
+print(nums)
+```
+= [2, 4]
+- []
+- [1, 2, 3, 4]
+- !RuntimeError
+> The loop keeps a position. After removing item 0 everything shifts left, so the next position skips one. Loop over a copy (`nums[:]`) or build a new list.
+
+== class-attr | output | 2 | Classes
+```py
+class A:
+    n = 0
+
+a, b = A(), A()
+a.n += 1
+A.n = 5
+print(a.n, b.n)
+```
+= 1 5
+- 5 5
+- 1 0
+- 6 5
+> `a.n += 1` reads the class attribute and stores the result on the instance. After that `a` has its own `n`, while `b` still sees the class’s.
+
+== mro | output | 3 | Classes
+```py
+class A:
+    def f(self): return "A"
+class B(A): pass
+class C(A):
+    def f(self): return "C"
+class D(B, C): pass
+
+print(D().f())
+```
+= C
+- A
+- B
+- !TypeError
+> The method resolution order is D, B, C, A. `B` has no `f`, and `C` comes before the shared parent `A`.
+
+== name-mangling | output | 3 | Classes
+```py
+class A:
+    def __init__(self):
+        self.__x = 1
+
+a = A()
+print(hasattr(a, "__x"))
+print(a._A__x)
+```
+= False\n1
+- True\n1
+- False\n!then AttributeError
+- True\n!then AttributeError
+> Two leading underscores inside a class are rewritten to include the class name. It prevents clashes with subclasses. It isn’t a security feature.
+
+== string-immutable | output | 1 | Strings
+```py crash
+s = "cat"
+s[0] = "b"
+print(s)
+```
+= !TypeError
+- bat
+- cat
+> Strings can’t be changed. Build a new one: `"b" + s[1:]`.
+
+== split-space | output | 2 | Strings
+```py
+s = " a  b "
+print(s.split())
+print(s.split(" "))
+```
+= ['a', 'b']\n['', 'a', '', 'b', '']
+- ['a', 'b']\n['a', 'b']
+- ['a', 'b']\n[' a', '', 'b ']
+> Without an argument, `split` treats any run of whitespace as one separator and ignores the ends. With `" "`, every single space splits.
+
+== or-returns | output | 1 | Basics
+```py
+print(0 or "x", 0 and "x", 5 and "x")
+```
+= x 0 x
+- True False True
+- x False True
+- 0 0 5
+> `or` returns the first true value, and `and` returns the first false one. If there isn’t one, you get the last value.
+
+== star-unpack | output | 1 | Basics
+```py
+first, *mid, last = range(5)
+print(mid, last)
+```
+= [1, 2, 3] 4
+- (1, 2, 3) 4
+- range(1, 4) 4
+- !ValueError
+> The starred name always collects a list, whatever is being unpacked.
+
+== chained-assign | output | 3 | Lists
+```py
+i = 0
+nums = [5, 6, 7]
+i, nums[i] = 2, 9
+print(nums)
+```
+= [5, 6, 9]
+- [9, 6, 7]
+- [5, 9, 7]
+- !IndexError
+> Targets are assigned from left to right. `i` becomes 2 first, so `nums[i]` is `nums[2]`.
+
+== dict-order | output | 1 | Dictionaries
+```py
+d = {"b": 1, "a": 2}
+d["c"] = 3
+d["b"] = 4
+print(list(d))
+```
+= ['b', 'a', 'c']
+- ['a', 'b', 'c']
+- ['a', 'c', 'b']
+- !The order is random
+> Dictionaries keep the order in which keys were first added. Changing a value doesn’t move its key.
+
+== extend-append | output | 1 | Lists
+```py
+a = [1]
+a.append([2, 3])
+a.extend([4, 5])
+print(len(a), a[-1])
+```
+= 4 5
+- 5 5
+- 3 [4, 5]
+- 6 5
+> `append` adds one item, here a whole list. `extend` adds each item separately. The list is `[1, [2, 3], 4, 5]`.
+
+== decorator-order | output | 3 | Decorators
+```py
+def b(f): return lambda: "<" + f() + ">"
+def i(f): return lambda: "(" + f() + ")"
+
+@b
+@i
+def hi():
+    return "hi"
+
+print(hi())
+```
+= <(hi)>
+- (<hi>)
+- hi
+- <hi>(hi)
+> Decorators apply from the bottom up: `hi = b(i(hi))`. The one nearest the function wraps it first.
+
+== exception-var | output | 3 | Errors
+```py crash
+try:
+    1 / 0
+except ZeroDivisionError as e:
+    pass
+print(e)
+```
+= !NameError
+- division by zero
+- None
+> Python deletes the name after the `except` block, to avoid keeping the traceback alive. Store it in another variable if you need it later.
+
+== loop-else | output | 2 | Loops
+```py
+for n in [1, 3, 5]:
+    if n % 2 == 0:
+        break
+else:
+    print("none even")
+print("done")
+```
+= none even\ndone
+- done
+- none even
+> A loop’s `else` runs if the loop ended without `break`. Read it as “no break”.
+
+== zip-short | output | 1 | Loops
+```py
+print(list(zip([1, 2, 3], "ab")))
+```
+= [(1, 'a'), (2, 'b')]
+- [(1, 'a'), (2, 'b'), (3, None)]
+- !ValueError
+- [1, 'a', 2, 'b', 3]
+> `zip` stops at the shortest one. Use `strict=True` to raise if lengths differ, or `itertools.zip_longest` to fill the gaps.
+
+== print-lambda-compre | output | 3 | Scope
+```py
+x = 10
+squares = [x * x for x in range(3)]
+print(x, squares[-1])
+```
+= 10 4
+- 2 4
+- 10 9
+- 3 4
+> A comprehension has its own scope, so its `x` doesn’t touch the outer one. A normal `for` loop would have left `x` at 2.
+
+== average-empty | bug | 1 | Errors
+This crashes for some inputs. Tap the line that needs protecting.
+```py crash
+def average(nums):
+    total = 0
+    for n in nums:
+        total += n
+    return total / len(nums)
+
+print(average([]))
+```
+= @5
+> An empty list has length 0, so the division raises ZeroDivisionError. Decide what the answer should be for no numbers, and handle it first.
+```fix
+def average(nums):
+    total = 0
+    for n in nums:
+        total += n
+    return total / len(nums) if nums else 0
+
+print(average([]))
+```
+
+== shadow-builtin | bug | 2 | Scope
+The last line crashes. Which line caused it?
+```py crash
+list = [3, 1, 2]
+total = 0
+for n in list:
+    total += n
+print(list(range(total)))
+```
+= @1
+> Line 1 replaces the built-in `list` with a list object, so later `list(...)` tries to call a list. Don’t name variables `list`, `dict`, `str`, `sum`, `id` or `input`.
+```fix
+nums = [3, 1, 2]
+total = 0
+for n in nums:
+    total += n
+print(list(range(total)))
+```
+
+== off-by-one-range | bug | 1 | Loops
+This should add 1 to 5 and print 15.
+```py
+total = 0
+for i in range(1, 5):
+    total += i
+print(total)
+```
+= @2
+```out
+15
+```
+> `range` stops before its end, so this adds 1 to 4. Use `range(1, 6)`.
+```fix
+total = 0
+for i in range(1, 6):
+    total += i
+print(total)
+```
+
+== missing-self | bug | 1 | Classes
+```py crash
+class Counter:
+    def __init__(self):
+        self.n = 0
+    def add():
+        self.n += 1
+
+c = Counter()
+c.add()
+print(c.n)
+```
+Creating the object works, but calling the method fails. Which line is wrong?
+= @4
+> Methods receive the object as their first argument. Without `self` in the definition, Python says `add()` takes 0 arguments but 1 was given.
+```fix
+class Counter:
+    def __init__(self):
+        self.n = 0
+    def add(self):
+        self.n += 1
+
+c = Counter()
+c.add()
+print(c.n)
+```
+
+== dict-change-loop | bug | 2 | Dictionaries
+This should remove everyone under 18.
+```py crash
+ages = {"Ada": 36, "Bo": 12, "Cy": 9}
+for name in ages:
+    if ages[name] < 18:
+        del ages[name]
+print(ages)
+```
+= @2
+```out
+{'Ada': 36}
+```
+> You can’t add or remove keys while looping over a dictionary: “dictionary changed size during iteration”. Loop over a copy with `list(ages)`, or build a new dictionary.
+```fix
+ages = {"Ada": 36, "Bo": 12, "Cy": 9}
+for name in list(ages):
+    if ages[name] < 18:
+        del ages[name]
+print(ages)
+```
+
+== string-number-compare | bug | 1 | Basics
+This should print 30.
+```py
+a = "10"
+b = "20"
+total = a + b
+print(total)
+```
+= @3
+```out
+30
+```
+> `+` on strings joins them, so this prints 1020. `input()` always gives strings, which is how this usually happens. Convert with `int()` first.
+```fix
+a = "10"
+b = "20"
+total = int(a) + int(b)
+print(total)
+```
+
+== and-or-in | bug | 2 | Basics
+It says yes to everything. Which line is wrong?
+```py
+def is_vowel(c):
+    if c == "a" or "e" or "i":
+        return True
+    return False
+
+print(is_vowel("x"))
+```
+= @2
+```out
+False
+```
+> This means `(c == "a") or "e" or "i"`, and `"e"` counts as true. Write `c in "aei"`.
+```fix
+def is_vowel(c):
+    if c in "aei":
+        return True
+    return False
+
+print(is_vowel("x"))
+```
+
+== recursion-return | bug | 2 | Functions
+This should print 6.
+```py
+def total(nums):
+    if not nums:
+        return 0
+    nums[0] + total(nums[1:])
+
+print(total([1, 2, 3]))
+```
+```out
+6
+```
+= @4
+> The sum is worked out and thrown away, so the function returns `None`, and adding that to a number fails. It needs `return`.
+```fix
+def total(nums):
+    if not nums:
+        return 0
+    return nums[0] + total(nums[1:])
+
+print(total([1, 2, 3]))
+```
+
+== list-vs-tuple | choice | 1 | Tuples
+When would you pick a tuple over a list?
+- When you need to sort it often
+= For a fixed group of values, or as a dictionary key
+- When it has to hold different types
+- When it needs to grow
+> Tuples can’t change, so they can be hashed and used as keys, as long as everything inside can be too. Lists are for collections that change or vary in length.
+
+== in-speed | choice | 1 | Performance
+You check `x in data` a million times. What should `data` be?
+- A sorted list
+= A set
+- A tuple
+- A generator
+> Looking something up in a set takes about the same time whatever its size. A list or tuple is searched from the start every time, and a generator would be used up by the first search.
+
+== copy-kinds | choice | 2 | Lists
+`a = [[1], [2]]` and `b = a.copy()`. What does `b[0].append(9)` do to `a`?
+- Nothing, `b` is independent
+= `a[0]` changes too
+- It raises an error
+> `copy()` is shallow: a new outer list, the same inner lists. Use `copy.deepcopy(a)` for full independence.
+
+== when-gil | choice | 3 | Concurrency
+Your program spends its time on calculations in pure Python. What makes it use several cores in standard CPython?
+- `threading`
+- `asyncio`
+= `multiprocessing` or a process pool
+- `queue`
+> The global interpreter lock lets one thread run Python code at a time. Separate processes each have their own interpreter. The free-threaded builds of 3.13 and later remove that lock.
+
+== args-kwargs-choice | choice | 2 | Functions
+What does `def f(a, *, b):` mean?
+- `b` is optional
+= `b` must be passed by name
+- `f` takes any number of arguments
+- It’s a syntax error
+> Everything after a bare `*` is keyword-only: `f(1, b=2)` works and `f(1, 2)` is a TypeError.
+
+== slots | choice | 3 | Classes
+What’s the main reason to define `__slots__`?
+- It makes attributes private
+= It saves memory when there are very many instances
+- It makes the class immutable
+- It’s required for dataclasses
+> Without a per-instance dictionary, objects are much smaller and attribute access is a little faster. The price is that you can’t add other attributes.
+
+== explain-gil | concept | 3 | Concurrency
+What is the GIL, and how does it affect threaded programs?
+> The global interpreter lock is a mutex in standard CPython that lets only one thread execute Python bytecode at a time. It keeps reference counting safe and single-threaded code simple and fast.
+>
+> Threads still help when they’re waiting on the network or a disk, because the lock is released while waiting, and many C libraries release it during heavy work. For calculations in pure Python, threads give no speed-up, so use processes.
+>
+> It doesn’t make your code thread-safe: `x += 1` is several steps and can still lose updates. Since 3.13 there’s an optional build without the lock.
+
+== explain-decorator | concept | 2 | Decorators
+What is a decorator? Give a real use.
+> A function that takes a function and returns a replacement. `@d` above `def f` means `f = d(f)`.
+>
+> Typical uses are caching (`functools.lru_cache`), checking permissions, logging, timing, retrying, and registering routes in web frameworks. Mention `functools.wraps`, which keeps the original name and docstring.
+```py
+def timed(fn):
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        start = time.perf_counter()
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            print(time.perf_counter() - start)
+    return wrapper
+```
+
+== explain-pass | concept | 2 | Functions
+Does Python pass arguments by value or by reference?
+> Neither term fits well. The function receives a reference to the same object, and the parameter is a new name for it.
+>
+> So changing the object, as in `items.append(1)`, is visible to the caller. Rebinding the name, as in `items = []`, isn’t. With unchangeable objects such as ints and strings you never notice the sharing.
+
+== explain-iter | concept | 2 | Generators
+What’s the difference between an iterable and an iterator?
+> An iterable can give you an iterator: it has `__iter__`. Lists, strings, dictionaries and files are iterable. An iterator does the walking: it has `__next__`, remembers its position, and raises `StopIteration` at the end.
+>
+> You can loop over a list many times because each loop asks for a new iterator. An iterator, including any generator, is used up after one pass.
+
+== explain-dict | concept | 2 | Dictionaries
+How does a dictionary find a key so quickly?
+> It’s a hash table. `hash(key)` gives a number, which picks a slot in an array. If the key stored there is equal, that’s the answer. If another key sits there (a collision), it tries further slots in a fixed pattern.
+>
+> On average this takes constant time, and in the worst case, with many collisions, linear time. Keys have to be hashable: their hash can’t change while they’re in the dictionary, and equal keys must have equal hashes. The table grows before it gets too full.
+
+== explain-memory | concept | 3 | Memory
+How does Python free memory?
+> CPython counts references to each object. When the count drops to zero, the object is freed immediately. That’s why files are often closed as soon as the last name goes away, though you should still use `with`.
+>
+> Reference counts can’t free objects that refer to each other, so a generational garbage collector looks for unreachable cycles from time to time. Leaks in Python are usually things you still hold on to: a growing cache, a global list or a forgotten callback.
+
+== explain-eq-hash | concept | 3 | Classes
+You define `__eq__` on a class and its objects can’t go in a set any more. Why?
+> Defining `__eq__` sets `__hash__` to `None`, because the default hash is based on identity and would break the rule that equal objects have equal hashes.
+>
+> Define `__hash__` from the same fields that `__eq__` compares, such as `hash((self.x, self.y))`, and only if those fields don’t change. `@dataclass(frozen=True)` does all of it for you.

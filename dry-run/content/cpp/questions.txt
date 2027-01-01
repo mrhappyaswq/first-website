@@ -1,0 +1,1141 @@
+== index-last | write | 1 | Vectors
+Print the last item, whatever the length.
+```cpp main
+std::vector<int> v{4, 8, 15, 16};
+std::cout << ___ << "\n";
+```
+= v.back()
+~ v[v.size() - 1]
+~ v.at(v.size() - 1)
+~ *(v.end() - 1)
+~ *v.rbegin()
+~ *std::prev(v.end())
+```out
+16
+```
+> `back()` is the last item, `front()` the first. Both are undefined for an empty vector, so check `empty()` first. C++ has no negative indexes: `v[-1]` turns into a gigantic number.
+
+== index-checked | write | 1 | Vectors
+Get the third item in the way that throws if it doesn’t exist.
+```cpp main
+std::vector<int> v{4, 8, 15, 16};
+std::cout << ___ << "\n";
+```
+= v.at(2)
+```out
+15
+```
+> `at` checks the position and throws `std::out_of_range`. `v[2]` doesn’t check: a wrong position is undefined behaviour.
+
+== index-second-last | write | 2 | Vectors
+Print the last item but one.
+```cpp main
+std::vector<int> v{4, 8, 15, 16};
+std::cout << ___ << "\n";
+```
+= v[v.size() - 2]
+~ *(v.end() - 2)
+~ v.end()[-2]
+~ v.rbegin()[1]
+~ *std::prev(v.end(), 2)
+~ v.at(v.size() - 2)
+```out
+15
+```
+> `end()` points one past the last item, so `end() - 2` is the one you want. Make sure there are at least two.
+
+== index-grid | write | 1 | Vectors
+Get the 6 out of this grid.
+```cpp main
+std::vector<std::vector<int>> grid{{1, 2, 3},
+                                   {4, 5, 6}};
+std::cout << ___ << "\n";
+```
+= grid[1][2]
+~ grid.at(1).at(2)
+~ grid.back().back()
+```out
+6
+```
+> Row first, then column. `grid.size()` is the number of rows and `grid[0].size()` the number of columns.
+
+== slice | write | 2 | Vectors
+Copy the items 8, 15 and 16 into a new vector.
+```cpp main
+std::vector<int> v{4, 8, 15, 16, 23};
+std::vector<int> part(___);
+for (int n : part) std::cout << n << " ";
+```
+= v.begin() + 1, v.begin() + 4
+~ v.begin() + 1, v.end() - 1
+~ std::next(v.begin()), std::prev(v.end())
+```out
+8 15 16 
+```
+> Ranges in C++ are a start and an end that isn’t included, just like `begin()` and `end()`. If you only need to look at a part, `std::span` avoids the copy.
+
+== map-has | write | 2 | Maps
+Check whether `"kiwi"` is in the map, without adding it.
+```cpp main
+std::map<std::string, int> stock{{"apple", 3}};
+std::cout << (___ ? "yes" : "no") << " "
+          << stock.size() << "\n";
+```
+= stock.contains("kiwi")
+~ stock.count("kiwi")
+~ stock.count("kiwi") > 0
+~ stock.find("kiwi") != stock.end()
+```out
+no 1
+```
+> `contains` is new in C++20. Before that, use `count` or `find`. `stock["kiwi"]` would add the key with the value 0.
+
+== map-loop | write | 2 | Maps
+Fill in the loop variable, so that the pairs come apart without being copied.
+```cpp main
+std::map<std::string, int> ages{{"Ada", 36},
+                                {"Bo", 41}};
+for (___ : ages)
+    std::cout << name << " " << age << "\n";
+```
+= const auto& [name, age]
+~ auto& [name, age]
+~ auto&& [name, age]
+~ const auto &[name, age]
+~ auto &[name, age]
+~ auto [name, age]
+```out
+Ada 36
+Bo 41
+```
+> This is a structured binding. Plain `auto [name, age]` works too but copies every pair.
+
+== sort-descending | write | 2 | Sorting
+Sort from largest to smallest.
+```cpp main
+std::vector<int> v{3, 9, 4};
+std::sort(v.begin(), v.end(), ___);
+for (int n : v) std::cout << n << " ";
+```
+= std::greater<>()
+~ std::greater<int>()
+~ std::greater<>{}
+~ std::greater<int>{}
+~ std::greater{}
+~ [](int a, int b) { return a > b; }
+```out
+9 4 3 
+```
+> The third argument answers “does a come before b?”. It must be strict: using `>=` is undefined behaviour and can crash.
+
+== find-position | write | 2 | Algorithms
+Print the position of the item that was found.
+```cpp main
+std::vector<int> v{4, 8, 15, 16};
+auto it = std::find(v.begin(), v.end(), 15);
+std::cout << ___ << "\n";
+```
+= it - v.begin()
+~ std::distance(v.begin(), it)
+```out
+2
+```
+> Subtracting iterators gives the distance. If nothing was found, `it` equals `v.end()`, so check that before you use `*it`.
+
+== erase-value | write | 2 | Vectors
+Remove every 2 in one call.
+```cpp main
+std::vector<int> v{1, 2, 3, 2};
+___;
+for (int n : v) std::cout << n << " ";
+```
+= std::erase(v, 2)
+~ v.erase(std::remove(v.begin(), v.end(), 2), v.end())
+~ std::erase_if(v, [](int n) { return n == 2; })
+```out
+1 3 
+```
+> `std::erase` came with C++20. The older way is the “erase-remove idiom”: `remove` moves the others to the front, and `erase` cuts off the rest. Interviewers still ask for it.
+
+== sum | write | 1 | Algorithms
+Add up all the items with a standard algorithm.
+```cpp main
+std::vector<int> v{4, 8, 15};
+std::cout << ___ << "\n";
+```
+= std::accumulate(v.begin(), v.end(), 0)
+~ std::reduce(v.begin(), v.end())
+~ std::reduce(v.begin(), v.end(), 0)
+```out
+27
+```
+> The type of the third argument is the type of the sum. With doubles, `0` would cut off every fraction, so write `0.0`. It’s in `<numeric>`.
+
+== double-each | write | 1 | Loops
+Fill in the type so that the loop changes the vector.
+```cpp main
+std::vector<int> v{1, 2, 3};
+for (___ n : v) n *= 2;
+std::cout << v[0] << v[1] << v[2] << "\n";
+```
+= auto&
+~ int&
+~ auto&&
+```out
+246
+```
+> Without the `&`, `n` is a copy of each item. For reading larger items, use `const auto&`.
+
+== lambda-capture | write | 2 | Lambdas
+Fill in the start of the lambda so that it can change `total`.
+```cpp main
+int total = 0;
+auto add = ___(int n) { total += n; };
+add(3);
+add(4);
+std::cout << total << "\n";
+```
+= [&total]
+~ [&]
+```out
+7
+```
+> `&` captures by reference. `[total]` would copy it, and changing a copy needs `mutable`. Don’t capture by reference if the lambda outlives the variable.
+
+== make-unique | write | 2 | Memory
+Create an int with the value 7 that frees itself.
+```cpp main
+auto p = ___;
+std::cout << *p << "\n";
+```
+= std::make_unique<int>(7)
+~ std::make_shared<int>(7)
+~ std::unique_ptr<int>(new int(7))
+~ std::unique_ptr<int>{new int(7)}
+```out
+7
+```
+> `unique_ptr` has exactly one owner and costs nothing extra. Use `shared_ptr` only when several owners are really needed.
+
+== substring | write | 1 | Strings
+Get `run` out of the text.
+```cpp main
+std::string s = "dry run";
+std::cout << ___ << "\n";
+```
+= s.substr(4)
+~ s.substr(4, 3)
+~ s.substr(4, std::string::npos)
+~ s.substr(s.find(' ') + 1)
+```out
+run
+```
+> `substr(start, length)`. The second number is a length, not an end position, which trips up people coming from Python or Java.
+
+== string-to-int | write | 1 | Strings
+Turn the text into a number.
+```cpp main
+std::string s = "41";
+std::cout << ___ + 1 << "\n";
+```
+= std::stoi(s)
+~ std::stol(s)
+~ std::atoi(s.c_str())
+```out
+42
+```
+> `stoi` throws `std::invalid_argument` if there’s no number. `std::to_string` goes the other way, and `std::from_chars` is the fast version without exceptions.
+
+== copy-vector | output | 1 | Copies
+```cpp main
+std::vector<int> a{1, 2};
+auto b = a;
+b.push_back(3);
+std::cout << a.size() << b.size() << "\n";
+```
+= 23
+- 33
+- 22
+- 32
+> In C++, `=` copies the whole vector. Python and Java would give you two names for one list. `auto& b = a` does that here.
+
+== loop-copy | output | 1 | Loops
+```cpp main
+std::vector<int> v{1, 2, 3};
+for (auto n : v) n = 0;
+std::cout << v[0] << v[1] << v[2] << "\n";
+```
+= 123
+- 000
+- 023
+- !It doesn’t compile
+> `auto n` copies each item, so the vector doesn’t change. Use `auto& n`.
+
+== auto-reference | output | 2 | Types
+```cpp main
+int x = 1;
+int& r = x;
+auto a = r;
+a = 5;
+std::cout << x;
+auto& b = r;
+b = 7;
+std::cout << x << "\n";
+```
+= 17
+- 57
+- 11
+- 77
+> `auto` drops the reference, so `a` is a new int. `auto&` keeps it, and `b` is another name for `x`.
+
+== map-brackets | output | 2 | Maps
+```cpp main
+std::map<std::string, int> m{{"a", 1}};
+if (m["b"] == 0) std::cout << "none ";
+std::cout << m.size() << "\n";
+```
+= none 2
+- none 1
+- 1
+- !It throws std::out_of_range
+> `[]` adds a missing key with the value 0. Use `contains`, `find` or `at` to look without changing anything.
+
+== empty-size | output | 2 | Vectors
+```cpp main
+std::vector<int> v;
+std::cout << (v.size() - 1 > 0 ? "big" : "small")
+          << "\n";
+```
+= big
+- small
+- !It doesn’t compile
+> `size()` is unsigned, so 0 - 1 wraps around to the largest possible number. Write `v.size() > 1`, or use `std::ssize(v)`, which is signed.
+
+== braces-or-brackets | output | 2 | Vectors
+```cpp main
+std::vector<int> a(3, 1);
+std::vector<int> b{3, 1};
+std::cout << a.size() << b.size() << "\n";
+```
+= 32
+- 33
+- 22
+- 23
+> Round brackets call the constructor “three items with the value 1”. Braces list the items.
+
+== virtual-or-not | output | 1 | Classes
+```cpp main
+struct Animal {
+    virtual ~Animal() = default;
+    virtual void speak() { std::cout << "..."; }
+    void name() { std::cout << "animal "; }
+};
+struct Dog : Animal {
+    void speak() override { std::cout << "woof "; }
+    void name() { std::cout << "dog "; }
+};
+---
+Dog d;
+Animal& a = d;
+a.speak();
+a.name();
+```
+= woof animal 
+- woof dog 
+- ...animal 
+- ...dog 
+> A virtual function is chosen by what the object really is. Any other function is chosen by the type of the variable, here `Animal`.
+
+== slicing | output | 2 | Classes
+```cpp main
+struct Animal {
+    virtual ~Animal() = default;
+    virtual std::string speak() const { return "?"; }
+};
+struct Dog : Animal {
+    std::string speak() const override {
+        return "woof";
+    }
+};
+void hear(Animal a) { std::cout << a.speak(); }
+---
+Dog d;
+hear(d);
+```
+= ?
+- woof
+- !It doesn’t compile
+> `hear` takes an `Animal` by value, so only the Animal part is copied. This is called slicing. Take `const Animal&`.
+
+== construct-order | output | 2 | Classes
+```cpp main
+struct A { A() { std::cout << "A"; }
+           ~A() { std::cout << "a"; } };
+struct B { B() { std::cout << "B"; }
+           ~B() { std::cout << "b"; } };
+struct C : A {
+    B b;
+    C() { std::cout << "C"; }
+    ~C() { std::cout << "c"; }
+};
+---
+{ C c; }
+std::cout << "\n";
+```
+= ABCcba
+- CABbac
+- ABCabc
+- BACcab
+> First the base class, then the members, then the constructor’s own body. Destroying goes exactly the other way.
+
+== virtual-in-constructor | output | 3 | Classes
+```cpp main
+struct Base {
+    Base() { hello(); }
+    virtual ~Base() = default;
+    virtual void hello() { std::cout << "base "; }
+};
+struct Derived : Base {
+    void hello() override { std::cout << "derived "; }
+};
+---
+Derived d;
+d.hello();
+```
+= base derived 
+- derived derived 
+- base base 
+- derived base 
+> While the Base constructor runs, the Derived part doesn’t exist yet, so the object still counts as a Base. Java would call the derived version.
+
+== default-argument | output | 3 | Classes
+```cpp main
+struct A {
+    virtual ~A() = default;
+    virtual void f(int n = 1) { std::cout << "A" << n; }
+};
+struct B : A {
+    void f(int n = 2) override { std::cout << "B" << n; }
+};
+---
+B b;
+A& a = b;
+a.f();
+b.f();
+```
+= B1B2
+- B2B2
+- A1B2
+- A1A1
+> The function is chosen while running, by the real type. The default argument is filled in while compiling, by the variable’s type. Don’t give overrides different defaults.
+
+== hidden-overload | output | 3 | Classes
+```cpp main
+struct A {
+    void f(int) { std::cout << "int"; }
+};
+struct B : A {
+    void f(double) { std::cout << "double"; }
+};
+---
+B b;
+b.f(1);
+```
+= double
+- int
+- !It doesn’t compile
+> A name in the derived class hides every function with that name in the base class, whatever the parameters. `using A::f;` inside B brings them back.
+
+== const-overload | output | 2 | Classes
+```cpp main
+struct S {
+    void f() { std::cout << "a"; }
+    void f() const { std::cout << "b"; }
+};
+---
+S x;
+const S y{};
+const S& z = x;
+x.f();
+y.f();
+z.f();
+```
+= abb
+- aba
+- aaa
+- !It doesn’t compile
+> `const` is part of the signature. What counts is how you look at the object: through a `const` reference, only const functions can be called.
+
+== capture-time | output | 2 | Lambdas
+```cpp main
+int x = 1;
+auto f = [x] { return x; };
+auto g = [&x] { return x; };
+x = 5;
+std::cout << f() << g() << "\n";
+```
+= 15
+- 55
+- 11
+- 51
+> `[x]` copies the value when the lambda is created. `[&x]` looks at the variable when it’s called.
+
+== lambda-state | output | 3 | Lambdas
+```cpp main
+auto f = [n = 0]() mutable { return ++n; };
+auto g = f;
+f();
+f();
+std::cout << f() << g() << "\n";
+```
+= 31
+- 34
+- 33
+- 11
+> The lambda is an object with its own `n`. Copying it copies the current state, so `g` starts at 0. `mutable` allows changing what was captured by value.
+
+== moved-pointer | output | 2 | Moves
+```cpp main
+auto p = std::make_unique<int>(5);
+auto q = std::move(p);
+std::cout << (p == nullptr) << *q << "\n";
+```
+= 15
+- 05
+- 55
+- !It doesn’t compile
+> Moving hands over ownership, and the old pointer becomes null. That’s guaranteed for smart pointers. Other moved-from objects, such as strings, are valid but with unspecified contents.
+
+== move-does-nothing | output | 3 | Moves
+```cpp main
+std::string a = "hi";
+std::move(a);
+std::cout << a << "\n";
+```
+= hi
+- !An empty line
+- !It doesn’t compile
+> `std::move` doesn’t move anything. It only turns `a` into something that may be moved from. The actual move happens in a constructor or an assignment that takes it.
+
+== shared-count | output | 1 | Memory
+```cpp main
+auto a = std::make_shared<int>(1);
+auto b = a;
+{
+    auto c = a;
+    std::cout << a.use_count();
+}
+std::cout << a.use_count() << "\n";
+```
+= 32
+- 33
+- 21
+- 12
+> Each copy adds an owner, and each one that disappears takes one away. The int is freed when the count reaches 0.
+
+== unwinding | output | 2 | Errors
+```cpp main
+struct Log { ~Log() { std::cout << "~"; } };
+void f() {
+    Log l;
+    throw std::runtime_error("x");
+}
+---
+try {
+    f();
+    std::cout << "a";
+} catch (const std::exception& e) {
+    std::cout << e.what();
+}
+std::cout << "\n";
+```
+= ~x
+- x~
+- x
+- ~ax
+> Local objects are destroyed while the exception leaves the function, before the handler runs. That’s what makes RAII work: files and locks are released even when something goes wrong.
+
+== literal-plus-number | output | 2 | Strings
+```cpp main
+std::cout << "hello" + 2 << "\n";
+```
+= llo
+- hello2
+- !It doesn’t compile
+- hello 2
+> `"hello"` is an array of chars, and adding 2 moves the pointer two characters on. To join text and a number, use `std::string("hello") + std::to_string(2)`.
+
+== char-plus-one | output | 1 | Types
+```cpp main
+char c = 'a';
+std::cout << c + 1 << " " << char(c + 1) << "\n";
+```
+= 98 b
+- b b
+- 98 98
+- a1 b
+> Calculating with a `char` gives an `int`, and that prints as a number. 'a' is 97.
+
+== small-int | output | 3 | Types
+```cpp main
+std::uint8_t n = 65;
+std::cout << n << " " << +n << "\n";
+```
+= A 65
+- 65 65
+- 65 A
+- A A
+> `uint8_t` is usually another name for `unsigned char`, so `cout` prints a letter. The `+` turns it into an int.
+
+== rebind-reference | output | 2 | References
+```cpp main
+int a = 1, b = 2;
+int& r = a;
+r = b;
+b = 9;
+std::cout << a << b << r << "\n";
+```
+= 292
+- 199
+- 299
+- 192
+> A reference can’t be made to refer to something else. `r = b` assigns 2 to `a`. After that, `b` has nothing to do with it.
+
+== overload-pick | output | 2 | Templates
+```cpp main
+template <class T>
+void f(T) { std::cout << "T"; }
+void f(int) { std::cout << "i"; }
+---
+f(1);
+f('a');
+f(1.5);
+```
+= iTT
+- iiT
+- iii
+- TTT
+> If both fit exactly, the ordinary function wins. For `'a'`, the template fits exactly and the function would need a conversion, so the template wins.
+
+== empty-struct | output | 3 | Classes
+```cpp main
+struct E {};
+struct F : E { int n; };
+struct G { E e; int n; };
+---
+std::cout << sizeof(E) << " " << sizeof(F) << " "
+          << sizeof(G) << "\n";
+```
+= 1 4 8
+- 0 4 4
+- 1 5 5
+- 1 8 8
+> Two objects need different addresses, so nothing has size 0. As a base class, an empty class takes no room (the empty base optimisation). As a member it does, unless you add `[[no_unique_address]]`.
+
+== insert-existing | output | 3 | Maps
+```cpp main
+std::map<std::string, int> m{{"a", 1}};
+m.insert({"a", 5});
+m.emplace("a", 6);
+std::cout << m["a"];
+m.insert_or_assign("a", 7);
+std::cout << m["a"] << "\n";
+```
+= 17
+- 67
+- 57
+- 77
+> `insert` and `emplace` leave an existing key alone. The returned pair tells you whether anything was added. `m["a"] = 7` and `insert_or_assign` overwrite.
+
+== remove-size | output | 3 | Algorithms
+```cpp main
+std::vector<int> v{1, 2, 3, 2};
+auto end = std::remove(v.begin(), v.end(), 2);
+std::cout << v.size() << end - v.begin() << "\n";
+```
+= 42
+- 22
+- 44
+- 24
+> Algorithms only see iterators, so they can’t shrink the vector. `remove` moves what’s kept to the front and returns the new end. `v.erase(end, v.end())` does the rest.
+
+== ternary-type | output | 3 | Types
+```cpp main
+std::cout << (true ? 1 : 2.5) / 2 << "\n";
+```
+= 0.5
+- 0
+- 1
+- 1.25
+> Both sides of `?:` are converted to one common type, here double. So it’s 1.0 / 2.
+
+== copied-binding | output | 2 | Types
+```cpp main
+std::pair<int, int> p{1, 2};
+auto [x, y] = p;
+x = 9;
+auto& [a, b] = p;
+b = 8;
+std::cout << p.first << p.second << "\n";
+```
+= 18
+- 98
+- 12
+- 92
+> `auto [x, y]` makes a copy of the pair first. With `auto&`, the names refer to the original.
+
+== set-order | output | 1 | Containers
+```cpp main
+std::set<int> s{3, 1, 3, 2};
+std::cout << s.size() << ":";
+for (int n : s) std::cout << n;
+std::cout << "\n";
+```
+= 3:123
+- 4:1233
+- 3:312
+- 4:3132
+> A `std::set` keeps each value once, and always sorted. `std::unordered_set` is faster, without any order.
+
+== heap-top | output | 2 | Containers
+```cpp main
+std::priority_queue<int> q;
+for (int n : {3, 9, 4}) q.push(n);
+q.pop();
+std::cout << q.top() << " " << q.size() << "\n";
+```
+= 4 2
+- 9 2
+- 3 2
+- 9 3
+> The largest item is on top, so `pop` removes the 9. For the smallest first: `std::priority_queue<int, std::vector<int>, std::greater<>>`. `pop` returns nothing. Call `top` first.
+
+== static-object | output | 2 | Functions
+```cpp main
+struct Db { Db() { std::cout << "open "; } };
+Db& db() {
+    static Db d;
+    return d;
+}
+---
+std::cout << "start ";
+db();
+db();
+```
+= start open 
+- open start 
+- start open open 
+- open start open 
+> A static local is created the first time the function runs, and only once, even with several threads. That’s the usual way to write a singleton in C++.
+
+== overwrite-return | output | 2 | References
+```cpp main
+int& at(std::vector<int>& v, int i) { return v[i]; }
+---
+std::vector<int> v{1, 2, 3};
+at(v, 1) = 7;
+int n = at(v, 0);
+n = 5;
+std::cout << v[0] << v[1] << "\n";
+```
+= 17
+- 12
+- 57
+- !It doesn’t compile
+> A function that returns a reference can stand on the left of `=`. Storing the result in an `int` makes a copy. That’s how `v[i] = x` works.
+
+== delete-base | choice | 2 | Memory
+`Base* p = new Derived; delete p;` and Base has no virtual destructor. What happens?
+= Undefined behaviour, usually Derived’s destructor doesn’t run
+- Both destructors run
+- It doesn’t compile
+> A class meant to be a base needs `virtual ~Base() = default;`. With `std::shared_ptr<Base>` made from a `Derived` it happens to work, because it remembers how to delete.
+
+== vexing-parse | choice | 3 | Syntax
+What does `Timer t();` do?
+- Creates a Timer with the default constructor
+= Declares a function called `t`
+- It doesn’t compile
+> Anything that can be read as a function declaration is one. This is the “most vexing parse”. Write `Timer t;` or `Timer t{};`.
+
+== explicit | choice | 2 | Classes
+What does `explicit` prevent in `explicit Buffer(int size);`?
+- Creating a Buffer without arguments
+- Copying a Buffer
+= Turning an int into a Buffer without saying so
+> Without it, `void send(Buffer b)` could be called as `send(5)`, which hardly anyone means. Use it for constructors with one argument.
+
+== override-keyword | choice | 1 | Classes
+What does `override` do?
+- It makes the function virtual
+= The compiler checks that it really overrides something
+- It makes the call faster
+> If you get the name, a parameter or `const` slightly wrong, you’d silently create a new function. With `override` you get an error.
+
+== struct-class | choice | 1 | Classes
+What’s the difference between `struct` and `class`?
+- A struct can’t have functions
+- Structs live on the stack
+= Members of a struct are public by default
+> Inheritance is public by default too. Otherwise they’re the same. By habit, `struct` is used for plain data.
+
+== noexcept-move | choice | 3 | Moves
+Why should a move constructor be `noexcept`?
+- It can’t compile otherwise
+= Otherwise `std::vector` copies the items when it grows
+- It runs in constant time then
+> If a move threw halfway, the vector couldn’t go back to its old state. So it only moves if that can’t happen. The default move constructor is `noexcept` if all members are.
+
+== push-invalidates | choice | 2 | Vectors
+You keep a reference to `v[0]` and then call `v.push_back(x)`. Is the reference still good?
+- Yes, always
+= Only if the vector didn’t have to grow
+- No, never
+> If there’s no room left, the items move to a new block and the old one is freed. Call `reserve` first, or keep the index. `std::deque` and `std::list` don’t have this problem when adding at the end.
+
+== map-or-unordered | choice | 1 | Maps
+When is `std::map` the better choice over `std::unordered_map`?
+- When you need the fastest lookup
+= When you need the keys in order
+- When the keys are strings
+> `map` is a balanced tree: log n, sorted, and it can find “the next key after x”. `unordered_map` is a hash table: constant time on average, no order.
+
+== custom-key | choice | 2 | Maps
+What does your own struct need to be a key in `std::map`?
+= A way to compare with `<`
+- A hash function
+- A virtual destructor
+> Since C++20, one line gives you all comparisons: `auto operator<=>(const Key&) const = default;`. For `unordered_map` it needs `==` and a `std::hash`.
+
+== rule-of-five | choice | 2 | Classes
+Your class has a raw pointer that it deletes in the destructor. What else does it need?
+- Nothing
+= Copy and move constructors and assignments, written or deleted
+- A virtual destructor
+> Otherwise a copy has the same pointer, and it gets deleted twice. That’s the rule of five. Better: use `unique_ptr` or `vector`, and write none of them (the rule of zero).
+
+== emplace-or-push | choice | 3 | Vectors
+When does `v.emplace_back(args)` do less work than `v.push_back(x)`?
+- Always
+= When it builds the item in place instead of moving a temporary one
+- Only for ints
+> If you already have an object, both are the same. `emplace_back` also calls `explicit` constructors, so it can hide mistakes: `v.emplace_back(10)` on a vector of vectors adds ten zeros.
+
+== const-member | choice | 1 | Classes
+What does `const` at the end of `int size() const;` promise?
+- The result can’t be changed
+= Calling it doesn’t change the object
+- It’s worked out while compiling
+> Only const functions can be called on a const object or through a `const&`. Members marked `mutable` are the exception, for example a cache.
+
+== erase-in-loop | bug | 2 | Vectors
+This should remove every 2 and print `1 3`.
+```cpp main
+std::vector<int> v{1, 2, 2, 3};
+for (std::size_t i = 0; i < v.size(); ++i) {
+    if (v[i] == 2)
+        v.erase(v.begin() + i);
+}
+for (int n : v) std::cout << n << " ";
+```
+= @4
+```out
+1 3 
+```
+> After `erase`, the next item slides into position `i`, and then `++i` skips it. Use `std::erase(v, 2)`, or only move on when you didn’t remove anything.
+```fix
+std::vector<int> v{1, 2, 2, 3};
+std::erase(v, 2);
+for (int n : v) std::cout << n << " ";
+```
+
+== add-to-copy | bug | 1 | Functions
+This should print 3.
+```cpp main
+void add(std::vector<int> v, int n) {
+    v.push_back(n);
+}
+---
+std::vector<int> nums{1, 2};
+add(nums, 3);
+std::cout << nums.size() << "\n";
+```
+= @1
+```out
+3
+```
+> The vector is passed by value, so the function adds to its own copy. Take `std::vector<int>&`.
+```fix
+void add(std::vector<int>& v, int n) {
+    v.push_back(n);
+}
+---
+std::vector<int> nums{1, 2};
+add(nums, 3);
+std::cout << nums.size() << "\n";
+```
+
+== missing-virtual | bug | 1 | Classes
+This should print `woof`. Which line has to change?
+```cpp main
+struct Animal {
+    void speak() { std::cout << "?"; }
+    virtual ~Animal() = default;
+};
+struct Dog : Animal {
+    void speak() { std::cout << "woof"; }
+};
+---
+std::unique_ptr<Animal> a = std::make_unique<Dog>();
+a->speak();
+```
+= @2
+```out
+woof
+```
+> Without `virtual`, the pointer’s type decides. Mark the base function `virtual`, and the one in Dog `override`.
+```fix
+struct Animal {
+    virtual void speak() { std::cout << "?"; }
+    virtual ~Animal() = default;
+};
+struct Dog : Animal {
+    void speak() override { std::cout << "woof"; }
+};
+---
+std::unique_ptr<Animal> a = std::make_unique<Dog>();
+a->speak();
+```
+
+== member-order | bug | 3 | Classes
+This should print 9. Something about the order is wrong.
+```cpp main
+struct Box {
+    int area;
+    int side;
+    Box(int s) : side(s), area(side * side) {}
+};
+---
+Box b(3);
+std::cout << b.area << "\n";
+```
+= @4,2,3
+```out
+9
+```
+> Members are set up in the order they’re declared, not in the order you list them. `area` comes first and reads `side` before it has a value. Use `s * s`, or declare `side` first.
+```fix
+struct Box {
+    int area;
+    int side;
+    Box(int s) : area(s * s), side(s) {}
+};
+---
+Box b(3);
+std::cout << b.area << "\n";
+```
+
+== stale-reference | bug | 3 | Vectors
+This should print 9. Which line makes `first` useless?
+```cpp main
+std::vector<int> v{1, 2, 3};
+int& first = v[0];
+v.push_back(4);
+first = 9;
+std::cout << v[0] << "\n";
+```
+= @3
+```out
+9
+```
+> The vector is full, so it moves to a bigger block. `first` still refers to the old one, and the 9 is written into freed memory. Write `v[0] = 9`, or take the reference after adding.
+```fix
+std::vector<int> v{1, 2, 3};
+v.push_back(4);
+int& first = v[0];
+first = 9;
+std::cout << v[0] << "\n";
+```
+
+== empty-minus-one | bug | 2 | Loops
+This crashes for an empty vector. Tap the line.
+```cpp main
+std::vector<int> v;
+int rises = 0;
+for (std::size_t i = 0; i < v.size() - 1; ++i) {
+    if (v[i] < v[i + 1]) ++rises;
+}
+std::cout << rises << "\n";
+```
+= @3
+```out
+0
+```
+> `v.size() - 1` is unsigned and wraps around to a huge number. Write `i + 1 < v.size()`.
+```fix
+std::vector<int> v;
+int rises = 0;
+for (std::size_t i = 0; i + 1 < v.size(); ++i) {
+    if (v[i] < v[i + 1]) ++rises;
+}
+std::cout << rises << "\n";
+```
+
+== return-reference | bug | 2 | References
+This returns something that’s already gone. Which line has to change?
+```cpp main silent
+const std::string& greeting(const std::string& who) {
+    std::string s = "Hi " + who;
+    return s;
+}
+---
+std::cout << greeting("Ada") << "\n";
+```
+= @1,3
+```out
+Hi Ada
+```
+> `s` is destroyed when the function ends. Return `std::string` by value. That’s cheap, because the compiler builds the result directly where it’s needed.
+```fix
+std::string greeting(const std::string& who) {
+    std::string s = "Hi " + who;
+    return s;
+}
+---
+std::cout << greeting("Ada") << "\n";
+```
+
+== view-of-temporary | bug | 3 | Strings
+Which line leaves something dangling?
+```cpp main silent
+std::string first = "dry";
+std::string_view v = first + " run";
+std::cout << v.size() << "\n";
+std::cout << v << "\n";
+```
+= @2
+```out
+7
+dry run
+```
+> `first + " run"` is a temporary string that disappears at the end of the line. The view still points to it. Store the result in a `std::string`. Views are best as parameters.
+```fix
+std::string first = "dry";
+std::string v = first + " run";
+std::cout << v.size() << "\n";
+std::cout << v << "\n";
+```
+
+== pointer-cycle | bug | 3 | Memory
+Two nodes that are never freed. Which line should use another type?
+```cpp main
+struct Node {
+    std::shared_ptr<Node> next;
+    std::shared_ptr<Node> prev;
+};
+---
+auto a = std::make_shared<Node>();
+auto b = std::make_shared<Node>();
+a->next = b;
+b->prev = a;
+std::cout << "done\n";
+```
+= @3
+```out
+done
+```
+> Each keeps the other alive, so neither count reaches 0. Make the pointer back a `std::weak_ptr`. It doesn’t count as an owner, and `lock()` gives you a `shared_ptr` if the object still exists.
+```fix
+struct Node {
+    std::shared_ptr<Node> next;
+    std::weak_ptr<Node> prev;
+};
+---
+auto a = std::make_shared<Node>();
+auto b = std::make_shared<Node>();
+a->next = b;
+b->prev = a;
+std::cout << "done\n";
+```
+
+== accumulate-type | bug | 2 | Algorithms
+This should print 1.5.
+```cpp main
+std::vector<double> v{0.5, 0.25, 0.75};
+auto sum = std::accumulate(v.begin(), v.end(), 0);
+std::cout << sum << "\n";
+```
+= @2
+```out
+1.5
+```
+> The sum has the type of the last argument. `0` is an int, so every step is cut off. Write `0.0`.
+```fix
+std::vector<double> v{0.5, 0.25, 0.75};
+auto sum = std::accumulate(v.begin(), v.end(), 0.0);
+std::cout << sum << "\n";
+```
+
+== explain-raii | concept | 2 | Memory
+What is RAII?
+> “Resource acquisition is initialisation”: an object takes something in its constructor and gives it back in its destructor. Since destructors always run when a scope ends, also after an exception or an early return, nothing is forgotten.
+>
+> Examples: `std::unique_ptr` for memory, `std::lock_guard` for a mutex, `std::ofstream` for a file. It’s the reason C++ doesn’t need `finally`.
+
+== explain-smart-pointers | concept | 2 | Memory
+Compare `unique_ptr`, `shared_ptr` and `weak_ptr`.
+> `unique_ptr` has exactly one owner. It can be moved but not copied, and it’s as small and fast as a plain pointer. Make it your default.
+>
+> `shared_ptr` counts its owners and frees the object with the last one. The counter costs memory and atomic updates.
+>
+> `weak_ptr` watches a shared object without owning it. Use it for caches and for the way back in a cycle.
+>
+> A plain pointer or reference is still right for “I only use it, someone else owns it”.
+
+== explain-move | concept | 3 | Moves
+What are move semantics good for?
+> Moving takes over the insides of an object that’s no longer needed, instead of copying them. For a vector, that means copying three pointers and not a million items.
+>
+> The compiler does it by itself for temporaries and for returned local variables. With `std::move(x)` you allow it for a named variable, and promise not to care about its value afterwards. Types such as `unique_ptr`, which can’t be copied, can still be handed on this way.
+
+== explain-vtable | concept | 3 | Classes
+How do virtual functions work inside?
+> Each class with virtual functions has a table of function addresses, the vtable. Every object of that class holds a hidden pointer to it. A virtual call follows that pointer, looks up the function in the table and jumps there.
+>
+> The cost: one pointer per object, one indirect jump per call, and the compiler can usually not inline it. `final` can give that back. The standard doesn’t require this design, but every compiler uses it.
+
+== explain-reference-pointer | concept | 1 | References
+What’s the difference between a reference and a pointer?
+> A reference is another name for an existing object. It has to be set at once, can’t be null and can’t be changed to refer to something else. A pointer is a variable with an address. It can be null, can be changed, and you can calculate with it.
+>
+> Rule of thumb: references for parameters, pointers when “nothing” is a valid answer, smart pointers when there’s ownership.
+
+== explain-const-ref | concept | 1 | Functions
+Why are so many parameters written as `const std::string&`?
+> The reference avoids a copy, and `const` promises not to change the original, which also lets you pass temporaries and literals.
+>
+> For small types such as `int`, pass by value: it’s just as fast. If the function keeps the string, take it by value and `std::move` it into place. For read-only text, `std::string_view` also accepts literals without creating a string.
+
+== explain-vector-growth | concept | 2 | Vectors
+Why is `push_back` fast, even though the vector sometimes has to move everything?
+> When it’s full, the vector gets a block that’s larger by a factor, usually 1.5 or 2, and moves the items over. That happens more and more rarely, so the average cost per item stays constant. This is called amortised O(1).
+>
+> Growing by a fixed amount would make it O(n) per item on average. If you know the size, `reserve` avoids the moving entirely. Any growth invalidates iterators, pointers and references.
+
+== explain-new-malloc | concept | 1 | Memory
+How does `new` differ from `malloc`?
+> `new` allocates memory **and** runs the constructor, returns the right type and throws `std::bad_alloc` if there’s no memory. `delete` runs the destructor. `malloc` only hands out raw bytes, needs a cast in C++ and returns `NULL`.
+>
+> Don’t mix them, and pair `new[]` with `delete[]`. In modern code you rarely write either: use `make_unique` or a container.
+
+== explain-templates | concept | 3 | Templates
+What does the compiler do with a template, and why are templates written in headers?
+> It writes a separate version for each set of types you use. That makes them as fast as hand-written code, but the program gets larger and compiling slower.
+>
+> To create a version, the compiler needs to see the whole body, not only the declaration. That’s why templates live in headers. Concepts (`template <std::integral T>`) check the types up front, which gives short error messages.
+
+== explain-casts | concept | 2 | Types
+Name the four C++ casts and when you’d use each.
+> `static_cast` is for ordinary conversions: double to int, or base to derived when you’re sure. `dynamic_cast` checks while running whether an object really is of a derived class, and gives `nullptr` or throws if not. `const_cast` removes `const`, mostly for old interfaces. `reinterpret_cast` treats the bits as another type, and is rarely right.
+>
+> A C-style cast tries several of these without telling you which, so avoid it.

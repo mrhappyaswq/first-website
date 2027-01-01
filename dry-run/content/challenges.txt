@@ -1,0 +1,5259 @@
+== two-sum | 1 | Hash maps | Two numbers
+Return the positions of the two numbers that add up to `target`, smaller position first. There’s exactly one answer, and you can’t use the same item twice.
+sig two_sum(nums: int[], target: int) -> int[]
+test [2, 7, 11, 15], 9 => [0, 1]
+test [5, 9, 2, 7], 11 => [1, 2]
+test [3, 3], 6 => [0, 1]
+test [-3, 4, 3, 90], 0 => [0, 2]
+hint Checking all pairs works. What could you remember to save the second loop?
+hint For each number, you know exactly which other one you need.
+```py
+def two_sum(nums, target):
+    seen = {}
+    for i, n in enumerate(nums):
+        if target - n in seen:
+            return [seen[target - n], i]
+        seen[n] = i
+    return []
+```
+```c
+int *two_sum(const int *nums, int nums_len, int target, int *out_len) {
+    int *r = malloc(2 * sizeof *r);
+    *out_len = 0;
+    for (int i = 0; i < nums_len; i++) {
+        for (int j = i + 1; j < nums_len; j++) {
+            if (nums[i] + nums[j] == target) {
+                r[0] = i;
+                r[1] = j;
+                *out_len = 2;
+                return r;
+            }
+        }
+    }
+    return r;
+}
+```
+```cpp
+std::vector<int> two_sum(std::vector<int>& nums, int target) {
+    std::unordered_map<int, int> seen;
+    for (int i = 0; i < std::ssize(nums); ++i) {
+        auto it = seen.find(target - nums[i]);
+        if (it != seen.end()) return {it->second, i};
+        seen[nums[i]] = i;
+    }
+    return {};
+}
+```
+```java
+static int[] twoSum(int[] nums, int target) {
+    Map<Integer, Integer> seen = new HashMap<>();
+    for (int i = 0; i < nums.length; i++) {
+        Integer j = seen.get(target - nums[i]);
+        if (j != null) return new int[]{j, i};
+        seen.put(nums[i], i);
+    }
+    return new int[0];
+}
+```
+```rs
+fn two_sum(nums: &[i32], target: i32) -> Vec<i32> {
+    let mut seen = HashMap::new();
+    for (i, n) in nums.iter().enumerate() {
+        if let Some(j) = seen.get(&(target - n)) {
+            return vec![*j, i as i32];
+        }
+        seen.insert(*n, i as i32);
+    }
+    vec![]
+}
+```
+> O(n) time and O(n) memory with a hash map. C has none built in, so its answer checks all pairs in O(n²). If the list were sorted, two pointers would need no extra memory.
+
+== valid-brackets | 1 | Stacks | Matching brackets
+The text contains only the characters `()[]{}`. Return whether every bracket is closed by the right kind, in the right order.
+sig valid_brackets(s: string) -> bool
+test "()[]{}" => true
+test "([)]" => false
+test "{[]}" => true
+test "(" => false
+test ")" => false
+test "" => true
+hint The bracket that was opened last has to be closed first.
+```py
+def valid_brackets(s):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for c in s:
+        if c in pairs:
+            if not stack or stack.pop() != pairs[c]:
+                return False
+        else:
+            stack.append(c)
+    return not stack
+```
+```c
+bool valid_brackets(const char *s) {
+    char *stack = malloc(strlen(s) + 1);
+    int top = 0;
+    bool ok = true;
+    for (; *s && ok; s++) {
+        if (*s == '(') stack[top++] = ')';
+        else if (*s == '[') stack[top++] = ']';
+        else if (*s == '{') stack[top++] = '}';
+        else ok = top > 0 && stack[--top] == *s;
+    }
+    free(stack);
+    return ok && top == 0;
+}
+```
+```cpp
+bool valid_brackets(const std::string& s) {
+    std::string stack;
+    for (char c : s) {
+        if (c == '(') stack.push_back(')');
+        else if (c == '[') stack.push_back(']');
+        else if (c == '{') stack.push_back('}');
+        else {
+            if (stack.empty() || stack.back() != c) return false;
+            stack.pop_back();
+        }
+    }
+    return stack.empty();
+}
+```
+```java
+static boolean validBrackets(String s) {
+    Deque<Character> stack = new ArrayDeque<>();
+    for (char c : s.toCharArray()) {
+        if (c == '(') stack.push(')');
+        else if (c == '[') stack.push(']');
+        else if (c == '{') stack.push('}');
+        else if (stack.isEmpty() || stack.pop() != c) return false;
+    }
+    return stack.isEmpty();
+}
+```
+```rs
+fn valid_brackets(s: &str) -> bool {
+    let mut stack = vec![];
+    for c in s.chars() {
+        match c {
+            '(' => stack.push(')'),
+            '[' => stack.push(']'),
+            '{' => stack.push('}'),
+            _ => {
+                if stack.pop() != Some(c) {
+                    return false;
+                }
+            }
+        }
+    }
+    stack.is_empty()
+}
+```
+> O(n). Pushing the bracket you expect, instead of the one you saw, makes the comparison simple. People often forget the last line: something may still be open.
+
+== reverse-list | 1 | Linked lists | Reverse a linked list
+Turn the list around and return the new first node.
+sig reverse_list(head: list) -> list
+test [1, 2, 3, 4] => [4, 3, 2, 1]
+test [1, 2] => [2, 1]
+test [7] => [7]
+test [] => []
+hint Walk through the list and let each node point to the one before it.
+hint Before you change `next`, save where it pointed.
+```py
+def reverse_list(head):
+    prev = None
+    while head:
+        rest = head.next
+        head.next = prev
+        prev = head
+        head = rest
+    return prev
+```
+```c
+struct ListNode *reverse_list(struct ListNode *head) {
+    struct ListNode *prev = NULL;
+    while (head) {
+        struct ListNode *rest = head->next;
+        head->next = prev;
+        prev = head;
+        head = rest;
+    }
+    return prev;
+}
+```
+```cpp
+ListNode* reverse_list(ListNode* head) {
+    ListNode* prev = nullptr;
+    while (head) {
+        ListNode* rest = head->next;
+        head->next = prev;
+        prev = head;
+        head = rest;
+    }
+    return prev;
+}
+```
+```java
+static ListNode reverseList(ListNode head) {
+    ListNode prev = null;
+    while (head != null) {
+        ListNode rest = head.next;
+        head.next = prev;
+        prev = head;
+        head = rest;
+    }
+    return prev;
+}
+```
+```rs
+fn reverse_list(mut head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+    let mut prev = None;
+    while let Some(mut node) = head {
+        head = node.next.take();
+        node.next = prev;
+        prev = Some(node);
+    }
+    prev
+}
+```
+> O(n) time, constant memory. This one is asked everywhere, and it’s a building block for harder list problems. Draw three nodes and move the arrows one by one.
+
+== merge-lists | 1 | Linked lists | Merge two sorted lists
+Both lists are sorted. Join them into one sorted list by relinking the nodes.
+sig merge_lists(a: list, b: list) -> list
+test [1, 3, 5], [2, 4] => [1, 2, 3, 4, 5]
+test [], [1] => [1]
+test [], [] => []
+test [1, 1], [1] => [1, 1, 1]
+hint A helper node in front saves you from treating the first one specially.
+```py
+def merge_lists(a, b):
+    start = tail = ListNode()
+    while a and b:
+        if a.val <= b.val:
+            tail.next, a = a, a.next
+        else:
+            tail.next, b = b, b.next
+        tail = tail.next
+    tail.next = a or b
+    return start.next
+```
+```c
+struct ListNode *merge_lists(struct ListNode *a, struct ListNode *b) {
+    struct ListNode *head = NULL, **tail = &head;
+    while (a && b) {
+        struct ListNode **from = a->val <= b->val ? &a : &b;
+        *tail = *from;
+        *from = (*from)->next;
+        tail = &(*tail)->next;
+    }
+    *tail = a ? a : b;
+    return head;
+}
+```
+```cpp
+ListNode* merge_lists(ListNode* a, ListNode* b) {
+    ListNode start{0};
+    ListNode* tail = &start;
+    while (a && b) {
+        ListNode*& from = a->val <= b->val ? a : b;
+        tail->next = from;
+        tail = from;
+        from = from->next;
+    }
+    tail->next = a ? a : b;
+    return start.next;
+}
+```
+```java
+static ListNode mergeLists(ListNode a, ListNode b) {
+    ListNode start = new ListNode(0), tail = start;
+    while (a != null && b != null) {
+        if (a.val <= b.val) {
+            tail.next = a;
+            a = a.next;
+        } else {
+            tail.next = b;
+            b = b.next;
+        }
+        tail = tail.next;
+    }
+    tail.next = a != null ? a : b;
+    return start.next;
+}
+```
+```rs
+fn merge_lists(a: Option<Box<ListNode>>, b: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+    match (a, b) {
+        (None, rest) | (rest, None) => rest,
+        (Some(mut x), Some(mut y)) => {
+            if x.val <= y.val {
+                x.next = merge_lists(x.next.take(), Some(y));
+                Some(x)
+            } else {
+                y.next = merge_lists(Some(x), y.next.take());
+                Some(y)
+            }
+        }
+    }
+}
+```
+> O(n + m). Once one list is empty, the rest of the other is already in order, so it’s simply attached. The Rust answer is recursive because moving boxes around is easiest that way.
+
+== best-trade | 1 | Arrays | Buy low, sell high
+You get the price of a share for each day. Buy on one day and sell on a later one. Return the largest profit, or 0 if there’s none.
+sig best_trade(prices: int[]) -> int
+test [7, 1, 5, 3, 6, 4] => 5
+test [7, 6, 4, 3] => 0
+test [2, 9, 1, 5] => 7
+test [3] => 0
+test [] => 0
+hint If you sell today, on which earlier day should you have bought?
+```py
+def best_trade(prices):
+    low, best = float("inf"), 0
+    for p in prices:
+        low = min(low, p)
+        best = max(best, p - low)
+    return best
+```
+```c
+int best_trade(const int *prices, int prices_len) {
+    int best = 0;
+    int low = prices_len ? prices[0] : 0;
+    for (int i = 0; i < prices_len; i++) {
+        if (prices[i] < low) low = prices[i];
+        if (prices[i] - low > best) best = prices[i] - low;
+    }
+    return best;
+}
+```
+```cpp
+int best_trade(std::vector<int>& prices) {
+    int low = INT_MAX, best = 0;
+    for (int p : prices) {
+        low = std::min(low, p);
+        best = std::max(best, p - low);
+    }
+    return best;
+}
+```
+```java
+static int bestTrade(int[] prices) {
+    int low = Integer.MAX_VALUE, best = 0;
+    for (int p : prices) {
+        low = Math.min(low, p);
+        best = Math.max(best, p - low);
+    }
+    return best;
+}
+```
+```rs
+fn best_trade(prices: &[i32]) -> i32 {
+    let mut low = i32::MAX;
+    let mut best = 0;
+    for &p in prices {
+        low = low.min(p);
+        best = best.max(p - low);
+    }
+    best
+}
+```
+> One pass, O(n). You only need to remember the lowest price so far. The lowest price of the whole list is no use if it comes after the highest.
+
+== clean-palindrome | 1 | Strings | Palindrome, ignoring the rest
+Return whether the text reads the same both ways, looking only at letters and digits and ignoring upper and lower case.
+sig clean_palindrome(s: string) -> bool
+test "A man, a plan, a canal: Panama" => true
+test "race a car" => false
+test "No lemon, no melon" => true
+test ".," => true
+test "0P" => false
+hint Start at both ends and move inward, skipping what doesn’t count.
+```py
+def clean_palindrome(s):
+    i, j = 0, len(s) - 1
+    while i < j:
+        if not s[i].isalnum():
+            i += 1
+        elif not s[j].isalnum():
+            j -= 1
+        elif s[i].lower() != s[j].lower():
+            return False
+        else:
+            i, j = i + 1, j - 1
+    return True
+```
+```c
+bool clean_palindrome(const char *s) {
+    int i = 0, j = (int)strlen(s) - 1;
+    while (i < j) {
+        if (!isalnum((unsigned char)s[i])) i++;
+        else if (!isalnum((unsigned char)s[j])) j--;
+        else if (tolower((unsigned char)s[i++]) !=
+                 tolower((unsigned char)s[j--])) return false;
+    }
+    return true;
+}
+```
+```cpp
+bool clean_palindrome(const std::string& s) {
+    int i = 0, j = std::ssize(s) - 1;
+    auto word = [](unsigned char c) { return std::isalnum(c) != 0; };
+    while (i < j) {
+        if (!word(s[i])) ++i;
+        else if (!word(s[j])) --j;
+        else if (std::tolower(static_cast<unsigned char>(s[i++])) !=
+                 std::tolower(static_cast<unsigned char>(s[j--])))
+            return false;
+    }
+    return true;
+}
+```
+```java
+static boolean cleanPalindrome(String s) {
+    int i = 0, j = s.length() - 1;
+    while (i < j) {
+        if (!Character.isLetterOrDigit(s.charAt(i))) i++;
+        else if (!Character.isLetterOrDigit(s.charAt(j))) j--;
+        else if (Character.toLowerCase(s.charAt(i++))
+                != Character.toLowerCase(s.charAt(j--))) return false;
+    }
+    return true;
+}
+```
+```rs
+fn clean_palindrome(s: &str) -> bool {
+    let word = || {
+        s.chars()
+            .filter(|c| c.is_alphanumeric())
+            .map(|c| c.to_ascii_lowercase())
+    };
+    word().eq(word().rev())
+}
+```
+> Two positions moving inward take O(n) time and no extra memory. Cleaning the text first and comparing it with its reverse is shorter and fine too. Mention the memory it needs.
+
+== tree-depth | 1 | Trees | Depth of a tree
+Return how many levels the tree has. An empty tree has 0.
+sig tree_depth(root: tree) -> int
+test [3, 9, 20, null, null, 15, 7] => 3
+test [1, null, 2, 3] => 3
+test [1] => 1
+test [] => 0
+hint If you knew the depth of both halves, what would be the answer?
+```py
+def tree_depth(root):
+    if root is None:
+        return 0
+    return 1 + max(tree_depth(root.left), tree_depth(root.right))
+```
+```c
+int tree_depth(struct TreeNode *root) {
+    if (!root) return 0;
+    int l = tree_depth(root->left);
+    int r = tree_depth(root->right);
+    return 1 + (l > r ? l : r);
+}
+```
+```cpp
+int tree_depth(TreeNode* root) {
+    if (!root) return 0;
+    return 1 + std::max(tree_depth(root->left), tree_depth(root->right));
+}
+```
+```java
+static int treeDepth(TreeNode root) {
+    if (root == null) return 0;
+    return 1 + Math.max(treeDepth(root.left), treeDepth(root.right));
+}
+```
+```rs
+fn tree_depth(root: Option<Box<TreeNode>>) -> i32 {
+    match root {
+        None => 0,
+        Some(n) => 1 + tree_depth(n.left).max(tree_depth(n.right)),
+    }
+}
+```
+> O(n) time. The memory is the depth of the tree, because of the open calls. Nearly every tree problem has this shape: handle the empty tree, ask both sides, combine.
+
+== mirror-tree | 1 | Trees | Mirror a tree
+Swap left and right everywhere in the tree, and return its root.
+sig mirror_tree(root: tree) -> tree
+test [4, 2, 7, 1, 3, 6, 9] => [4, 7, 2, 9, 6, 3, 1]
+test [1, 2] => [1, null, 2]
+test [5] => [5]
+test [] => []
+hint Swap the two children, then do the same inside each.
+```py
+def mirror_tree(root):
+    if root:
+        root.left, root.right = mirror_tree(root.right), mirror_tree(root.left)
+    return root
+```
+```c
+struct TreeNode *mirror_tree(struct TreeNode *root) {
+    if (!root) return NULL;
+    struct TreeNode *left = mirror_tree(root->left);
+    root->left = mirror_tree(root->right);
+    root->right = left;
+    return root;
+}
+```
+```cpp
+TreeNode* mirror_tree(TreeNode* root) {
+    if (!root) return nullptr;
+    std::swap(root->left, root->right);
+    mirror_tree(root->left);
+    mirror_tree(root->right);
+    return root;
+}
+```
+```java
+static TreeNode mirrorTree(TreeNode root) {
+    if (root == null) return null;
+    TreeNode left = mirrorTree(root.left);
+    root.left = mirrorTree(root.right);
+    root.right = left;
+    return root;
+}
+```
+```rs
+fn mirror_tree(root: Option<Box<TreeNode>>) -> Option<Box<TreeNode>> {
+    root.map(|mut n| {
+        let left = mirror_tree(n.left.take());
+        n.left = mirror_tree(n.right.take());
+        n.right = left;
+        n
+    })
+}
+```
+> O(n). The one trap is overwriting a side before you’ve saved it. This question is famous because the author of a popular tool was once turned down after failing it.
+
+== count-ones | 1 | Bits | Count the ones
+Return how many 1 bits the number has in binary. `n` is never negative.
+sig count_ones(n: int) -> int
+test 11 => 3
+test 0 => 0
+test 128 => 1
+test 2147483647 => 31
+hint `n & 1` is the last bit.
+hint `n & (n - 1)` removes the lowest 1.
+```py
+def count_ones(n):
+    count = 0
+    while n:
+        n &= n - 1
+        count += 1
+    return count
+```
+```c
+int count_ones(int n) {
+    int count = 0;
+    while (n) {
+        n &= n - 1;
+        count++;
+    }
+    return count;
+}
+```
+```cpp
+int count_ones(int n) {
+    int count = 0;
+    while (n) {
+        n &= n - 1;
+        ++count;
+    }
+    return count;
+}
+```
+```java
+static int countOnes(int n) {
+    int count = 0;
+    while (n != 0) {
+        n &= n - 1;
+        count++;
+    }
+    return count;
+}
+```
+```rs
+fn count_ones(mut n: i32) -> i32 {
+    let mut count = 0;
+    while n != 0 {
+        n &= n - 1;
+        count += 1;
+    }
+    count
+}
+```
+> The loop runs once per 1 bit. Every language has it built in: `n.bit_count()` in Python, `std::popcount` in C++, `Integer.bitCount` in Java and `n.count_ones()` in Rust. Know both.
+
+== climb-stairs | 1 | Dynamic programming | Climb the stairs
+You climb `n` steps, taking one or two at a time. In how many different ways can you do it?
+sig climb_stairs(n: int) -> long
+test 2 => 2
+test 3 => 3
+test 5 => 8
+test 1 => 1
+test 50 => 20365011074
+hint Your last move was either one step or two. How many ways lead to each of those?
+```py
+def climb_stairs(n):
+    a, b = 1, 1
+    for _ in range(n - 1):
+        a, b = b, a + b
+    return b
+```
+```c
+long long climb_stairs(int n) {
+    long long a = 1, b = 1;
+    for (int i = 1; i < n; i++) {
+        long long c = a + b;
+        a = b;
+        b = c;
+    }
+    return b;
+}
+```
+```cpp
+long long climb_stairs(int n) {
+    long long a = 1, b = 1;
+    for (int i = 1; i < n; ++i) a = std::exchange(b, a + b);
+    return b;
+}
+```
+```java
+static long climbStairs(int n) {
+    long a = 1, b = 1;
+    for (int i = 1; i < n; i++) {
+        long c = a + b;
+        a = b;
+        b = c;
+    }
+    return b;
+}
+```
+```rs
+fn climb_stairs(n: i32) -> i64 {
+    let (mut a, mut b) = (1, 1);
+    for _ in 1..n {
+        (a, b) = (b, a + b);
+    }
+    b
+}
+```
+> These are the Fibonacci numbers. Plain recursion takes about 1.6ⁿ steps, so 50 would never finish. The result doesn’t fit into 32 bits, which is why it returns a long.
+
+== same-letters | 1 | Strings | Anagrams
+Return whether both texts consist of exactly the same letters, in any order. They contain only small letters a to z.
+sig same_letters(a: string, b: string) -> bool
+test "listen", "silent" => true
+test "rat", "car" => false
+test "aab", "abb" => false
+test "a", "aa" => false
+test "", "" => true
+hint Count the letters of one text, then take them away with the other.
+```py
+def same_letters(a, b):
+    count = {}
+    for c in a:
+        count[c] = count.get(c, 0) + 1
+    for c in b:
+        count[c] = count.get(c, 0) - 1
+    return not any(count.values())
+```
+```c
+bool same_letters(const char *a, const char *b) {
+    int count[26] = {0};
+    while (*a) count[*a++ - 'a']++;
+    while (*b) count[*b++ - 'a']--;
+    for (int i = 0; i < 26; i++)
+        if (count[i]) return false;
+    return true;
+}
+```
+```cpp
+bool same_letters(const std::string& a, const std::string& b) {
+    std::array<int, 26> count{};
+    for (char c : a) ++count[c - 'a'];
+    for (char c : b) --count[c - 'a'];
+    return std::ranges::all_of(count, [](int n) { return n == 0; });
+}
+```
+```java
+static boolean sameLetters(String a, String b) {
+    int[] count = new int[26];
+    for (char c : a.toCharArray()) count[c - 'a']++;
+    for (char c : b.toCharArray()) count[c - 'a']--;
+    for (int n : count) if (n != 0) return false;
+    return true;
+}
+```
+```rs
+fn same_letters(a: &str, b: &str) -> bool {
+    let mut count = [0; 26];
+    for c in a.bytes() {
+        count[(c - b'a') as usize] += 1;
+    }
+    for c in b.bytes() {
+        count[(c - b'a') as usize] -= 1;
+    }
+    count.iter().all(|n| *n == 0)
+}
+```
+> O(n) with a fixed 26 counters. Sorting both texts and comparing them is shorter and takes O(n log n). Say both, and ask which letters can occur.
+
+== fizz-buzz | 1 | Basics | FizzBuzz
+Return the numbers from 1 to `n` as texts. Multiples of 3 become `Fizz`, multiples of 5 `Buzz`, and multiples of both `FizzBuzz`.
+sig fizz_buzz(n: int) -> string[]
+test 5 => ["1", "2", "Fizz", "4", "Buzz"]
+test 15 => ["1", "2", "Fizz", "4", "Buzz", "Fizz", "7", "8", "Fizz", "Buzz", "11", "Fizz", "13", "14", "FizzBuzz"]
+test 1 => ["1"]
+hint The order of the checks matters.
+```py
+def fizz_buzz(n):
+    out = []
+    for i in range(1, n + 1):
+        s = ""
+        if i % 3 == 0:
+            s += "Fizz"
+        if i % 5 == 0:
+            s += "Buzz"
+        out.append(s or str(i))
+    return out
+```
+```cpp
+std::vector<std::string> fizz_buzz(int n) {
+    std::vector<std::string> out;
+    for (int i = 1; i <= n; ++i) {
+        std::string s;
+        if (i % 3 == 0) s += "Fizz";
+        if (i % 5 == 0) s += "Buzz";
+        out.push_back(s.empty() ? std::to_string(i) : s);
+    }
+    return out;
+}
+```
+```java
+static String[] fizzBuzz(int n) {
+    String[] out = new String[n];
+    for (int i = 1; i <= n; i++) {
+        String s = "";
+        if (i % 3 == 0) s += "Fizz";
+        if (i % 5 == 0) s += "Buzz";
+        out[i - 1] = s.isEmpty() ? String.valueOf(i) : s;
+    }
+    return out;
+}
+```
+```rs
+fn fizz_buzz(n: i32) -> Vec<String> {
+    (1..=n)
+        .map(|i| match (i % 3, i % 5) {
+            (0, 0) => "FizzBuzz".to_string(),
+            (0, _) => "Fizz".to_string(),
+            (_, 0) => "Buzz".to_string(),
+            _ => i.to_string(),
+        })
+        .collect()
+}
+```
+> It only checks whether you can write a loop and order your conditions. Building the text from two parts avoids a separate case for 15.
+
+== move-zeros | 1 | Two pointers | Zeros to the end
+Return the list with all zeros moved to the end. The other numbers keep their order. Do it in one pass.
+sig move_zeros(nums: int[]) -> int[]
+test [0, 1, 0, 3, 12] => [1, 3, 12, 0, 0]
+test [0, 0] => [0, 0]
+test [4, 5] => [4, 5]
+test [] => []
+hint Keep a second position that says where the next number other than zero belongs.
+```py
+def move_zeros(nums):
+    write = 0
+    for i, n in enumerate(nums):
+        if n != 0:
+            nums[write], nums[i] = nums[i], nums[write]
+            write += 1
+    return nums
+```
+```c
+int *move_zeros(const int *nums, int nums_len, int *out_len) {
+    int *r = calloc(nums_len ? nums_len : 1, sizeof *r);
+    int write = 0;
+    for (int i = 0; i < nums_len; i++)
+        if (nums[i] != 0) r[write++] = nums[i];
+    *out_len = nums_len;
+    return r;
+}
+```
+```cpp
+std::vector<int> move_zeros(std::vector<int>& nums) {
+    std::size_t write = 0;
+    for (std::size_t i = 0; i < nums.size(); ++i) {
+        if (nums[i] != 0) std::swap(nums[write++], nums[i]);
+    }
+    return nums;
+}
+```
+```java
+static int[] moveZeros(int[] nums) {
+    int write = 0;
+    for (int i = 0; i < nums.length; i++) {
+        if (nums[i] != 0) {
+            int t = nums[write];
+            nums[write++] = nums[i];
+            nums[i] = t;
+        }
+    }
+    return nums;
+}
+```
+```rs
+fn move_zeros(nums: &[i32]) -> Vec<i32> {
+    let mut v: Vec<i32> = nums.iter().copied().filter(|n| *n != 0).collect();
+    v.resize(nums.len(), 0);
+    v
+}
+```
+> O(n). The swapping version works inside the list without extra memory. Reading with one position and writing with another is a pattern you’ll use again and again.
+
+== find-sorted | 1 | Searching | Binary search
+The list is sorted and has no duplicates. Return the position of `target`, or -1. Use O(log n) steps.
+sig find_sorted(nums: int[], target: int) -> int
+test [-1, 0, 3, 5, 9, 12], 9 => 4
+test [-1, 0, 3, 5, 9, 12], 2 => -1
+test [5], 5 => 0
+test [], 1 => -1
+test [1, 2], 2 => 1
+hint After looking at the middle, which half can you forget?
+```py
+def find_sorted(nums, target):
+    lo, hi = 0, len(nums) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+```
+```c
+int find_sorted(const int *nums, int nums_len, int target) {
+    int lo = 0, hi = nums_len - 1;
+    while (lo <= hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (nums[mid] == target) return mid;
+        if (nums[mid] < target) lo = mid + 1;
+        else hi = mid - 1;
+    }
+    return -1;
+}
+```
+```cpp
+int find_sorted(std::vector<int>& nums, int target) {
+    int lo = 0, hi = std::ssize(nums) - 1;
+    while (lo <= hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (nums[mid] == target) return mid;
+        if (nums[mid] < target) lo = mid + 1;
+        else hi = mid - 1;
+    }
+    return -1;
+}
+```
+```java
+static int findSorted(int[] nums, int target) {
+    int lo = 0, hi = nums.length - 1;
+    while (lo <= hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (nums[mid] == target) return mid;
+        if (nums[mid] < target) lo = mid + 1;
+        else hi = mid - 1;
+    }
+    return -1;
+}
+```
+```rs
+fn find_sorted(nums: &[i32], target: i32) -> i32 {
+    let (mut lo, mut hi) = (0, nums.len());
+    while lo < hi {
+        let mid = lo + (hi - lo) / 2;
+        if nums[mid] == target {
+            return mid as i32;
+        }
+        if nums[mid] < target {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    -1
+}
+```
+> Test it with an empty list, one item, the first, the last, and something missing. In Rust, positions can’t be negative, so there the end isn’t included. Both styles work, as long as you don’t mix them.
+
+== roman-number | 1 | Strings | Roman numerals
+Turn a Roman numeral into a number. I is 1, V is 5, X is 10, L is 50, C is 100, D is 500 and M is 1000. A smaller sign before a larger one is subtracted: IV is 4, XC is 90.
+sig roman_number(s: string) -> int
+test "III" => 3
+test "LVIII" => 58
+test "MCMXCIV" => 1994
+test "IX" => 9
+test "MMXXVI" => 2026
+hint Look at each sign together with the one after it.
+```py
+def roman_number(s):
+    value = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
+    total = last = 0
+    for c in reversed(s):
+        v = value[c]
+        total += v if v >= last else -v
+        last = v
+    return total
+```
+```c
+static int value(char c) {
+    switch (c) {
+    case 'I': return 1;
+    case 'V': return 5;
+    case 'X': return 10;
+    case 'L': return 50;
+    case 'C': return 100;
+    case 'D': return 500;
+    case 'M': return 1000;
+    default: return 0;
+    }
+}
+int roman_number(const char *s) {
+    int total = 0;
+    for (; *s; s++) {
+        int v = value(s[0]);
+        total += v < value(s[1]) ? -v : v;
+    }
+    return total;
+}
+```
+```cpp
+int roman_number(const std::string& s) {
+    const std::unordered_map<char, int> value{
+        {'I', 1}, {'V', 5}, {'X', 10}, {'L', 50},
+        {'C', 100}, {'D', 500}, {'M', 1000}};
+    int total = 0, last = 0;
+    for (auto it = s.rbegin(); it != s.rend(); ++it) {
+        int v = value.at(*it);
+        total += v >= last ? v : -v;
+        last = v;
+    }
+    return total;
+}
+```
+```java
+static int romanNumber(String s) {
+    Map<Character, Integer> value = Map.of('I', 1, 'V', 5, 'X', 10,
+        'L', 50, 'C', 100, 'D', 500, 'M', 1000);
+    int total = 0, last = 0;
+    for (int i = s.length() - 1; i >= 0; i--) {
+        int v = value.get(s.charAt(i));
+        total += v >= last ? v : -v;
+        last = v;
+    }
+    return total;
+}
+```
+```rs
+fn roman_number(s: &str) -> i32 {
+    let value = |c| match c {
+        'I' => 1,
+        'V' => 5,
+        'X' => 10,
+        'L' => 50,
+        'C' => 100,
+        'D' => 500,
+        'M' => 1000,
+        _ => 0,
+    };
+    let (mut total, mut last) = (0, 0);
+    for v in s.chars().rev().map(value) {
+        total += if v >= last { v } else { -v };
+        last = v;
+    }
+    total
+}
+```
+> O(n). Going from right to left means you always know the sign that comes after. In C, looking at `s[1]` is safe even at the end, because the closing zero is there.
+
+== missing-number | 1 | Arrays | The missing number
+The list holds the numbers from 0 to n, in any order, except one. Return the missing one, without extra lists.
+sig missing_number(nums: int[]) -> int
+test [3, 0, 1] => 2
+test [0, 1] => 2
+test [9, 6, 4, 2, 3, 5, 7, 0, 1] => 8
+test [0] => 1
+test [1] => 0
+hint What would the sum be if nothing were missing?
+```py
+def missing_number(nums):
+    n = len(nums)
+    return n * (n + 1) // 2 - sum(nums)
+```
+```c
+int missing_number(const int *nums, int nums_len) {
+    int x = nums_len;
+    for (int i = 0; i < nums_len; i++) x ^= i ^ nums[i];
+    return x;
+}
+```
+```cpp
+int missing_number(std::vector<int>& nums) {
+    int n = std::ssize(nums);
+    return n * (n + 1) / 2 - std::accumulate(nums.begin(), nums.end(), 0);
+}
+```
+```java
+static int missingNumber(int[] nums) {
+    int x = nums.length;
+    for (int i = 0; i < nums.length; i++) x ^= i ^ nums[i];
+    return x;
+}
+```
+```rs
+fn missing_number(nums: &[i32]) -> i32 {
+    let n = nums.len() as i32;
+    n * (n + 1) / 2 - nums.iter().sum::<i32>()
+}
+```
+> O(n) and no extra memory. The sum can overflow for very long lists. The version with exclusive or can’t: every number meets itself and cancels out, except the missing one.
+
+== longest-unique | 2 | Sliding window | Longest stretch without repeats
+Return the length of the longest connected part of the text in which no character appears twice.
+sig longest_unique(s: string) -> int
+test "abcabcbb" => 3
+test "bbbbb" => 1
+test "pwwkew" => 3
+test "" => 0
+test "abba" => 2
+test "dvdf" => 3
+hint Keep a window without repeats. What has to happen when the next character is already inside?
+hint If you remember where each character was last seen, the left end can jump.
+```py
+def longest_unique(s):
+    last = {}
+    start = best = 0
+    for i, c in enumerate(s):
+        if last.get(c, -1) >= start:
+            start = last[c] + 1
+        last[c] = i
+        best = max(best, i - start + 1)
+    return best
+```
+```c
+int longest_unique(const char *s) {
+    int last[256], start = 0, best = 0;
+    for (int i = 0; i < 256; i++) last[i] = -1;
+    for (int i = 0; s[i]; i++) {
+        unsigned char c = s[i];
+        if (last[c] >= start) start = last[c] + 1;
+        last[c] = i;
+        if (i - start + 1 > best) best = i - start + 1;
+    }
+    return best;
+}
+```
+```cpp
+int longest_unique(const std::string& s) {
+    std::array<int, 256> last;
+    last.fill(-1);
+    int start = 0, best = 0;
+    for (int i = 0; i < std::ssize(s); ++i) {
+        unsigned char c = s[i];
+        start = std::max(start, last[c] + 1);
+        last[c] = i;
+        best = std::max(best, i - start + 1);
+    }
+    return best;
+}
+```
+```java
+static int longestUnique(String s) {
+    Map<Character, Integer> last = new HashMap<>();
+    int start = 0, best = 0;
+    for (int i = 0; i < s.length(); i++) {
+        Integer seen = last.put(s.charAt(i), i);
+        if (seen != null) start = Math.max(start, seen + 1);
+        best = Math.max(best, i - start + 1);
+    }
+    return best;
+}
+```
+```rs
+fn longest_unique(s: &str) -> i32 {
+    let mut last = HashMap::new();
+    let (mut start, mut best) = (0, 0);
+    for (i, c) in s.chars().enumerate() {
+        if let Some(seen) = last.insert(c, i) {
+            start = start.max(seen + 1);
+        }
+        best = best.max(i + 1 - start);
+    }
+    best as i32
+}
+```
+> O(n). The trap is a text such as `abba`: when the last a comes, its earlier place is already outside the window, so the start must not move back. That’s what the comparison or `max` is for.
+
+== product-others | 2 | Arrays | Product of the others
+For each position, return the product of all the **other** numbers. Don’t use division. The results fit into an int.
+sig product_others(nums: int[]) -> int[]
+test [1, 2, 3, 4] => [24, 12, 8, 6]
+test [-1, 1, 0, -3, 3] => [0, 0, 9, 0, 0]
+test [5, 2] => [2, 5]
+test [0, 4, 0] => [0, 0, 0]
+hint It’s everything on the left times everything on the right.
+```py
+def product_others(nums):
+    out = [1] * len(nums)
+    left = right = 1
+    for i in range(len(nums)):
+        out[i] *= left
+        left *= nums[i]
+    for i in reversed(range(len(nums))):
+        out[i] *= right
+        right *= nums[i]
+    return out
+```
+```c
+int *product_others(const int *nums, int nums_len, int *out_len) {
+    int *r = malloc((nums_len + 1) * sizeof *r);
+    int left = 1, right = 1;
+    for (int i = 0; i < nums_len; i++) {
+        r[i] = left;
+        left *= nums[i];
+    }
+    for (int i = nums_len - 1; i >= 0; i--) {
+        r[i] *= right;
+        right *= nums[i];
+    }
+    *out_len = nums_len;
+    return r;
+}
+```
+```cpp
+std::vector<int> product_others(std::vector<int>& nums) {
+    std::vector<int> out(nums.size(), 1);
+    int left = 1, right = 1;
+    for (std::size_t i = 0; i < nums.size(); ++i) {
+        out[i] = left;
+        left *= nums[i];
+    }
+    for (std::size_t i = nums.size(); i-- > 0;) {
+        out[i] *= right;
+        right *= nums[i];
+    }
+    return out;
+}
+```
+```java
+static int[] productOthers(int[] nums) {
+    int[] out = new int[nums.length];
+    int left = 1, right = 1;
+    for (int i = 0; i < nums.length; i++) {
+        out[i] = left;
+        left *= nums[i];
+    }
+    for (int i = nums.length - 1; i >= 0; i--) {
+        out[i] *= right;
+        right *= nums[i];
+    }
+    return out;
+}
+```
+```rs
+fn product_others(nums: &[i32]) -> Vec<i32> {
+    let mut out = vec![1; nums.len()];
+    let mut left = 1;
+    for (o, n) in out.iter_mut().zip(nums) {
+        *o = left;
+        left *= n;
+    }
+    let mut right = 1;
+    for (o, n) in out.iter_mut().zip(nums).rev() {
+        *o *= right;
+        right *= n;
+    }
+    out
+}
+```
+> Two passes, O(n), and no extra list besides the result. Dividing the total product would fail as soon as there’s a zero, and interviewers ask about exactly that.
+
+== largest-sum | 2 | Dynamic programming | Largest sum in a row
+Return the largest sum you can get from a connected part of the list. The part has at least one number.
+sig largest_sum(nums: int[]) -> int
+test [-2, 1, -3, 4, -1, 2, 1, -5, 4] => 6
+test [1] => 1
+test [-3, -1, -2] => -1
+test [5, 4, -1, 7, 8] => 23
+hint What’s the best sum that ends exactly at this position?
+```py
+def largest_sum(nums):
+    best = here = nums[0]
+    for n in nums[1:]:
+        here = max(n, here + n)
+        best = max(best, here)
+    return best
+```
+```c
+int largest_sum(const int *nums, int nums_len) {
+    int here = nums[0], best = nums[0];
+    for (int i = 1; i < nums_len; i++) {
+        here = here > 0 ? here + nums[i] : nums[i];
+        if (here > best) best = here;
+    }
+    return best;
+}
+```
+```cpp
+int largest_sum(std::vector<int>& nums) {
+    int here = nums[0], best = nums[0];
+    for (std::size_t i = 1; i < nums.size(); ++i) {
+        here = std::max(nums[i], here + nums[i]);
+        best = std::max(best, here);
+    }
+    return best;
+}
+```
+```java
+static int largestSum(int[] nums) {
+    int here = nums[0], best = nums[0];
+    for (int i = 1; i < nums.length; i++) {
+        here = Math.max(nums[i], here + nums[i]);
+        best = Math.max(best, here);
+    }
+    return best;
+}
+```
+```rs
+fn largest_sum(nums: &[i32]) -> i32 {
+    let (mut here, mut best) = (nums[0], nums[0]);
+    for &n in &nums[1..] {
+        here = n.max(here + n);
+        best = best.max(here);
+    }
+    best
+}
+```
+> This is Kadane’s algorithm, O(n). If the sum so far is negative, it can only hurt, so start again. Starting `best` at 0 is the classic mistake: it breaks when all numbers are negative.
+
+== group-anagrams | 2 | Hash maps | Group the anagrams
+Put words made of the same letters into one group. The order of the groups, and inside them, doesn’t matter.
+sig group_anagrams(words: string[]) -> string[][]
+flags any-order any-order-inner
+test ["eat", "tea", "tan", "ate", "nat", "bat"] => [["eat", "tea", "ate"], ["tan", "nat"], ["bat"]]
+test [""] => [[""]]
+test ["a"] => [["a"]]
+hint What do all the words in a group have in common that could be a key?
+```py
+def group_anagrams(words):
+    groups = {}
+    for w in words:
+        groups.setdefault("".join(sorted(w)), []).append(w)
+    return list(groups.values())
+```
+```cpp
+std::vector<std::vector<std::string>> group_anagrams(std::vector<std::string>& words) {
+    std::unordered_map<std::string, std::vector<std::string>> groups;
+    for (const auto& w : words) {
+        std::string key = w;
+        std::sort(key.begin(), key.end());
+        groups[key].push_back(w);
+    }
+    std::vector<std::vector<std::string>> out;
+    for (auto& [key, group] : groups) out.push_back(std::move(group));
+    return out;
+}
+```
+```java
+static String[][] groupAnagrams(String[] words) {
+    Map<String, List<String>> groups = new HashMap<>();
+    for (String w : words) {
+        char[] key = w.toCharArray();
+        Arrays.sort(key);
+        groups.computeIfAbsent(new String(key), k -> new ArrayList<>()).add(w);
+    }
+    return groups.values().stream()
+        .map(g -> g.toArray(new String[0]))
+        .toArray(String[][]::new);
+}
+```
+```rs
+fn group_anagrams(words: &[&str]) -> Vec<Vec<String>> {
+    let mut groups: HashMap<Vec<u8>, Vec<String>> = HashMap::new();
+    for w in words {
+        let mut key = w.as_bytes().to_vec();
+        key.sort();
+        groups.entry(key).or_default().push(w.to_string());
+    }
+    groups.into_values().collect()
+}
+```
+> With n words of length k, it takes O(n · k log k). Counting the 26 letters and using the counts as a key brings it down to O(n · k).
+
+== three-sum | 2 | Two pointers | Three numbers make zero
+Return all groups of three numbers from the list that add up to 0. Don’t return the same three values twice. The order doesn’t matter.
+sig three_sum(nums: int[]) -> int[][]
+flags any-order any-order-inner
+test [-1, 0, 1, 2, -1, -4] => [[-1, -1, 2], [-1, 0, 1]]
+test [0, 1, 1] => []
+test [0, 0, 0, 0] => [[0, 0, 0]]
+test [-2, 0, 1, 1, 2] => [[-2, 0, 2], [-2, 1, 1]]
+test [] => []
+hint Sort first. Then fix one number and look for a pair that makes up the rest.
+hint To avoid repeats, skip a number that’s the same as the one before.
+```py
+def three_sum(nums):
+    nums.sort()
+    out = []
+    for i, n in enumerate(nums):
+        if i > 0 and n == nums[i - 1]:
+            continue
+        lo, hi = i + 1, len(nums) - 1
+        while lo < hi:
+            s = n + nums[lo] + nums[hi]
+            if s < 0:
+                lo += 1
+            elif s > 0:
+                hi -= 1
+            else:
+                out.append([n, nums[lo], nums[hi]])
+                lo += 1
+                while lo < hi and nums[lo] == nums[lo - 1]:
+                    lo += 1
+    return out
+```
+```cpp
+std::vector<std::vector<int>> three_sum(std::vector<int>& nums) {
+    std::sort(nums.begin(), nums.end());
+    std::vector<std::vector<int>> out;
+    const int n = std::ssize(nums);
+    for (int i = 0; i < n; ++i) {
+        if (i > 0 && nums[i] == nums[i - 1]) continue;
+        int lo = i + 1, hi = n - 1;
+        while (lo < hi) {
+            int s = nums[i] + nums[lo] + nums[hi];
+            if (s < 0) ++lo;
+            else if (s > 0) --hi;
+            else {
+                out.push_back({nums[i], nums[lo], nums[hi]});
+                ++lo;
+                while (lo < hi && nums[lo] == nums[lo - 1]) ++lo;
+            }
+        }
+    }
+    return out;
+}
+```
+```java
+static int[][] threeSum(int[] nums) {
+    Arrays.sort(nums);
+    List<int[]> out = new ArrayList<>();
+    for (int i = 0; i < nums.length; i++) {
+        if (i > 0 && nums[i] == nums[i - 1]) continue;
+        int lo = i + 1, hi = nums.length - 1;
+        while (lo < hi) {
+            int s = nums[i] + nums[lo] + nums[hi];
+            if (s < 0) lo++;
+            else if (s > 0) hi--;
+            else {
+                out.add(new int[]{nums[i], nums[lo++], nums[hi]});
+                while (lo < hi && nums[lo] == nums[lo - 1]) lo++;
+            }
+        }
+    }
+    return out.toArray(new int[0][]);
+}
+```
+```rs
+fn three_sum(nums: &[i32]) -> Vec<Vec<i32>> {
+    let mut v = nums.to_vec();
+    v.sort();
+    let mut out = vec![];
+    for i in 0..v.len() {
+        if i > 0 && v[i] == v[i - 1] {
+            continue;
+        }
+        let (mut lo, mut hi) = (i + 1, v.len() - 1);
+        while lo < hi {
+            let s = v[i] + v[lo] + v[hi];
+            if s < 0 {
+                lo += 1;
+            } else if s > 0 {
+                hi -= 1;
+            } else {
+                out.push(vec![v[i], v[lo], v[hi]]);
+                lo += 1;
+                while lo < hi && v[lo] == v[lo - 1] {
+                    lo += 1;
+                }
+            }
+        }
+    }
+    out
+}
+```
+> O(n²) instead of O(n³). The hard part isn’t finding the groups, it’s not reporting any twice. Sorting makes equal values neighbours, so they’re easy to skip.
+
+== most-water | 2 | Two pointers | The widest pool
+The numbers are the heights of walls standing one step apart. Pick two walls so that the pool between them holds the most water. Return that amount: the distance times the height of the lower wall.
+sig most_water(heights: int[]) -> int
+test [1, 8, 6, 2, 5, 4, 8, 3, 7] => 49
+test [1, 1] => 1
+test [4, 3, 2, 1, 4] => 16
+test [5] => 0
+hint Start with the two outer walls. Which one is worth replacing?
+```py
+def most_water(heights):
+    i, j, best = 0, len(heights) - 1, 0
+    while i < j:
+        best = max(best, (j - i) * min(heights[i], heights[j]))
+        if heights[i] < heights[j]:
+            i += 1
+        else:
+            j -= 1
+    return best
+```
+```c
+int most_water(const int *heights, int heights_len) {
+    int i = 0, j = heights_len - 1, best = 0;
+    while (i < j) {
+        bool left = heights[i] < heights[j];
+        int low = left ? heights[i] : heights[j];
+        if ((j - i) * low > best) best = (j - i) * low;
+        if (left) i++;
+        else j--;
+    }
+    return best;
+}
+```
+```cpp
+int most_water(std::vector<int>& heights) {
+    int i = 0, j = std::ssize(heights) - 1, best = 0;
+    while (i < j) {
+        best = std::max(best, (j - i) * std::min(heights[i], heights[j]));
+        if (heights[i] < heights[j]) ++i;
+        else --j;
+    }
+    return best;
+}
+```
+```java
+static int mostWater(int[] heights) {
+    int i = 0, j = heights.length - 1, best = 0;
+    while (i < j) {
+        best = Math.max(best, (j - i) * Math.min(heights[i], heights[j]));
+        if (heights[i] < heights[j]) i++;
+        else j--;
+    }
+    return best;
+}
+```
+```rs
+fn most_water(heights: &[i32]) -> i32 {
+    let (mut i, mut j, mut best) = (0, heights.len() - 1, 0);
+    while i < j {
+        let low = heights[i].min(heights[j]);
+        best = best.max((j - i) as i32 * low);
+        if heights[i] < heights[j] {
+            i += 1;
+        } else {
+            j -= 1;
+        }
+    }
+    best
+}
+```
+> O(n). Be ready to explain why it’s right: moving the higher wall inward can’t help, because the lower one still limits the water and the pool gets narrower. So the lower wall has seen its best pool and can go.
+
+== rotate-grid | 2 | Grids | Turn a grid
+Turn the square grid a quarter turn clockwise and return it.
+sig rotate_grid(m: int[][]) -> int[][]
+test [[1, 2], [3, 4]] => [[3, 1], [4, 2]]
+test [[1, 2, 3], [4, 5, 6], [7, 8, 9]] => [[7, 4, 1], [8, 5, 2], [9, 6, 3]]
+test [[5]] => [[5]]
+hint Where does the item at row r and column c end up?
+hint You can also do it in two simple steps: mirror it along the diagonal, then reverse each row.
+```py
+def rotate_grid(m):
+    n = len(m)
+    for r in range(n):
+        for c in range(r + 1, n):
+            m[r][c], m[c][r] = m[c][r], m[r][c]
+    for row in m:
+        row.reverse()
+    return m
+```
+```cpp
+std::vector<std::vector<int>> rotate_grid(std::vector<std::vector<int>>& m) {
+    for (std::size_t r = 0; r < m.size(); ++r)
+        for (std::size_t c = r + 1; c < m.size(); ++c)
+            std::swap(m[r][c], m[c][r]);
+    for (auto& row : m) std::reverse(row.begin(), row.end());
+    return m;
+}
+```
+```java
+static int[][] rotateGrid(int[][] m) {
+    int n = m.length;
+    int[][] out = new int[n][n];
+    for (int r = 0; r < n; r++)
+        for (int c = 0; c < n; c++)
+            out[c][n - 1 - r] = m[r][c];
+    return out;
+}
+```
+```rs
+fn rotate_grid(m: &[Vec<i32>]) -> Vec<Vec<i32>> {
+    let n = m.len();
+    (0..n)
+        .map(|c| (0..n).rev().map(|r| m[r][c]).collect())
+        .collect()
+}
+```
+> O(n²), because every cell has to move. The two-step way needs no second grid. In Python, `[list(r) for r in zip(*m[::-1])]` does it in one line, which is nice to mention after you’ve shown the loops.
+
+== spiral-order | 2 | Grids | Around in a spiral
+Return all the numbers of the grid in a spiral: along the top, down the right side, back along the bottom, up the left side, and so on inward.
+sig spiral_order(m: int[][]) -> int[]
+test [[1, 2, 3], [4, 5, 6], [7, 8, 9]] => [1, 2, 3, 6, 9, 8, 7, 4, 5]
+test [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]] => [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]
+test [[1], [2], [3]] => [1, 2, 3]
+test [[1, 2]] => [1, 2]
+hint Keep four borders and move one inward after each side.
+hint What goes wrong with a single row or column?
+```py
+def spiral_order(m):
+    out = []
+    top, bottom, left, right = 0, len(m) - 1, 0, len(m[0]) - 1
+    while top <= bottom and left <= right:
+        out += m[top][left:right + 1]
+        top += 1
+        out += [m[r][right] for r in range(top, bottom + 1)]
+        right -= 1
+        if top <= bottom:
+            out += [m[bottom][c] for c in range(right, left - 1, -1)]
+            bottom -= 1
+        if left <= right:
+            out += [m[r][left] for r in range(bottom, top - 1, -1)]
+            left += 1
+    return out
+```
+```c
+int *spiral_order(int **m, int m_rows, int m_cols, int *out_len) {
+    int *out = malloc((m_rows * m_cols + 1) * sizeof *out), n = 0;
+    int top = 0, bottom = m_rows - 1, left = 0, right = m_cols - 1;
+    while (top <= bottom && left <= right) {
+        for (int c = left; c <= right; c++) out[n++] = m[top][c];
+        top++;
+        for (int r = top; r <= bottom; r++) out[n++] = m[r][right];
+        right--;
+        if (top <= bottom) {
+            for (int c = right; c >= left; c--) out[n++] = m[bottom][c];
+            bottom--;
+        }
+        if (left <= right) {
+            for (int r = bottom; r >= top; r--) out[n++] = m[r][left];
+            left++;
+        }
+    }
+    *out_len = n;
+    return out;
+}
+```
+```cpp
+std::vector<int> spiral_order(std::vector<std::vector<int>>& m) {
+    std::vector<int> out;
+    int top = 0, bottom = std::ssize(m) - 1;
+    int left = 0, right = std::ssize(m[0]) - 1;
+    while (top <= bottom && left <= right) {
+        for (int c = left; c <= right; ++c) out.push_back(m[top][c]);
+        ++top;
+        for (int r = top; r <= bottom; ++r) out.push_back(m[r][right]);
+        --right;
+        if (top <= bottom) {
+            for (int c = right; c >= left; --c) out.push_back(m[bottom][c]);
+            --bottom;
+        }
+        if (left <= right) {
+            for (int r = bottom; r >= top; --r) out.push_back(m[r][left]);
+            ++left;
+        }
+    }
+    return out;
+}
+```
+```java
+static int[] spiralOrder(int[][] m) {
+    int top = 0, bottom = m.length - 1, left = 0, right = m[0].length - 1;
+    int[] out = new int[m.length * m[0].length];
+    int n = 0;
+    while (top <= bottom && left <= right) {
+        for (int c = left; c <= right; c++) out[n++] = m[top][c];
+        top++;
+        for (int r = top; r <= bottom; r++) out[n++] = m[r][right];
+        right--;
+        if (top <= bottom) {
+            for (int c = right; c >= left; c--) out[n++] = m[bottom][c];
+            bottom--;
+        }
+        if (left <= right) {
+            for (int r = bottom; r >= top; r--) out[n++] = m[r][left];
+            left++;
+        }
+    }
+    return out;
+}
+```
+```rs
+fn spiral_order(m: &[Vec<i32>]) -> Vec<i32> {
+    let mut m = m.to_vec();
+    let mut out = vec![];
+    while !m.is_empty() {
+        out.extend(m.remove(0));
+        // turn the rest to the left
+        let cols = m.first().map_or(0, |row| row.len());
+        m = (0..cols)
+            .rev()
+            .map(|c| m.iter().map(|row| row[c]).collect())
+            .collect();
+    }
+    out
+}
+```
+> O(rows · columns). The two `if`s inside the loop are the point of the exercise: without them, a single leftover row or column is listed twice. The Rust answer uses another idea: take off the top row, turn the rest, repeat.
+
+== count-islands | 2 | Graphs | Count the islands
+In the grid, 1 is land and 0 is water. Land that touches on a side belongs together. Return the number of islands.
+sig count_islands(grid: int[][]) -> int
+test [[1, 1, 0], [0, 1, 0], [0, 0, 1]] => 2
+test [[1, 0, 1], [0, 0, 0], [1, 0, 1]] => 4
+test [[0]] => 0
+test [[1, 1], [1, 1]] => 1
+hint When you find land, count it once and make the whole island disappear.
+```py
+def count_islands(grid):
+    rows, cols = len(grid), len(grid[0])
+
+    def sink(r, c):
+        if 0 <= r < rows and 0 <= c < cols and grid[r][c] == 1:
+            grid[r][c] = 0
+            sink(r + 1, c)
+            sink(r - 1, c)
+            sink(r, c + 1)
+            sink(r, c - 1)
+
+    count = 0
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == 1:
+                count += 1
+                sink(r, c)
+    return count
+```
+```c
+static void sink(int **g, int rows, int cols, int r, int c) {
+    if (r < 0 || c < 0 || r >= rows || c >= cols || g[r][c] != 1) return;
+    g[r][c] = 0;
+    sink(g, rows, cols, r + 1, c);
+    sink(g, rows, cols, r - 1, c);
+    sink(g, rows, cols, r, c + 1);
+    sink(g, rows, cols, r, c - 1);
+}
+int count_islands(int **grid, int grid_rows, int grid_cols) {
+    int count = 0;
+    for (int r = 0; r < grid_rows; r++) {
+        for (int c = 0; c < grid_cols; c++) {
+            if (grid[r][c] != 1) continue;
+            count++;
+            sink(grid, grid_rows, grid_cols, r, c);
+        }
+    }
+    return count;
+}
+```
+```cpp
+int count_islands(std::vector<std::vector<int>>& grid) {
+    const int rows = std::ssize(grid), cols = std::ssize(grid[0]);
+    auto sink = [&](auto& self, int r, int c) -> void {
+        if (r < 0 || c < 0 || r >= rows || c >= cols || grid[r][c] != 1) return;
+        grid[r][c] = 0;
+        self(self, r + 1, c);
+        self(self, r - 1, c);
+        self(self, r, c + 1);
+        self(self, r, c - 1);
+    };
+    int count = 0;
+    for (int r = 0; r < rows; ++r)
+        for (int c = 0; c < cols; ++c)
+            if (grid[r][c] == 1) {
+                ++count;
+                sink(sink, r, c);
+            }
+    return count;
+}
+```
+```java
+static void sink(int[][] g, int r, int c) {
+    if (r < 0 || c < 0 || r >= g.length || c >= g[0].length || g[r][c] != 1) return;
+    g[r][c] = 0;
+    sink(g, r + 1, c);
+    sink(g, r - 1, c);
+    sink(g, r, c + 1);
+    sink(g, r, c - 1);
+}
+static int countIslands(int[][] grid) {
+    int count = 0;
+    for (int r = 0; r < grid.length; r++) {
+        for (int c = 0; c < grid[0].length; c++) {
+            if (grid[r][c] != 1) continue;
+            count++;
+            sink(grid, r, c);
+        }
+    }
+    return count;
+}
+```
+```rs
+fn sink(g: &mut [Vec<i32>], r: i32, c: i32) {
+    let cell = g.get_mut(r as usize).and_then(|row| row.get_mut(c as usize));
+    let Some(x) = cell else { return };
+    if *x != 1 {
+        return;
+    }
+    *x = 0;
+    for (dr, dc) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+        sink(g, r + dr, c + dc);
+    }
+}
+fn count_islands(grid: &[Vec<i32>]) -> i32 {
+    let mut g = grid.to_vec();
+    let mut count = 0;
+    for r in 0..g.len() {
+        for c in 0..g[0].len() {
+            if g[r][c] == 1 {
+                count += 1;
+                sink(&mut g, r as i32, c as i32);
+            }
+        }
+    }
+    count
+}
+```
+> Each cell is visited a few times at most, so it’s O(rows · columns). Ask whether you may change the grid. If not, keep a set of visited cells. On very large grids the recursion gets deep, and a queue is safer.
+
+== level-order | 2 | Trees | Level by level
+Return the values of the tree row by row, from the top, each row from left to right.
+sig level_order(root: tree) -> int[][]
+test [3, 9, 20, null, null, 15, 7] => [[3], [9, 20], [15, 7]]
+test [1] => [[1]]
+test [] => []
+test [1, 2, null, 3] => [[1], [2], [3]]
+hint A queue visits nodes in the right order. How do you know where a row ends?
+```py
+def level_order(root):
+    out, row = [], [root] if root else []
+    while row:
+        out.append([n.val for n in row])
+        row = [kid for n in row for kid in (n.left, n.right) if kid]
+    return out
+```
+```cpp
+std::vector<std::vector<int>> level_order(TreeNode* root) {
+    std::vector<std::vector<int>> out;
+    std::queue<TreeNode*> q;
+    if (root) q.push(root);
+    while (!q.empty()) {
+        out.emplace_back();
+        for (std::size_t left = q.size(); left > 0; --left) {
+            TreeNode* n = q.front();
+            q.pop();
+            out.back().push_back(n->val);
+            if (n->left) q.push(n->left);
+            if (n->right) q.push(n->right);
+        }
+    }
+    return out;
+}
+```
+```java
+static int[][] levelOrder(TreeNode root) {
+    List<int[]> out = new ArrayList<>();
+    Queue<TreeNode> q = new ArrayDeque<>();
+    if (root != null) q.add(root);
+    while (!q.isEmpty()) {
+        int[] row = new int[q.size()];
+        for (int i = 0; i < row.length; i++) {
+            TreeNode n = q.remove();
+            row[i] = n.val;
+            if (n.left != null) q.add(n.left);
+            if (n.right != null) q.add(n.right);
+        }
+        out.add(row);
+    }
+    return out.toArray(new int[0][]);
+}
+```
+```rs
+fn level_order(root: Option<Box<TreeNode>>) -> Vec<Vec<i32>> {
+    let mut out = vec![];
+    let mut row: Vec<Box<TreeNode>> = root.into_iter().collect();
+    while !row.is_empty() {
+        out.push(row.iter().map(|n| n.val).collect());
+        row = row
+            .into_iter()
+            .flat_map(|n| [n.left, n.right])
+            .flatten()
+            .collect();
+    }
+    out
+}
+```
+> O(n). The trick is to note the size of the queue before you start a row: that’s exactly how many nodes belong to it. “The view from the right side” and “zigzag order” are small changes to this.
+
+== is-search-tree | 2 | Trees | Is it a search tree?
+In a binary search tree, everything left of a node is smaller and everything right of it is larger, at every level. Return whether this tree is one.
+sig is_search_tree(root: tree) -> bool
+test [2, 1, 3] => true
+test [5, 1, 4, null, null, 3, 6] => false
+test [5, 3, 8, null, 9] => false
+test [1, 1] => false
+test [] => true
+test [2147483647] => true
+hint Comparing a node with its two children isn’t enough. Look at the third test.
+hint Pass down the range in which the values have to lie.
+```py
+def is_search_tree(root, lo=float("-inf"), hi=float("inf")):
+    if root is None:
+        return True
+    return (lo < root.val < hi
+            and is_search_tree(root.left, lo, root.val)
+            and is_search_tree(root.right, root.val, hi))
+```
+```c
+static bool between(struct TreeNode *n, long long lo, long long hi) {
+    if (!n) return true;
+    return n->val > lo && n->val < hi
+        && between(n->left, lo, n->val)
+        && between(n->right, n->val, hi);
+}
+bool is_search_tree(struct TreeNode *root) {
+    return between(root, LLONG_MIN, LLONG_MAX);
+}
+```
+```cpp
+bool between(TreeNode* n, long long lo, long long hi) {
+    if (!n) return true;
+    return lo < n->val && n->val < hi
+        && between(n->left, lo, n->val)
+        && between(n->right, n->val, hi);
+}
+bool is_search_tree(TreeNode* root) {
+    return between(root, LLONG_MIN, LLONG_MAX);
+}
+```
+```java
+static boolean between(TreeNode n, long lo, long hi) {
+    if (n == null) return true;
+    return lo < n.val && n.val < hi
+        && between(n.left, lo, n.val)
+        && between(n.right, n.val, hi);
+}
+static boolean isSearchTree(TreeNode root) {
+    return between(root, Long.MIN_VALUE, Long.MAX_VALUE);
+}
+```
+```rs
+fn is_search_tree(root: Option<Box<TreeNode>>) -> bool {
+    fn between(n: &Option<Box<TreeNode>>, lo: i64, hi: i64) -> bool {
+        let Some(n) = n else { return true };
+        let v = n.val as i64;
+        lo < v && v < hi && between(&n.left, lo, v) && between(&n.right, v, hi)
+    }
+    between(&root, i64::MIN, i64::MAX)
+}
+```
+> O(n). The limits are 64 bits wide, because the smallest and largest int may be in the tree. Another way: go through the tree in order (left, node, right) and check that the values keep rising.
+
+== fewest-coins | 2 | Dynamic programming | Fewest coins
+You have as many of each coin as you like. Return the smallest number of coins that add up to `amount`, or -1 if it can’t be done.
+sig fewest_coins(coins: int[], amount: int) -> int
+test [1, 2, 5], 11 => 3
+test [2], 3 => -1
+test [1], 0 => 0
+test [1, 3, 4], 6 => 2
+test [186, 419, 83, 408], 6249 => 20
+hint Why does always taking the largest coin fail for the fourth test?
+hint If you knew the best answer for every smaller amount, which last coin would you add?
+```py
+def fewest_coins(coins, amount):
+    best = [0] + [amount + 1] * amount
+    for a in range(1, amount + 1):
+        for c in coins:
+            if c <= a:
+                best[a] = min(best[a], best[a - c] + 1)
+    return best[amount] if best[amount] <= amount else -1
+```
+```c
+int fewest_coins(const int *coins, int coins_len, int amount) {
+    int *best = malloc((amount + 1) * sizeof *best);
+    best[0] = 0;
+    for (int a = 1; a <= amount; a++) {
+        best[a] = amount + 1;
+        for (int i = 0; i < coins_len; i++) {
+            int c = coins[i];
+            if (c <= a && best[a - c] + 1 < best[a]) best[a] = best[a - c] + 1;
+        }
+    }
+    int r = best[amount] <= amount ? best[amount] : -1;
+    free(best);
+    return r;
+}
+```
+```cpp
+int fewest_coins(std::vector<int>& coins, int amount) {
+    std::vector<int> best(amount + 1, amount + 1);
+    best[0] = 0;
+    for (int a = 1; a <= amount; ++a)
+        for (int c : coins)
+            if (c <= a) best[a] = std::min(best[a], best[a - c] + 1);
+    return best[amount] <= amount ? best[amount] : -1;
+}
+```
+```java
+static int fewestCoins(int[] coins, int amount) {
+    int[] best = new int[amount + 1];
+    Arrays.fill(best, amount + 1);
+    best[0] = 0;
+    for (int a = 1; a <= amount; a++)
+        for (int c : coins)
+            if (c <= a) best[a] = Math.min(best[a], best[a - c] + 1);
+    return best[amount] <= amount ? best[amount] : -1;
+}
+```
+```rs
+fn fewest_coins(coins: &[i32], amount: i32) -> i32 {
+    let n = amount as usize;
+    let mut best = vec![amount + 1; n + 1];
+    best[0] = 0;
+    for a in 1..=n {
+        for &c in coins {
+            if c as usize <= a {
+                best[a] = best[a].min(best[a - c as usize] + 1);
+            }
+        }
+    }
+    if best[n] <= amount { best[n] } else { -1 }
+}
+```
+> O(amount · coins). `amount + 1` stands for “impossible”, because you never need more coins than that. Using the largest int instead would overflow when you add 1.
+
+== search-rotated | 2 | Searching | Search a rotated list
+A sorted list without duplicates was cut in two, and the parts were swapped: `[4, 5, 6, 0, 1, 2]`. Return the position of `target`, or -1, in O(log n) steps.
+sig search_rotated(nums: int[], target: int) -> int
+test [4, 5, 6, 7, 0, 1, 2], 0 => 4
+test [4, 5, 6, 7, 0, 1, 2], 3 => -1
+test [1], 0 => -1
+test [3, 1], 1 => 1
+test [5, 1, 3], 5 => 0
+hint Wherever you cut, at least one of the two halves is properly sorted.
+```py
+def search_rotated(nums, target):
+    lo, hi = 0, len(nums) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[lo] <= nums[mid]:
+            if nums[lo] <= target < nums[mid]:
+                hi = mid - 1
+            else:
+                lo = mid + 1
+        elif nums[mid] < target <= nums[hi]:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+```
+```c
+int search_rotated(const int *nums, int nums_len, int target) {
+    int lo = 0, hi = nums_len - 1;
+    while (lo <= hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (nums[mid] == target) return mid;
+        bool left_sorted = nums[lo] <= nums[mid];
+        bool in_left = left_sorted
+            ? nums[lo] <= target && target < nums[mid]
+            : !(nums[mid] < target && target <= nums[hi]);
+        if (in_left) hi = mid - 1;
+        else lo = mid + 1;
+    }
+    return -1;
+}
+```
+```cpp
+int search_rotated(std::vector<int>& nums, int target) {
+    int lo = 0, hi = std::ssize(nums) - 1;
+    while (lo <= hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (nums[mid] == target) return mid;
+        if (nums[lo] <= nums[mid]) {
+            if (nums[lo] <= target && target < nums[mid]) hi = mid - 1;
+            else lo = mid + 1;
+        } else {
+            if (nums[mid] < target && target <= nums[hi]) lo = mid + 1;
+            else hi = mid - 1;
+        }
+    }
+    return -1;
+}
+```
+```java
+static int searchRotated(int[] nums, int target) {
+    int lo = 0, hi = nums.length - 1;
+    while (lo <= hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (nums[mid] == target) return mid;
+        if (nums[lo] <= nums[mid]) {
+            if (nums[lo] <= target && target < nums[mid]) hi = mid - 1;
+            else lo = mid + 1;
+        } else {
+            if (nums[mid] < target && target <= nums[hi]) lo = mid + 1;
+            else hi = mid - 1;
+        }
+    }
+    return -1;
+}
+```
+```rs
+fn search_rotated(nums: &[i32], target: i32) -> i32 {
+    let (mut lo, mut hi) = (0, nums.len());
+    while lo < hi {
+        let mid = lo + (hi - lo) / 2;
+        if nums[mid] == target {
+            return mid as i32;
+        }
+        let in_left = if nums[lo] <= nums[mid] {
+            (nums[lo]..nums[mid]).contains(&target)
+        } else {
+            !(nums[mid]..=nums[hi - 1]).contains(&target)
+        };
+        if in_left {
+            hi = mid;
+        } else {
+            lo = mid + 1;
+        }
+    }
+    -1
+}
+```
+> O(log n). Find out which half is sorted, check whether the target lies in its range, and go there or to the other side. The `<=` in `nums[lo] <= nums[mid]` matters when only two items are left.
+
+== kth-largest | 2 | Heaps | The k-th largest
+Return the k-th largest number. Duplicates count: in `[5, 5, 4]`, the second largest is 5.
+sig kth_largest(nums: int[], k: int) -> int
+test [3, 2, 1, 5, 6, 4], 2 => 5
+test [3, 2, 3, 1, 2, 4, 5, 5, 6], 4 => 4
+test [7], 1 => 7
+test [5, 5, 4], 2 => 5
+hint You don’t have to sort everything. Keep only the k best so far.
+```py
+import heapq
+
+def kth_largest(nums, k):
+    heap = []
+    for n in nums:
+        heapq.heappush(heap, n)
+        if len(heap) > k:
+            heapq.heappop(heap)
+    return heap[0]
+```
+```c
+static int down(const void *a, const void *b) {
+    int x = *(const int *)a, y = *(const int *)b;
+    return (x < y) - (x > y);
+}
+int kth_largest(const int *nums, int nums_len, int k) {
+    int *v = malloc(nums_len * sizeof *v);
+    memcpy(v, nums, nums_len * sizeof *v);
+    qsort(v, nums_len, sizeof *v, down);
+    int r = v[k - 1];
+    free(v);
+    return r;
+}
+```
+```cpp
+int kth_largest(std::vector<int>& nums, int k) {
+    std::nth_element(nums.begin(), nums.begin() + k - 1, nums.end(),
+                     std::greater<>());
+    return nums[k - 1];
+}
+```
+```java
+static int kthLargest(int[] nums, int k) {
+    PriorityQueue<Integer> heap = new PriorityQueue<>();
+    for (int n : nums) {
+        heap.add(n);
+        if (heap.size() > k) heap.remove();
+    }
+    return heap.peek();
+}
+```
+```rs
+fn kth_largest(nums: &[i32], k: i32) -> i32 {
+    let mut heap = BinaryHeap::new();
+    for &n in nums {
+        heap.push(std::cmp::Reverse(n));
+        if heap.len() > k as usize {
+            heap.pop();
+        }
+    }
+    heap.peek().unwrap().0
+}
+```
+> Sorting takes O(n log n), and is a fair first answer. A heap with k items takes O(n log k), and works when the numbers keep coming in. Quickselect, which is what C++’s `nth_element` uses, takes O(n) on average.
+
+== merge-intervals | 2 | Intervals | Merge overlapping times
+Each pair is a start and an end. Join those that overlap or touch, and return the result ordered by start.
+sig merge_intervals(times: int[][]) -> int[][]
+test [[1, 3], [2, 6], [8, 10], [15, 18]] => [[1, 6], [8, 10], [15, 18]]
+test [[1, 4], [4, 5]] => [[1, 5]]
+test [[1, 10], [2, 3]] => [[1, 10]]
+test [[5, 6], [1, 2]] => [[1, 2], [5, 6]]
+hint After sorting by start, which earlier pair can still overlap the next one?
+```py
+def merge_intervals(times):
+    out = []
+    for start, end in sorted(times):
+        if out and start <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], end)
+        else:
+            out.append([start, end])
+    return out
+```
+```cpp
+std::vector<std::vector<int>> merge_intervals(std::vector<std::vector<int>>& times) {
+    std::sort(times.begin(), times.end());
+    std::vector<std::vector<int>> out;
+    for (const auto& t : times) {
+        if (!out.empty() && t[0] <= out.back()[1])
+            out.back()[1] = std::max(out.back()[1], t[1]);
+        else
+            out.push_back(t);
+    }
+    return out;
+}
+```
+```java
+static int[][] mergeIntervals(int[][] times) {
+    Arrays.sort(times, (a, b) -> Integer.compare(a[0], b[0]));
+    List<int[]> out = new ArrayList<>();
+    for (int[] t : times) {
+        int[] last = out.isEmpty() ? null : out.get(out.size() - 1);
+        if (last != null && t[0] <= last[1]) last[1] = Math.max(last[1], t[1]);
+        else out.add(t);
+    }
+    return out.toArray(new int[0][]);
+}
+```
+```rs
+fn merge_intervals(times: &[Vec<i32>]) -> Vec<Vec<i32>> {
+    let mut v = times.to_vec();
+    v.sort();
+    let mut out: Vec<Vec<i32>> = vec![];
+    for t in v {
+        match out.last_mut() {
+            Some(last) if t[0] <= last[1] => last[1] = last[1].max(t[1]),
+            _ => out.push(t),
+        }
+    }
+    out
+}
+```
+> O(n log n) for the sorting, then one pass. Don’t forget the `max`: a pair can lie completely inside the previous one, as in the third test.
+
+== remove-from-end | 2 | Linked lists | Remove the n-th from the end
+Remove the n-th node counted from the end, and return the first node. Try to do it in one pass.
+sig remove_from_end(head: list, n: int) -> list
+test [1, 2, 3, 4, 5], 2 => [1, 2, 3, 5]
+test [1], 1 => []
+test [1, 2], 2 => [2]
+test [1, 2], 1 => [1]
+hint Send one pointer n steps ahead, then move both. Where’s the second when the first arrives?
+hint A helper node before the first makes removing the first node an ordinary case.
+```py
+def remove_from_end(head, n):
+    start = ListNode(0, head)
+    slow = fast = start
+    for _ in range(n):
+        fast = fast.next
+    while fast.next:
+        slow, fast = slow.next, fast.next
+    slow.next = slow.next.next
+    return start.next
+```
+```c
+struct ListNode *remove_from_end(struct ListNode *head, int n) {
+    struct ListNode *fast = head, **slow = &head;
+    while (n-- > 0) fast = fast->next;
+    while (fast) {
+        fast = fast->next;
+        slow = &(*slow)->next;
+    }
+    struct ListNode *gone = *slow;
+    *slow = gone->next;
+    free(gone);
+    return head;
+}
+```
+```cpp
+ListNode* remove_from_end(ListNode* head, int n) {
+    ListNode start{0, head};
+    ListNode *slow = &start, *fast = &start;
+    while (n-- > 0) fast = fast->next;
+    while (fast->next) {
+        slow = slow->next;
+        fast = fast->next;
+    }
+    ListNode* gone = slow->next;
+    slow->next = gone->next;
+    delete gone;
+    return start.next;
+}
+```
+```java
+static ListNode removeFromEnd(ListNode head, int n) {
+    ListNode start = new ListNode(0, head), slow = start, fast = start;
+    while (n-- > 0) fast = fast.next;
+    while (fast.next != null) {
+        slow = slow.next;
+        fast = fast.next;
+    }
+    slow.next = slow.next.next;
+    return start.next;
+}
+```
+```rs
+fn remove_from_end(mut head: Option<Box<ListNode>>, n: i32) -> Option<Box<ListNode>> {
+    let mut len = 0;
+    let mut p = &head;
+    while let Some(node) = p {
+        len += 1;
+        p = &node.next;
+    }
+    let mut cur = &mut head;
+    for _ in 0..len - n {
+        cur = &mut cur.as_mut().unwrap().next;
+    }
+    *cur = cur.take().and_then(|node| node.next);
+    head
+}
+```
+> O(n). Test removing the first node and a list with a single node. Rust’s borrowing rules don’t allow a slow and a fast reference when one of them changes the list, so its answer counts first.
+
+== compress-text | 2 | Strings | Compress a text
+Replace each run of equal characters by the character and its count: `aaabcc` becomes `a3b1c2`.
+sig compress_text(s: string) -> string
+test "aaabcc" => "a3b1c2"
+test "a" => "a1"
+test "" => ""
+test "zzzzzzzzzzzz" => "z12"
+test "abab" => "a1b1a1b1"
+hint The last run needs to be written too, even though no different character follows.
+```py
+def compress_text(s):
+    out, i = [], 0
+    while i < len(s):
+        j = i
+        while j < len(s) and s[j] == s[i]:
+            j += 1
+        out.append(f"{s[i]}{j - i}")
+        i = j
+    return "".join(out)
+```
+```c
+char *compress_text(const char *s) {
+    char *out = malloc(2 * strlen(s) + 1);
+    int n = 0;
+    out[0] = '\0';
+    while (*s) {
+        int run = 1;
+        while (s[run] == *s) run++;
+        n += sprintf(out + n, "%c%d", *s, run);
+        s += run;
+    }
+    return out;
+}
+```
+```cpp
+std::string compress_text(const std::string& s) {
+    std::string out;
+    for (std::size_t i = 0; i < s.size();) {
+        std::size_t j = i;
+        while (j < s.size() && s[j] == s[i]) ++j;
+        out += s[i] + std::to_string(j - i);
+        i = j;
+    }
+    return out;
+}
+```
+```java
+static String compressText(String s) {
+    StringBuilder out = new StringBuilder();
+    for (int i = 0; i < s.length();) {
+        int j = i;
+        while (j < s.length() && s.charAt(j) == s.charAt(i)) j++;
+        out.append(s.charAt(i)).append(j - i);
+        i = j;
+    }
+    return out.toString();
+}
+```
+```rs
+fn compress_text(s: &str) -> String {
+    let c: Vec<char> = s.chars().collect();
+    c.chunk_by(|a, b| a == b)
+        .map(|run| format!("{}{}", run[0], run.len()))
+        .collect()
+}
+```
+> O(n). Two things to get right: counts with several digits, and building the text piece by piece instead of copying it each time. In C, every run is at most doubled in length, so twice the input plus the closing zero is enough.
+
+== can-finish | 2 | Graphs | Can you take every course?
+There are `n` courses, numbered from 0. A pair `[a, b]` in `needs` means you have to take b before a. Return whether you can take them all.
+sig can_finish(n: int, needs: int[][]) -> bool
+test 2, [[1, 0]] => true
+test 2, [[1, 0], [0, 1]] => false
+test 4, [[1, 0], [2, 0], [3, 1], [3, 2]] => true
+test 3, [[0, 1], [1, 2], [2, 0]] => false
+test 1, [] => true
+hint Start with the courses that need nothing. What becomes possible after each one?
+hint If you get stuck before the end, the rest is waiting for itself.
+```py
+from collections import deque
+
+def can_finish(n, needs):
+    after = [[] for _ in range(n)]
+    missing = [0] * n
+    for course, before in needs:
+        after[before].append(course)
+        missing[course] += 1
+    ready = deque(c for c in range(n) if missing[c] == 0)
+    done = 0
+    while ready:
+        done += 1
+        for c in after[ready.popleft()]:
+            missing[c] -= 1
+            if missing[c] == 0:
+                ready.append(c)
+    return done == n
+```
+```c
+bool can_finish(int n, int **needs, int needs_rows, int needs_cols) {
+    int *missing = calloc(n, sizeof *missing), *ready = malloc(n * sizeof *ready);
+    int head = 0, tail = 0;
+    for (int i = 0; i < needs_rows; i++) missing[needs[i][0]]++;
+    for (int c = 0; c < n; c++)
+        if (!missing[c]) ready[tail++] = c;
+    while (head < tail) {
+        int c = ready[head++];
+        for (int i = 0; i < needs_rows; i++)
+            if (needs[i][1] == c && --missing[needs[i][0]] == 0)
+                ready[tail++] = needs[i][0];
+    }
+    free(missing);
+    free(ready);
+    return tail == n;
+}
+```
+```cpp
+bool can_finish(int n, std::vector<std::vector<int>>& needs) {
+    std::vector<std::vector<int>> after(n);
+    std::vector<int> missing(n), ready;
+    for (const auto& p : needs) {
+        after[p[1]].push_back(p[0]);
+        ++missing[p[0]];
+    }
+    for (int c = 0; c < n; ++c)
+        if (!missing[c]) ready.push_back(c);
+    int done = 0;
+    while (!ready.empty()) {
+        int c = ready.back();
+        ready.pop_back();
+        ++done;
+        for (int next : after[c])
+            if (--missing[next] == 0) ready.push_back(next);
+    }
+    return done == n;
+}
+```
+```java
+static boolean canFinish(int n, int[][] needs) {
+    List<List<Integer>> after = new ArrayList<>();
+    for (int i = 0; i < n; i++) after.add(new ArrayList<>());
+    int[] missing = new int[n];
+    for (int[] p : needs) {
+        after.get(p[1]).add(p[0]);
+        missing[p[0]]++;
+    }
+    Deque<Integer> ready = new ArrayDeque<>();
+    for (int c = 0; c < n; c++) if (missing[c] == 0) ready.add(c);
+    int done = 0;
+    while (!ready.isEmpty()) {
+        done++;
+        for (int next : after.get(ready.remove()))
+            if (--missing[next] == 0) ready.add(next);
+    }
+    return done == n;
+}
+```
+```rs
+fn can_finish(n: i32, needs: &[Vec<i32>]) -> bool {
+    let n = n as usize;
+    let mut after = vec![vec![]; n];
+    let mut missing = vec![0; n];
+    for p in needs {
+        let (course, before) = (p[0] as usize, p[1] as usize);
+        after[before].push(course);
+        missing[course] += 1;
+    }
+    let mut ready: Vec<usize> = (0..n).filter(|c| missing[*c] == 0).collect();
+    let mut done = 0;
+    while let Some(c) = ready.pop() {
+        done += 1;
+        for &next in &after[c] {
+            missing[next] -= 1;
+            if missing[next] == 0 {
+                ready.push(next);
+            }
+        }
+    }
+    done == n
+}
+```
+> This is topological sorting, O(courses + pairs). If you also collect the order, you’ve solved the follow-up question. The C answer goes through all pairs for each course to keep it short, which makes it O(courses · pairs).
+
+== word-break | 2 | Dynamic programming | Split into words
+Return whether the text can be cut completely into words from the list. Words may be used several times.
+sig word_break(s: string, words: string[]) -> bool
+test "dryrunapp", ["dry", "run", "app"] => true
+test "catsandog", ["cats", "dog", "sand", "and", "cat"] => false
+test "aaaaaaa", ["aaaa", "aaa"] => true
+test "a", [] => false
+test "", ["x"] => true
+hint For each position, ask: can everything before it be cut into words?
+```py
+def word_break(s, words):
+    ok = [True] + [False] * len(s)
+    for i in range(len(s)):
+        if ok[i]:
+            for w in words:
+                if s.startswith(w, i):
+                    ok[i + len(w)] = True
+    return ok[-1]
+```
+```c
+bool word_break(const char *s, const char **words, int words_len) {
+    int n = strlen(s);
+    bool *ok = calloc(n + 1, sizeof *ok);
+    ok[0] = true;
+    for (int i = 0; i < n; i++) {
+        if (!ok[i]) continue;
+        for (int w = 0; w < words_len; w++) {
+            int len = strlen(words[w]);
+            if (strncmp(s + i, words[w], len) == 0) ok[i + len] = true;
+        }
+    }
+    bool result = ok[n];
+    free(ok);
+    return result;
+}
+```
+```cpp
+bool word_break(const std::string& s, std::vector<std::string>& words) {
+    std::vector<bool> ok(s.size() + 1);
+    ok[0] = true;
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        if (!ok[i]) continue;
+        for (const auto& w : words)
+            if (s.compare(i, w.size(), w) == 0) ok[i + w.size()] = true;
+    }
+    return ok[s.size()];
+}
+```
+```java
+static boolean wordBreak(String s, String[] words) {
+    boolean[] ok = new boolean[s.length() + 1];
+    ok[0] = true;
+    for (int i = 0; i < s.length(); i++) {
+        if (!ok[i]) continue;
+        for (String w : words)
+            if (s.startsWith(w, i)) ok[i + w.length()] = true;
+    }
+    return ok[s.length()];
+}
+```
+```rs
+fn word_break(s: &str, words: &[&str]) -> bool {
+    let mut ok = vec![false; s.len() + 1];
+    ok[0] = true;
+    for i in 0..s.len() {
+        if !ok[i] {
+            continue;
+        }
+        for w in words {
+            if s[i..].starts_with(w) {
+                ok[i + w.len()] = true;
+            }
+        }
+    }
+    ok[s.len()]
+}
+```
+> Trying all cuts recursively can take exponential time on texts such as `aaaaaaab`. Remembering which positions can be reached makes it O(length · words). Always taking the longest word fails for the third test.
+
+== longest-mirror | 2 | Strings | Longest palindrome inside a text
+Return the longest connected part that reads the same both ways. If several are equally long, return the first.
+sig longest_mirror(s: string) -> string
+test "babad" => "bab"
+test "cbbd" => "bb"
+test "a" => "a"
+test "abc" => "a"
+test "xgeekssking" => "kssk"
+test "" => ""
+hint Every palindrome has a middle. How many possible middles are there?
+```py
+def longest_mirror(s):
+    best = ""
+    for i in range(len(s)):
+        for lo, hi in ((i, i), (i, i + 1)):
+            while lo >= 0 and hi < len(s) and s[lo] == s[hi]:
+                lo, hi = lo - 1, hi + 1
+            if hi - lo - 1 > len(best):
+                best = s[lo + 1:hi]
+    return best
+```
+```c
+char *longest_mirror(const char *s) {
+    int n = strlen(s), start = 0, best = 0;
+    for (int i = 0; i < n; i++) {
+        for (int even = 0; even < 2; even++) {
+            int lo = i, hi = i + even;
+            while (lo >= 0 && hi < n && s[lo] == s[hi]) {
+                lo--;
+                hi++;
+            }
+            if (hi - lo - 1 > best) {
+                best = hi - lo - 1;
+                start = lo + 1;
+            }
+        }
+    }
+    char *out = malloc(best + 1);
+    memcpy(out, s + start, best);
+    out[best] = '\0';
+    return out;
+}
+```
+```cpp
+std::string longest_mirror(const std::string& s) {
+    int n = std::ssize(s), start = 0, best = 0;
+    for (int i = 0; i < n; ++i) {
+        for (int even : {0, 1}) {
+            int lo = i, hi = i + even;
+            while (lo >= 0 && hi < n && s[lo] == s[hi]) {
+                --lo;
+                ++hi;
+            }
+            if (hi - lo - 1 > best) {
+                best = hi - lo - 1;
+                start = lo + 1;
+            }
+        }
+    }
+    return s.substr(start, best);
+}
+```
+```java
+static String longestMirror(String s) {
+    String best = "";
+    for (int i = 0; i < s.length(); i++) {
+        for (int even = 0; even < 2; even++) {
+            int lo = i, hi = i + even;
+            while (lo >= 0 && hi < s.length() && s.charAt(lo) == s.charAt(hi)) {
+                lo--;
+                hi++;
+            }
+            if (hi - lo - 1 > best.length()) best = s.substring(lo + 1, hi);
+        }
+    }
+    return best;
+}
+```
+```rs
+fn longest_mirror(s: &str) -> String {
+    let b = s.as_bytes();
+    let (mut start, mut best) = (0, 0);
+    for i in 0..b.len() {
+        for odd in 0..2 {
+            let (mut lo, mut hi) = (i, i + odd);
+            while lo > 0 && hi < b.len() && b[lo - 1] == b[hi] {
+                lo -= 1;
+                hi += 1;
+            }
+            if hi - lo > best {
+                (start, best) = (lo, hi - lo);
+            }
+        }
+    }
+    s[start..start + best].to_string()
+}
+```
+> O(n²) time and no extra memory. There are 2n - 1 middles: on each letter, and between each two. There’s an O(n) method by Manacher, but nobody expects it from memory. Knowing that it exists is enough.
+
+== postfix | 2 | Stacks | Calculate without brackets
+The operators stand behind their numbers: `2 1 + 3 *` means (2 + 1) · 3. Work out the result. Division drops the fraction, toward zero.
+sig postfix(tokens: string[]) -> int
+test ["2", "1", "+", "3", "*"] => 9
+test ["4", "13", "5", "/", "+"] => 6
+test ["10", "6", "9", "3", "+", "-11", "*", "/", "*", "17", "+", "5", "+"] => 22
+test ["7"] => 7
+test ["-7", "2", "/"] => -3
+hint Put numbers on a stack. What does an operator take off?
+hint For `-` and `/`, the order of the two numbers matters.
+```py
+def postfix(tokens):
+    stack = []
+    for t in tokens:
+        if t in ("+", "-", "*", "/"):
+            b, a = stack.pop(), stack.pop()
+            stack.append({"+": a + b, "-": a - b, "*": a * b}[t]
+                         if t != "/" else int(a / b))
+        else:
+            stack.append(int(t))
+    return stack[0]
+```
+```c
+int postfix(const char **tokens, int tokens_len) {
+    int *stack = malloc(tokens_len * sizeof *stack), n = 0;
+    for (int i = 0; i < tokens_len; i++) {
+        const char *t = tokens[i];
+        if (t[1] != '\0' || isdigit((unsigned char)t[0])) {
+            stack[n++] = atoi(t);
+            continue;
+        }
+        int b = stack[--n], a = stack[--n];
+        switch (t[0]) {
+        case '+': stack[n++] = a + b; break;
+        case '-': stack[n++] = a - b; break;
+        case '*': stack[n++] = a * b; break;
+        default: stack[n++] = a / b;
+        }
+    }
+    int result = stack[0];
+    free(stack);
+    return result;
+}
+```
+```cpp
+int postfix(std::vector<std::string>& tokens) {
+    std::vector<int> stack;
+    for (const auto& t : tokens) {
+        if (t.size() > 1 || std::isdigit(static_cast<unsigned char>(t[0]))) {
+            stack.push_back(std::stoi(t));
+            continue;
+        }
+        int b = stack.back();
+        stack.pop_back();
+        int& a = stack.back();
+        switch (t[0]) {
+            case '+': a += b; break;
+            case '-': a -= b; break;
+            case '*': a *= b; break;
+            default: a /= b;
+        }
+    }
+    return stack[0];
+}
+```
+```java
+static int postfix(String[] tokens) {
+    Deque<Integer> stack = new ArrayDeque<>();
+    for (String t : tokens) {
+        if (!"+-*/".contains(t)) {
+            stack.push(Integer.parseInt(t));
+            continue;
+        }
+        int b = stack.pop(), a = stack.pop();
+        stack.push(switch (t) {
+            case "+" -> a + b;
+            case "-" -> a - b;
+            case "*" -> a * b;
+            default -> a / b;
+        });
+    }
+    return stack.pop();
+}
+```
+```rs
+fn postfix(tokens: &[&str]) -> i32 {
+    let mut stack: Vec<i32> = vec![];
+    for t in tokens {
+        if let Ok(n) = t.parse() {
+            stack.push(n);
+            continue;
+        }
+        let (b, a) = (stack.pop().unwrap(), stack.pop().unwrap());
+        stack.push(match *t {
+            "+" => a + b,
+            "-" => a - b,
+            "*" => a * b,
+            _ => a / b,
+        });
+    }
+    stack[0]
+}
+```
+> O(n). The number on top is the second one, so pop `b` before `a`. Watch for `-11`, which starts like an operator. In Python, `//` rounds down, so -7 // 2 would give -4.
+
+== first-unique | 1 | Hash maps | First character that appears once
+Return the position of the first character that appears only once in the text, or -1 if there’s none.
+sig first_unique(s: string) -> int
+test "leetcode" => 0
+test "loveleetcode" => 2
+test "aabb" => -1
+test "" => -1
+test "z" => 0
+hint You can’t know whether a character is unique until you’ve seen all of them.
+```py
+from collections import Counter
+
+def first_unique(s):
+    count = Counter(s)
+    for i, c in enumerate(s):
+        if count[c] == 1:
+            return i
+    return -1
+```
+```c
+int first_unique(const char *s) {
+    int count[256] = {0};
+    for (int i = 0; s[i]; i++) count[(unsigned char)s[i]]++;
+    for (int i = 0; s[i]; i++)
+        if (count[(unsigned char)s[i]] == 1) return i;
+    return -1;
+}
+```
+```cpp
+int first_unique(const std::string& s) {
+    std::unordered_map<char, int> count;
+    for (char c : s) ++count[c];
+    for (int i = 0; i < std::ssize(s); ++i)
+        if (count[s[i]] == 1) return i;
+    return -1;
+}
+```
+```java
+static int firstUnique(String s) {
+    Map<Character, Integer> count = new HashMap<>();
+    for (char c : s.toCharArray()) count.merge(c, 1, Integer::sum);
+    for (int i = 0; i < s.length(); i++)
+        if (count.get(s.charAt(i)) == 1) return i;
+    return -1;
+}
+```
+```rs
+fn first_unique(s: &str) -> i32 {
+    let mut count = HashMap::new();
+    for c in s.chars() {
+        *count.entry(c).or_insert(0) += 1;
+    }
+    s.chars().position(|c| count[&c] == 1).map_or(-1, |i| i as i32)
+}
+```
+> Two passes: count, then look. O(n). In C, the cast to `unsigned char` matters, because a plain `char` can be negative and would then point in front of the array.
+
+== common-prefix | 1 | Strings | The shared beginning
+Return the longest beginning that all the words have in common. There’s at least one word.
+sig common_prefix(words: string[]) -> string
+test ["flower", "flow", "flight"] => "fl"
+test ["dog", "car"] => ""
+test ["same"] => "same"
+test ["ab", "abc", "ab"] => "ab"
+test ["", "a"] => ""
+hint Compare the first letters of all the words, then the second ones, and so on.
+```py
+def common_prefix(words):
+    for i, c in enumerate(words[0]):
+        for w in words:
+            if i == len(w) or w[i] != c:
+                return words[0][:i]
+    return words[0]
+```
+```c
+char *common_prefix(const char **words, int words_len) {
+    int n = 0;
+    while (words[0][n]) {
+        int w = 1;
+        while (w < words_len && words[w][n] == words[0][n]) w++;
+        if (w < words_len) break;
+        n++;
+    }
+    char *out = malloc(n + 1);
+    memcpy(out, words[0], n);
+    out[n] = '\0';
+    return out;
+}
+```
+```cpp
+std::string common_prefix(std::vector<std::string>& words) {
+    std::string out = words[0];
+    for (const auto& w : words) {
+        std::size_t n = 0;
+        while (n < out.size() && n < w.size() && out[n] == w[n]) ++n;
+        out.resize(n);
+    }
+    return out;
+}
+```
+```java
+static String commonPrefix(String[] words) {
+    String out = words[0];
+    for (String w : words)
+        while (!w.startsWith(out))
+            out = out.substring(0, out.length() - 1);
+    return out;
+}
+```
+```rs
+fn common_prefix(words: &[&str]) -> String {
+    let mut out = words[0];
+    for w in words {
+        while !w.starts_with(out) {
+            out = &out[..out.len() - 1];
+        }
+    }
+    out.to_string()
+}
+```
+> O(all the letters together). Test a single word, an empty word, and a word that is itself the answer. The Rust answer cuts off bytes, so it’s only right for plain English letters. Say so if you write it like that.
+
+== majority | 1 | Arrays | More than half
+One number fills more than half of the places. Return it, without another list or a map.
+sig majority(nums: int[]) -> int
+test [3, 2, 3] => 3
+test [2, 2, 1, 1, 1, 2, 2] => 2
+test [5] => 5
+test [1, 2, 1, 3, 1] => 1
+hint Let pairs of different numbers cancel each other out. Who has to be left?
+```py
+def majority(nums):
+    keep = votes = 0
+    for n in nums:
+        if votes == 0:
+            keep = n
+        votes += 1 if n == keep else -1
+    return keep
+```
+```c
+int majority(const int *nums, int nums_len) {
+    int keep = 0, votes = 0;
+    for (int i = 0; i < nums_len; i++) {
+        if (votes == 0) keep = nums[i];
+        votes += nums[i] == keep ? 1 : -1;
+    }
+    return keep;
+}
+```
+```cpp
+int majority(std::vector<int>& nums) {
+    int keep = 0, votes = 0;
+    for (int n : nums) {
+        if (votes == 0) keep = n;
+        votes += n == keep ? 1 : -1;
+    }
+    return keep;
+}
+```
+```java
+static int majority(int[] nums) {
+    int keep = 0, votes = 0;
+    for (int n : nums) {
+        if (votes == 0) keep = n;
+        votes += n == keep ? 1 : -1;
+    }
+    return keep;
+}
+```
+```rs
+fn majority(nums: &[i32]) -> i32 {
+    let (mut keep, mut votes) = (0, 0);
+    for &n in nums {
+        if votes == 0 {
+            keep = n;
+        }
+        votes += if n == keep { 1 } else { -1 };
+    }
+    keep
+}
+```
+> This is the voting method by Boyer and Moore: O(n) time, two variables. It only works because a majority is promised. Without that promise, count the result once more at the end. Sorting and taking the middle item is a good answer too.
+
+== no-neighbours | 2 | Dynamic programming | Never two in a row
+Pick numbers from the list so that the sum is as large as possible, but never two that stand next to each other. No number is negative.
+sig no_neighbours(nums: int[]) -> int
+test [1, 2, 3, 1] => 4
+test [2, 7, 9, 3, 1] => 12
+test [2, 1, 1, 2] => 4
+test [5] => 5
+test [] => 0
+hint For each number you have two choices: take it or leave it. What does each one allow?
+```py
+def no_neighbours(nums):
+    take = skip = 0
+    for n in nums:
+        take, skip = skip + n, max(take, skip)
+    return max(take, skip)
+```
+```c
+int no_neighbours(const int *nums, int nums_len) {
+    int take = 0, skip = 0;
+    for (int i = 0; i < nums_len; i++) {
+        int best = take > skip ? take : skip;
+        take = skip + nums[i];
+        skip = best;
+    }
+    return take > skip ? take : skip;
+}
+```
+```cpp
+int no_neighbours(std::vector<int>& nums) {
+    int take = 0, skip = 0;
+    for (int n : nums) {
+        int best = std::max(take, skip);
+        take = skip + n;
+        skip = best;
+    }
+    return std::max(take, skip);
+}
+```
+```java
+static int noNeighbours(int[] nums) {
+    int take = 0, skip = 0;
+    for (int n : nums) {
+        int best = Math.max(take, skip);
+        take = skip + n;
+        skip = best;
+    }
+    return Math.max(take, skip);
+}
+```
+```rs
+fn no_neighbours(nums: &[i32]) -> i32 {
+    let (mut take, mut skip) = (0, 0);
+    for &n in nums {
+        (take, skip) = (skip + n, take.max(skip));
+    }
+    take.max(skip)
+}
+```
+> O(n) with two variables. It’s usually told as a story about robbing houses. Adding up every second number isn’t enough: the third test needs a gap of two.
+
+== count-paths | 2 | Dynamic programming | Ways through a grid
+You start at the top left and want to get to the bottom right, moving only right or down. Cells with a 1 are blocked. Return the number of different ways.
+sig count_paths(grid: int[][]) -> int
+test [[0, 0, 0], [0, 1, 0], [0, 0, 0]] => 2
+test [[0, 0, 0], [0, 0, 0]] => 3
+test [[0, 1], [1, 0]] => 0
+test [[0]] => 1
+test [[1]] => 0
+hint From which cells can you arrive at a cell? Add up their ways.
+```py
+def count_paths(grid):
+    ways = [0] * len(grid[0])
+    ways[0] = 1
+    for row in grid:
+        for c, blocked in enumerate(row):
+            if blocked:
+                ways[c] = 0
+            elif c > 0:
+                ways[c] += ways[c - 1]
+    return ways[-1]
+```
+```c
+int count_paths(int **grid, int grid_rows, int grid_cols) {
+    int *ways = calloc(grid_cols, sizeof *ways);
+    ways[0] = 1;
+    for (int r = 0; r < grid_rows; r++) {
+        for (int c = 0; c < grid_cols; c++) {
+            if (grid[r][c]) ways[c] = 0;
+            else if (c > 0) ways[c] += ways[c - 1];
+        }
+    }
+    int result = ways[grid_cols - 1];
+    free(ways);
+    return result;
+}
+```
+```cpp
+int count_paths(std::vector<std::vector<int>>& grid) {
+    std::vector<int> ways(grid[0].size());
+    ways[0] = 1;
+    for (const auto& row : grid) {
+        for (std::size_t c = 0; c < row.size(); ++c) {
+            if (row[c]) ways[c] = 0;
+            else if (c > 0) ways[c] += ways[c - 1];
+        }
+    }
+    return ways.back();
+}
+```
+```java
+static int countPaths(int[][] grid) {
+    int[] ways = new int[grid[0].length];
+    ways[0] = 1;
+    for (int[] row : grid) {
+        for (int c = 0; c < row.length; c++) {
+            if (row[c] == 1) ways[c] = 0;
+            else if (c > 0) ways[c] += ways[c - 1];
+        }
+    }
+    return ways[ways.length - 1];
+}
+```
+```rs
+fn count_paths(grid: &[Vec<i32>]) -> i32 {
+    let mut ways = vec![0; grid[0].len()];
+    ways[0] = 1;
+    for row in grid {
+        for c in 0..row.len() {
+            if row[c] == 1 {
+                ways[c] = 0;
+            } else if c > 0 {
+                ways[c] += ways[c - 1];
+            }
+        }
+    }
+    ways[ways.len() - 1]
+}
+```
+> O(rows · columns). One row is enough to remember: before you update a cell, it still holds the ways from above, and the cell to its left already holds the new value.
+
+== subsets | 2 | Backtracking | All selections
+Return every possible selection from the list, from none of the numbers to all of them. They’re all different, and the order doesn’t matter.
+sig subsets(nums: int[]) -> int[][]
+flags any-order any-order-inner
+test [1, 2, 3] => [[], [1], [2], [3], [1, 2], [1, 3], [2, 3], [1, 2, 3]]
+test [0] => [[], [0]]
+test [] => [[]]
+hint Begin with just the empty selection. What changes when one more number comes along?
+```py
+def subsets(nums):
+    out = [[]]
+    for n in nums:
+        out += [s + [n] for s in out]
+    return out
+```
+```cpp
+std::vector<std::vector<int>> subsets(std::vector<int>& nums) {
+    std::vector<std::vector<int>> out(1);
+    for (int n : nums) {
+        const std::size_t size = out.size();
+        for (std::size_t i = 0; i < size; ++i) {
+            std::vector<int> s = out[i];
+            s.push_back(n);
+            out.push_back(std::move(s));
+        }
+    }
+    return out;
+}
+```
+```java
+static int[][] subsets(int[] nums) {
+    List<int[]> out = new ArrayList<>();
+    out.add(new int[0]);
+    for (int n : nums) {
+        int size = out.size();
+        for (int i = 0; i < size; i++) {
+            int[] old = out.get(i);
+            int[] s = Arrays.copyOf(old, old.length + 1);
+            s[old.length] = n;
+            out.add(s);
+        }
+    }
+    return out.toArray(new int[0][]);
+}
+```
+```rs
+fn subsets(nums: &[i32]) -> Vec<Vec<i32>> {
+    let mut out = vec![vec![]];
+    for n in nums {
+        for i in 0..out.len() {
+            let mut s: Vec<i32> = out[i].clone();
+            s.push(*n);
+            out.push(s);
+        }
+    }
+    out
+}
+```
+> There are 2ⁿ selections, so no method can be faster than that. Another way: count from 0 to 2ⁿ - 1 and read each number’s bits as “take” or “leave”. In the loop, save the size first, because the list grows while you go through it.
+
+== permutations | 2 | Backtracking | All orders
+Return every possible order of the numbers. They’re all different.
+sig permutations(nums: int[]) -> int[][]
+flags any-order
+test [1, 2, 3] => [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]
+test [0, 1] => [[0, 1], [1, 0]]
+test [7] => [[7]]
+hint Who can stand in the first place? For each of them, solve the rest the same way.
+hint Swap, go on, swap back.
+```py
+def permutations(nums):
+    out = []
+
+    def fill(i):
+        if i == len(nums):
+            out.append(nums[:])
+        for j in range(i, len(nums)):
+            nums[i], nums[j] = nums[j], nums[i]
+            fill(i + 1)
+            nums[i], nums[j] = nums[j], nums[i]
+
+    fill(0)
+    return out
+```
+```cpp
+void fill(std::vector<int>& nums, std::size_t i,
+          std::vector<std::vector<int>>& out) {
+    if (i == nums.size()) out.push_back(nums);
+    for (std::size_t j = i; j < nums.size(); ++j) {
+        std::swap(nums[i], nums[j]);
+        fill(nums, i + 1, out);
+        std::swap(nums[i], nums[j]);
+    }
+}
+std::vector<std::vector<int>> permutations(std::vector<int>& nums) {
+    std::vector<std::vector<int>> out;
+    fill(nums, 0, out);
+    return out;
+}
+```
+```java
+static void fill(int[] nums, int i, List<int[]> out) {
+    if (i == nums.length) out.add(nums.clone());
+    for (int j = i; j < nums.length; j++) {
+        swap(nums, i, j);
+        fill(nums, i + 1, out);
+        swap(nums, i, j);
+    }
+}
+static void swap(int[] a, int i, int j) {
+    int t = a[i];
+    a[i] = a[j];
+    a[j] = t;
+}
+static int[][] permutations(int[] nums) {
+    List<int[]> out = new ArrayList<>();
+    fill(nums, 0, out);
+    return out.toArray(new int[0][]);
+}
+```
+```rs
+fn fill(v: &mut Vec<i32>, i: usize, out: &mut Vec<Vec<i32>>) {
+    if i == v.len() {
+        out.push(v.clone());
+    }
+    for j in i..v.len() {
+        v.swap(i, j);
+        fill(v, i + 1, out);
+        v.swap(i, j);
+    }
+}
+fn permutations(nums: &[i32]) -> Vec<Vec<i32>> {
+    let mut out = vec![];
+    fill(&mut nums.to_vec(), 0, &mut out);
+    out
+}
+```
+> n! results with n numbers each: O(n · n!). The classic mistake is to store the same list again and again instead of a copy. Then every result looks the same at the end. C++ also has `std::next_permutation`, and Python `itertools.permutations`.
+
+== all-brackets | 2 | Backtracking | All correct brackets
+Return every text made of `n` pairs of round brackets that are opened and closed correctly.
+sig all_brackets(n: int) -> string[]
+flags any-order
+test 3 => ["((()))", "(()())", "(())()", "()(())", "()()()"]
+test 1 => ["()"]
+test 2 => ["(())", "()()"]
+hint At each place, when may you open a bracket? When may you close one?
+```py
+def all_brackets(n):
+    out = []
+
+    def add(text, opened, closed):
+        if closed == n:
+            out.append(text)
+        if opened < n:
+            add(text + "(", opened + 1, closed)
+        if closed < opened:
+            add(text + ")", opened, closed + 1)
+
+    add("", 0, 0)
+    return out
+```
+```cpp
+void add(std::string& text, int open, int close,
+         std::vector<std::string>& out) {
+    if (open == 0 && close == 0) out.push_back(text);
+    if (open > 0) {
+        text.push_back('(');
+        add(text, open - 1, close, out);
+        text.pop_back();
+    }
+    if (close > open) {
+        text.push_back(')');
+        add(text, open, close - 1, out);
+        text.pop_back();
+    }
+}
+std::vector<std::string> all_brackets(int n) {
+    std::vector<std::string> out;
+    std::string text;
+    add(text, n, n, out);
+    return out;
+}
+```
+```java
+static void add(String text, int open, int close, List<String> out) {
+    if (open == 0 && close == 0) out.add(text);
+    if (open > 0) add(text + "(", open - 1, close, out);
+    if (close > open) add(text + ")", open, close - 1, out);
+}
+static String[] allBrackets(int n) {
+    List<String> out = new ArrayList<>();
+    add("", n, n, out);
+    return out.toArray(new String[0]);
+}
+```
+```rs
+fn add(text: String, open: i32, close: i32, out: &mut Vec<String>) {
+    if open == 0 && close == 0 {
+        out.push(text);
+        return;
+    }
+    if open > 0 {
+        add(format!("{text}("), open - 1, close, out);
+    }
+    if close > open {
+        add(format!("{text})"), open, close - 1, out);
+    }
+}
+fn all_brackets(n: i32) -> Vec<String> {
+    let mut out = vec![];
+    add(String::new(), n, n, &mut out);
+    out
+}
+```
+> Two rules are enough: open while there are brackets left, and close only what’s open. Nothing wrong is ever built, so nothing has to be thrown away. Building all 4ⁿ texts and checking each one also works, but wastes nearly all the effort.
+
+== top-k | 2 | Heaps | The most frequent numbers
+Return the `k` numbers that appear most often, in any order. There’s no tie for the last place.
+sig top_k(nums: int[], k: int) -> int[]
+flags any-order
+test [1, 1, 1, 2, 2, 3], 2 => [1, 2]
+test [4], 1 => [4]
+test [5, 5, -1, -1, -1, 9], 1 => [-1]
+test [1, 2, 2, 3, 3, 3, 4, 4, 4, 4], 3 => [2, 3, 4]
+hint Count first. Then it’s a question about the counts.
+```py
+from collections import Counter
+
+def top_k(nums, k):
+    return [n for n, _ in Counter(nums).most_common(k)]
+```
+```c
+struct run { int value, count; };
+static int by_value(const void *a, const void *b) {
+    int x = *(const int *)a, y = *(const int *)b;
+    return (x > y) - (x < y);
+}
+static int by_count(const void *a, const void *b) {
+    return ((const struct run *)b)->count - ((const struct run *)a)->count;
+}
+int *top_k(const int *nums, int nums_len, int k, int *out_len) {
+    int *v = malloc(nums_len * sizeof *v), n = 0;
+    struct run *runs = calloc(nums_len, sizeof *runs);
+    memcpy(v, nums, nums_len * sizeof *v);
+    qsort(v, nums_len, sizeof *v, by_value);
+    for (int i = 0; i < nums_len; i++) {
+        if (i == 0 || v[i] != v[i - 1]) runs[n++].value = v[i];
+        runs[n - 1].count++;
+    }
+    qsort(runs, n, sizeof *runs, by_count);
+    for (int i = 0; i < k; i++) v[i] = runs[i].value;
+    free(runs);
+    *out_len = k;
+    return v;
+}
+```
+```cpp
+std::vector<int> top_k(std::vector<int>& nums, int k) {
+    std::unordered_map<int, int> count;
+    for (int n : nums) ++count[n];
+    std::vector<std::pair<int, int>> byCount;
+    for (auto [n, c] : count) byCount.emplace_back(c, n);
+    std::ranges::partial_sort(byCount, byCount.begin() + k, std::greater<>());
+    std::vector<int> out;
+    for (int i = 0; i < k; ++i) out.push_back(byCount[i].second);
+    return out;
+}
+```
+```java
+static int[] topK(int[] nums, int k) {
+    Map<Integer, Integer> count = new HashMap<>();
+    for (int n : nums) count.merge(n, 1, Integer::sum);
+    PriorityQueue<Integer> heap =
+        new PriorityQueue<>((a, b) -> count.get(a) - count.get(b));
+    for (int n : count.keySet()) {
+        heap.add(n);
+        if (heap.size() > k) heap.remove();
+    }
+    return heap.stream().mapToInt(Integer::intValue).toArray();
+}
+```
+```rs
+fn top_k(nums: &[i32], k: i32) -> Vec<i32> {
+    let mut count = HashMap::new();
+    for n in nums {
+        *count.entry(*n).or_insert(0) += 1;
+    }
+    let mut v: Vec<(i32, i32)> = count.into_iter().collect();
+    v.sort_by_key(|(_, c)| std::cmp::Reverse(*c));
+    v.into_iter().take(k as usize).map(|(n, _)| n).collect()
+}
+```
+> Counting is O(n). Sorting the counts adds O(m log m) for m different numbers, and a heap of size k brings that down to O(m log k). There’s even an O(n) way: one bucket per count, because no count is larger than n.
+
+== warmer-days | 2 | Stacks | Days until it gets warmer
+For each day, return how many days you have to wait for a warmer one. Use 0 if none comes.
+sig warmer_days(temps: int[]) -> int[]
+test [73, 74, 75, 71, 69, 72, 76, 73] => [1, 1, 4, 2, 1, 1, 0, 0]
+test [30, 40, 50] => [1, 1, 0]
+test [50, 40, 30] => [0, 0, 0]
+test [30, 30, 31] => [2, 1, 0]
+test [] => []
+hint Keep the days that are still waiting. When a warm day comes, whose wait is over?
+```py
+def warmer_days(temps):
+    out = [0] * len(temps)
+    waiting = []
+    for day, t in enumerate(temps):
+        while waiting and temps[waiting[-1]] < t:
+            before = waiting.pop()
+            out[before] = day - before
+        waiting.append(day)
+    return out
+```
+```c
+int *warmer_days(const int *temps, int temps_len, int *out_len) {
+    int *out = calloc(temps_len + 1, sizeof *out);
+    int *waiting = malloc((temps_len + 1) * sizeof *waiting), n = 0;
+    for (int day = 0; day < temps_len; day++) {
+        while (n && temps[waiting[n - 1]] < temps[day]) {
+            int before = waiting[--n];
+            out[before] = day - before;
+        }
+        waiting[n++] = day;
+    }
+    free(waiting);
+    *out_len = temps_len;
+    return out;
+}
+```
+```cpp
+std::vector<int> warmer_days(std::vector<int>& temps) {
+    std::vector<int> out(temps.size()), waiting;
+    for (int day = 0; day < std::ssize(temps); ++day) {
+        while (!waiting.empty() && temps[waiting.back()] < temps[day]) {
+            out[waiting.back()] = day - waiting.back();
+            waiting.pop_back();
+        }
+        waiting.push_back(day);
+    }
+    return out;
+}
+```
+```java
+static int[] warmerDays(int[] temps) {
+    int[] out = new int[temps.length];
+    Deque<Integer> waiting = new ArrayDeque<>();
+    for (int day = 0; day < temps.length; day++) {
+        while (!waiting.isEmpty() && temps[waiting.peek()] < temps[day]) {
+            int before = waiting.pop();
+            out[before] = day - before;
+        }
+        waiting.push(day);
+    }
+    return out;
+}
+```
+```rs
+fn warmer_days(temps: &[i32]) -> Vec<i32> {
+    let mut out = vec![0; temps.len()];
+    let mut waiting: Vec<usize> = vec![];
+    for (day, t) in temps.iter().enumerate() {
+        while let Some(&before) = waiting.last() {
+            if temps[before] >= *t {
+                break;
+            }
+            out[before] = (day - before) as i32;
+            waiting.pop();
+        }
+        waiting.push(day);
+    }
+    out
+}
+```
+> O(n), although there’s a loop inside the loop: every day goes on the stack once and comes off at most once. The stack always stays sorted, warmest at the bottom. It’s called a monotonic stack, and it helps whenever you look for “the next larger one”.
+
+== longest-rising | 2 | Dynamic programming | Longest rising selection
+Leave out as many numbers as you like, but keep the order. Return the length of the longest list you can get in which every number is larger than the one before.
+sig longest_rising(nums: int[]) -> int
+test [10, 9, 2, 5, 3, 7, 101, 18] => 4
+test [0, 1, 0, 3, 2, 3] => 4
+test [7, 7, 7] => 1
+test [4, 5, 1, 2, 3] => 3
+test [] => 0
+hint In O(n²): what’s the longest one that ends at each position?
+hint In O(n log n): for each length, remember the smallest number such a list can end with.
+```py
+from bisect import bisect_left
+
+def longest_rising(nums):
+    ends = []
+    for n in nums:
+        i = bisect_left(ends, n)
+        ends[i:i + 1] = [n]
+    return len(ends)
+```
+```c
+int longest_rising(const int *nums, int nums_len) {
+    int *ends = malloc((nums_len + 1) * sizeof *ends), len = 0;
+    for (int i = 0; i < nums_len; i++) {
+        int lo = 0, hi = len;
+        while (lo < hi) {
+            int mid = (lo + hi) / 2;
+            if (ends[mid] < nums[i]) lo = mid + 1;
+            else hi = mid;
+        }
+        ends[lo] = nums[i];
+        if (lo == len) len++;
+    }
+    free(ends);
+    return len;
+}
+```
+```cpp
+int longest_rising(std::vector<int>& nums) {
+    std::vector<int> ends;
+    for (int n : nums) {
+        auto it = std::lower_bound(ends.begin(), ends.end(), n);
+        if (it == ends.end()) ends.push_back(n);
+        else *it = n;
+    }
+    return std::ssize(ends);
+}
+```
+```java
+static int longestRising(int[] nums) {
+    int[] ends = new int[nums.length];
+    int len = 0;
+    for (int n : nums) {
+        int i = Arrays.binarySearch(ends, 0, len, n);
+        if (i < 0) i = -i - 1;
+        ends[i] = n;
+        if (i == len) len++;
+    }
+    return len;
+}
+```
+```rs
+fn longest_rising(nums: &[i32]) -> i32 {
+    let mut ends: Vec<i32> = vec![];
+    for &n in nums {
+        let i = ends.partition_point(|e| *e < n);
+        if i == ends.len() {
+            ends.push(n);
+        } else {
+            ends[i] = n;
+        }
+    }
+    ends.len() as i32
+}
+```
+> O(n log n). `ends` isn’t the answer itself, only its length is right: after the fourth test it holds 1, 2, 3, but for `[2, 3, 1]` it would hold 1, 3, which isn’t a list you can pick. Start with the O(n²) version in an interview, and improve it if there’s time.
+
+== shared-letters | 2 | Dynamic programming | Longest common subsequence
+Leave out letters from both texts, without changing the order, so that the same text is left. Return the greatest length it can have.
+sig shared_letters(a: string, b: string) -> int
+test "abcde", "ace" => 3
+test "abc", "abc" => 3
+test "abc", "def" => 0
+test "stone", "longest" => 3
+test "", "abc" => 0
+hint Compare the last letters. What can you say if they’re equal? What if they aren’t?
+```py
+def shared_letters(a, b):
+    row = [0] * (len(b) + 1)
+    for x in a:
+        diagonal = 0
+        for j, y in enumerate(b, 1):
+            above = row[j]
+            row[j] = diagonal + 1 if x == y else max(above, row[j - 1])
+            diagonal = above
+    return row[-1]
+```
+```c
+int shared_letters(const char *a, const char *b) {
+    int n = strlen(b);
+    int *row = calloc(n + 1, sizeof *row);
+    for (; *a; a++) {
+        int diagonal = 0;
+        for (int j = 1; j <= n; j++) {
+            int above = row[j];
+            if (*a == b[j - 1]) row[j] = diagonal + 1;
+            else if (row[j - 1] > above) row[j] = row[j - 1];
+            diagonal = above;
+        }
+    }
+    int result = row[n];
+    free(row);
+    return result;
+}
+```
+```cpp
+int shared_letters(const std::string& a, const std::string& b) {
+    std::vector<std::vector<int>> best(
+        a.size() + 1, std::vector<int>(b.size() + 1));
+    for (std::size_t i = 1; i <= a.size(); ++i)
+        for (std::size_t j = 1; j <= b.size(); ++j)
+            best[i][j] = a[i - 1] == b[j - 1]
+                ? best[i - 1][j - 1] + 1
+                : std::max(best[i - 1][j], best[i][j - 1]);
+    return best[a.size()][b.size()];
+}
+```
+```java
+static int sharedLetters(String a, String b) {
+    int[][] best = new int[a.length() + 1][b.length() + 1];
+    for (int i = 1; i <= a.length(); i++)
+        for (int j = 1; j <= b.length(); j++)
+            best[i][j] = a.charAt(i - 1) == b.charAt(j - 1)
+                ? best[i - 1][j - 1] + 1
+                : Math.max(best[i - 1][j], best[i][j - 1]);
+    return best[a.length()][b.length()];
+}
+```
+```rs
+fn shared_letters(a: &str, b: &str) -> i32 {
+    let (a, b) = (a.as_bytes(), b.as_bytes());
+    let mut best = vec![vec![0; b.len() + 1]; a.len() + 1];
+    for i in 1..=a.len() {
+        for j in 1..=b.len() {
+            best[i][j] = if a[i - 1] == b[j - 1] {
+                best[i - 1][j - 1] + 1
+            } else {
+                best[i - 1][j].max(best[i][j - 1])
+            };
+        }
+    }
+    best[a.len()][b.len()]
+}
+```
+> O(n · m). Draw the table first, with one text along the top and the other down the side. The full table is easier to get right. Keeping only one row, as the Python and C answers do, is the follow-up. Tools that compare files, like `git diff`, are built on this idea.
+
+== cache-hits | 2 | Design | Hits in an LRU cache
+A cache has room for `size` keys, and keys are asked for one after the other. If a key is in the cache, that’s a hit. If not, it’s put in, and when there’s no room, the key that hasn’t been asked for the longest has to go. Return the number of hits.
+sig cache_hits(size: int, keys: int[]) -> int
+test 2, [1, 2, 1, 3, 1, 2] => 2
+test 3, [1, 2, 3, 1, 2, 3] => 3
+test 1, [5, 5, 5] => 2
+test 2, [1, 2, 3, 1] => 0
+test 2, [] => 0
+hint You need two things quickly: “is it in there?” and “which one is the oldest?”
+hint A hit changes the order too.
+```py
+def cache_hits(size, keys):
+    cache = {}
+    hits = 0
+    for k in keys:
+        if k in cache:
+            hits += 1
+            del cache[k]
+        elif len(cache) == size:
+            del cache[next(iter(cache))]
+        cache[k] = True
+    return hits
+```
+```c
+int cache_hits(int size, const int *keys, int keys_len) {
+    int *cache = malloc(size * sizeof *cache), n = 0, hits = 0;
+    for (int i = 0; i < keys_len; i++) {
+        int at = 0;
+        while (at < n && cache[at] != keys[i]) at++;
+        if (at < n) hits++;
+        else if (n == size) at = 0;
+        else n++;
+        // close the gap, then put the key at the end
+        for (; at + 1 < n; at++) cache[at] = cache[at + 1];
+        cache[n - 1] = keys[i];
+    }
+    free(cache);
+    return hits;
+}
+```
+```cpp
+int cache_hits(int size, std::vector<int>& keys) {
+    std::list<int> order;
+    std::unordered_map<int, std::list<int>::iterator> where;
+    int hits = 0;
+    for (int k : keys) {
+        if (auto it = where.find(k); it != where.end()) {
+            ++hits;
+            order.erase(it->second);
+        } else if (std::ssize(order) == size) {
+            where.erase(order.front());
+            order.pop_front();
+        }
+        where[k] = order.insert(order.end(), k);
+    }
+    return hits;
+}
+```
+```java
+static int cacheHits(int size, int[] keys) {
+    Set<Integer> cache = new LinkedHashSet<>();
+    int hits = 0;
+    for (int k : keys) {
+        if (cache.remove(k)) hits++;
+        else if (cache.size() == size)
+            cache.remove(cache.iterator().next());
+        cache.add(k);
+    }
+    return hits;
+}
+```
+```rs
+fn cache_hits(size: i32, keys: &[i32]) -> i32 {
+    let mut cache = VecDeque::new();
+    let mut hits = 0;
+    for k in keys {
+        if let Some(at) = cache.iter().position(|c| c == k) {
+            hits += 1;
+            cache.remove(at);
+        } else if cache.len() == size as usize {
+            cache.pop_front();
+        }
+        cache.push_back(*k);
+    }
+    hits
+}
+```
+> The full answer is a hash map plus a doubly linked list, as in C++: every step is O(1). Python’s dict and Java’s `LinkedHashSet` remember the order in which things were added, so taking a key out and adding it again is enough. The C and Rust answers search the cache, which is O(size) per key. Say that, and name the better way.
+
+== shortest-path | 2 | Graphs | Shortest way through a maze
+Go from the top left of the grid to the bottom right, one step up, down, left or right at a time. Cells with a 1 are walls. Return the smallest number of steps, or -1 if there’s no way. The first cell is free.
+sig shortest_path(grid: int[][]) -> int
+test [[0, 0, 0], [1, 1, 0], [0, 0, 0]] => 4
+test [[0, 1], [1, 0]] => -1
+test [[0, 1, 0, 0, 0], [0, 1, 0, 1, 0], [0, 0, 0, 1, 0]] => 10
+test [[0, 0, 0, 0], [0, 1, 1, 0], [0, 0, 1, 0]] => 5
+test [[0]] => 0
+hint Visit everything that’s one step away, then two steps, and so on. Which structure gives you that order?
+```py
+from collections import deque
+
+def shortest_path(grid):
+    rows, cols = len(grid), len(grid[0])
+    queue = deque([(0, 0, 0)])
+    grid[0][0] = 1
+    while queue:
+        r, c, steps = queue.popleft()
+        if (r, c) == (rows - 1, cols - 1):
+            return steps
+        for y, x in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if 0 <= y < rows and 0 <= x < cols and grid[y][x] == 0:
+                grid[y][x] = 1
+                queue.append((y, x, steps + 1))
+    return -1
+```
+```c
+int shortest_path(int **grid, int grid_rows, int grid_cols) {
+    const int dr[] = {1, -1, 0, 0}, dc[] = {0, 0, 1, -1};
+    struct spot { int r, c, steps; } *q;
+    q = malloc(grid_rows * grid_cols * sizeof *q);
+    int head = 0, tail = 0, answer = -1;
+    q[tail++] = (struct spot){0, 0, 0};
+    grid[0][0] = 1;
+    while (head < tail) {
+        struct spot s = q[head++];
+        if (s.r == grid_rows - 1 && s.c == grid_cols - 1) {
+            answer = s.steps;
+            break;
+        }
+        for (int d = 0; d < 4; d++) {
+            int r = s.r + dr[d], c = s.c + dc[d];
+            if (r < 0 || c < 0 || r >= grid_rows || c >= grid_cols) continue;
+            if (grid[r][c]) continue;
+            grid[r][c] = 1;
+            q[tail++] = (struct spot){r, c, s.steps + 1};
+        }
+    }
+    free(q);
+    return answer;
+}
+```
+```cpp
+int shortest_path(std::vector<std::vector<int>>& grid) {
+    const int rows = std::ssize(grid), cols = std::ssize(grid[0]);
+    std::queue<std::array<int, 3>> q;
+    q.push({0, 0, 0});
+    grid[0][0] = 1;
+    while (!q.empty()) {
+        auto [r, c, steps] = q.front();
+        q.pop();
+        if (r == rows - 1 && c == cols - 1) return steps;
+        for (auto [dr, dc] : {std::pair{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            int y = r + dr, x = c + dc;
+            if (y < 0 || x < 0 || y >= rows || x >= cols) continue;
+            if (grid[y][x]) continue;
+            grid[y][x] = 1;
+            q.push({y, x, steps + 1});
+        }
+    }
+    return -1;
+}
+```
+```java
+static int shortestPath(int[][] grid) {
+    int rows = grid.length, cols = grid[0].length;
+    int[][] moves = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+    Queue<int[]> queue = new ArrayDeque<>();
+    queue.add(new int[]{0, 0, 0});
+    grid[0][0] = 1;
+    while (!queue.isEmpty()) {
+        int[] s = queue.remove();
+        if (s[0] == rows - 1 && s[1] == cols - 1) return s[2];
+        for (int[] m : moves) {
+            int r = s[0] + m[0], c = s[1] + m[1];
+            if (r < 0 || c < 0 || r >= rows || c >= cols) continue;
+            if (grid[r][c] == 1) continue;
+            grid[r][c] = 1;
+            queue.add(new int[]{r, c, s[2] + 1});
+        }
+    }
+    return -1;
+}
+```
+```rs
+fn shortest_path(grid: &[Vec<i32>]) -> i32 {
+    let mut g = grid.to_vec();
+    let (rows, cols) = (g.len() as i32, g[0].len() as i32);
+    let mut queue = VecDeque::from([(0, 0, 0)]);
+    g[0][0] = 1;
+    while let Some((r, c, steps)) = queue.pop_front() {
+        if (r, c) == (rows - 1, cols - 1) {
+            return steps;
+        }
+        for (y, x) in [(r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)] {
+            if y < 0 || x < 0 || y >= rows || x >= cols {
+                continue;
+            }
+            let cell = &mut g[y as usize][x as usize];
+            if *cell == 0 {
+                *cell = 1;
+                queue.push_back((y, x, steps + 1));
+            }
+        }
+    }
+    -1
+}
+```
+> Breadth-first search, O(rows · columns). Mark a cell when you put it in the queue, not when you take it out, or the same cell is queued many times. Depth-first search would find a way, but not always the shortest.
+
+== common-ancestor | 2 | Trees | Lowest common ancestor
+All values in the tree are different, and both `a` and `b` are in it. Return the value of the lowest node that has both of them below it. A node also counts as being below itself.
+sig common_ancestor(root: tree, a: int, b: int) -> int
+test [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], 5, 1 => 3
+test [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], 5, 4 => 5
+test [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], 6, 4 => 5
+test [1, 2], 1, 2 => 1
+hint Ask both sides: did you find one of them? What does it mean when both say yes?
+```py
+def common_ancestor(root, a, b):
+    def find(n):
+        if n is None or n.val in (a, b):
+            return n
+        left, right = find(n.left), find(n.right)
+        return n if left and right else left or right
+
+    return find(root).val
+```
+```c
+static struct TreeNode *find(struct TreeNode *n, int a, int b) {
+    if (!n || n->val == a || n->val == b) return n;
+    struct TreeNode *left = find(n->left, a, b);
+    struct TreeNode *right = find(n->right, a, b);
+    if (left && right) return n;
+    return left ? left : right;
+}
+int common_ancestor(struct TreeNode *root, int a, int b) {
+    return find(root, a, b)->val;
+}
+```
+```cpp
+TreeNode* lowest(TreeNode* n, int a, int b) {
+    if (!n || n->val == a || n->val == b) return n;
+    TreeNode* left = lowest(n->left, a, b);
+    TreeNode* right = lowest(n->right, a, b);
+    if (left && right) return n;
+    return left ? left : right;
+}
+int common_ancestor(TreeNode* root, int a, int b) {
+    return lowest(root, a, b)->val;
+}
+```
+```java
+static TreeNode find(TreeNode n, int a, int b) {
+    if (n == null || n.val == a || n.val == b) return n;
+    TreeNode left = find(n.left, a, b), right = find(n.right, a, b);
+    if (left != null && right != null) return n;
+    return left != null ? left : right;
+}
+static int commonAncestor(TreeNode root, int a, int b) {
+    return find(root, a, b).val;
+}
+```
+```rs
+fn find(n: &Option<Box<TreeNode>>, a: i32, b: i32) -> Option<i32> {
+    let n = n.as_ref()?;
+    if n.val == a || n.val == b {
+        return Some(n.val);
+    }
+    match (find(&n.left, a, b), find(&n.right, a, b)) {
+        (Some(_), Some(_)) => Some(n.val),
+        (left, right) => left.or(right),
+    }
+}
+fn common_ancestor(root: Option<Box<TreeNode>>, a: i32, b: i32) -> i32 {
+    find(&root, a, b).unwrap()
+}
+```
+> O(n). If one of the two lies below the other, the search stops at the upper one, and that’s already the right answer. In a binary search tree it’s even easier: go down until `a` and `b` lie on different sides.
+
+== fast-power | 2 | Maths | Fast powers
+Return `x` to the power of `n` in O(log n) steps, without a built-in power function. `n` can be negative.
+sig fast_power(x: double, n: int) -> double
+test 2.0, 10 => 1024.0
+test 2.0, -2 => 0.25
+test 1.5, 3 => 3.375
+test 5.0, 0 => 1.0
+test -1.0, 2147483647 => -1.0
+test 1.0, -2147483648 => 1.0
+hint If you know x⁵, you only need one more step for x¹⁰.
+hint What’s special about the smallest int when you turn it positive?
+```py
+def fast_power(x, n):
+    if n < 0:
+        x, n = 1 / x, -n
+    result = 1
+    while n:
+        if n & 1:
+            result *= x
+        x *= x
+        n >>= 1
+    return result
+```
+```c
+double fast_power(double x, int n) {
+    long long e = n;
+    if (e < 0) {
+        x = 1 / x;
+        e = -e;
+    }
+    double result = 1;
+    for (; e; e >>= 1, x *= x)
+        if (e & 1) result *= x;
+    return result;
+}
+```
+```cpp
+double fast_power(double x, int n) {
+    long long e = n;
+    if (e < 0) {
+        x = 1 / x;
+        e = -e;
+    }
+    double result = 1;
+    for (; e > 0; e >>= 1, x *= x)
+        if (e & 1) result *= x;
+    return result;
+}
+```
+```java
+static double fastPower(double x, int n) {
+    long e = n;
+    if (e < 0) {
+        x = 1 / x;
+        e = -e;
+    }
+    double result = 1;
+    for (; e > 0; e >>= 1, x *= x)
+        if ((e & 1) == 1) result *= x;
+    return result;
+}
+```
+```rs
+fn fast_power(mut x: f64, n: i32) -> f64 {
+    if n < 0 {
+        x = 1.0 / x;
+    }
+    let mut e = n.unsigned_abs();
+    let mut result = 1.0;
+    while e > 0 {
+        if e & 1 == 1 {
+            result *= x;
+        }
+        x *= x;
+        e >>= 1;
+    }
+    result
+}
+```
+> Squaring halves the remaining work at every step, so 2 billion takes 31 steps. The trap is the smallest int: -2147483648 has no positive partner in 32 bits, so `-n` overflows. Use a wider type.
+
+== trap-rain | 3 | Two pointers | Rain between the bars
+The numbers are the heights of bars, each of them one wide. Return how much water stays between them after rain.
+sig trap_rain(heights: int[]) -> int
+test [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1] => 6
+test [4, 2, 0, 3, 2, 5] => 9
+test [3, 0, 3] => 3
+test [1, 2, 3] => 0
+test [] => 0
+hint How high does the water stand above a single bar? It depends on the highest bar on each side.
+hint The lower of the two sides decides. Do you need to know the other one exactly?
+```py
+def trap_rain(heights):
+    i, j = 0, len(heights) - 1
+    left = right = water = 0
+    while i < j:
+        left = max(left, heights[i])
+        right = max(right, heights[j])
+        if left < right:
+            water += left - heights[i]
+            i += 1
+        else:
+            water += right - heights[j]
+            j -= 1
+    return water
+```
+```c
+int trap_rain(const int *heights, int heights_len) {
+    int i = 0, j = heights_len - 1;
+    int left = 0, right = 0, water = 0;
+    while (i < j) {
+        if (heights[i] > left) left = heights[i];
+        if (heights[j] > right) right = heights[j];
+        water += left < right ? left - heights[i++]
+                              : right - heights[j--];
+    }
+    return water;
+}
+```
+```cpp
+int trap_rain(std::vector<int>& heights) {
+    int i = 0, j = std::ssize(heights) - 1;
+    int left = 0, right = 0, water = 0;
+    while (i < j) {
+        left = std::max(left, heights[i]);
+        right = std::max(right, heights[j]);
+        water += left < right ? left - heights[i++]
+                              : right - heights[j--];
+    }
+    return water;
+}
+```
+```java
+static int trapRain(int[] heights) {
+    int i = 0, j = heights.length - 1;
+    int left = 0, right = 0, water = 0;
+    while (i < j) {
+        left = Math.max(left, heights[i]);
+        right = Math.max(right, heights[j]);
+        water += left < right ? left - heights[i++]
+                              : right - heights[j--];
+    }
+    return water;
+}
+```
+```rs
+fn trap_rain(heights: &[i32]) -> i32 {
+    let (mut i, mut j) = (0, heights.len().saturating_sub(1));
+    let (mut left, mut right, mut water) = (0, 0, 0);
+    while i < j {
+        left = left.max(heights[i]);
+        right = right.max(heights[j]);
+        if left < right {
+            water += left - heights[i];
+            i += 1;
+        } else {
+            water += right - heights[j];
+            j -= 1;
+        }
+    }
+    water
+}
+```
+> O(n) time and constant memory. A good path through the interview: first two helper lists with the highest bar to the left and to the right of each position, then notice that two variables are enough, because the lower side is already settled.
+
+== edit-distance | 3 | Dynamic programming | Edit distance
+One step adds, removes or replaces a single letter. Return the smallest number of steps that turn `a` into `b`.
+sig edit_distance(a: string, b: string) -> int
+test "horse", "ros" => 3
+test "intention", "execution" => 5
+test "", "abc" => 3
+test "same", "same" => 0
+test "ab", "ba" => 2
+hint If the last letters are equal, they cost nothing. If not, there are three things you can do.
+hint Fill a table: the cost of turning the first i letters of `a` into the first j letters of `b`.
+```py
+def edit_distance(a, b):
+    row = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        diagonal, row[0] = row[0], i
+        for j, y in enumerate(b, 1):
+            above = row[j]
+            row[j] = min(diagonal + (x != y), above + 1, row[j - 1] + 1)
+            diagonal = above
+    return row[-1]
+```
+```c
+static int min3(int a, int b, int c) {
+    int m = a < b ? a : b;
+    return m < c ? m : c;
+}
+int edit_distance(const char *a, const char *b) {
+    int n = strlen(b);
+    int *row = malloc((n + 1) * sizeof *row);
+    for (int j = 0; j <= n; j++) row[j] = j;
+    for (int i = 0; a[i]; i++) {
+        int diagonal = row[0];
+        row[0] = i + 1;
+        for (int j = 1; j <= n; j++) {
+            int above = row[j];
+            row[j] = min3(diagonal + (a[i] != b[j - 1]),
+                          above + 1, row[j - 1] + 1);
+            diagonal = above;
+        }
+    }
+    int result = row[n];
+    free(row);
+    return result;
+}
+```
+```cpp
+int edit_distance(const std::string& a, const std::string& b) {
+    const int n = std::ssize(a), m = std::ssize(b);
+    std::vector<std::vector<int>> d(n + 1, std::vector<int>(m + 1));
+    for (int i = 0; i <= n; ++i) d[i][0] = i;
+    for (int j = 0; j <= m; ++j) d[0][j] = j;
+    for (int i = 1; i <= n; ++i)
+        for (int j = 1; j <= m; ++j)
+            d[i][j] = std::min({d[i - 1][j - 1] + (a[i - 1] != b[j - 1]),
+                                d[i - 1][j] + 1,
+                                d[i][j - 1] + 1});
+    return d[n][m];
+}
+```
+```java
+static int editDistance(String a, String b) {
+    int n = a.length(), m = b.length();
+    int[][] d = new int[n + 1][m + 1];
+    for (int i = 0; i <= n; i++) d[i][0] = i;
+    for (int j = 0; j <= m; j++) d[0][j] = j;
+    for (int i = 1; i <= n; i++) {
+        for (int j = 1; j <= m; j++) {
+            int same = a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1;
+            d[i][j] = Math.min(d[i - 1][j - 1] + same,
+                Math.min(d[i - 1][j], d[i][j - 1]) + 1);
+        }
+    }
+    return d[n][m];
+}
+```
+```rs
+fn edit_distance(a: &str, b: &str) -> i32 {
+    let b: Vec<char> = b.chars().collect();
+    let mut row: Vec<i32> = (0..=b.len() as i32).collect();
+    for (i, x) in a.chars().enumerate() {
+        let mut diagonal = row[0];
+        row[0] = i as i32 + 1;
+        for j in 1..=b.len() {
+            let above = row[j];
+            let change = diagonal + (x != b[j - 1]) as i32;
+            row[j] = change.min(above + 1).min(row[j - 1] + 1);
+            diagonal = above;
+        }
+    }
+    row[b.len()]
+}
+```
+> Also called the Levenshtein distance, O(n · m). Spelling checkers use it. The three neighbours in the table are the three steps: diagonal for replace, above for remove, left for add. Fill in the first row and column before anything else.
+
+== smallest-window | 3 | Sliding window | Smallest window with all the letters
+Return the shortest connected part of `s` that contains every character of `need`, as often as it appears there. Return an empty text if there’s none. There’s never more than one shortest part.
+sig smallest_window(s: string, need: string) -> string
+test "ADOBECODEBANC", "ABC" => "BANC"
+test "a", "a" => "a"
+test "a", "aa" => ""
+test "abca", "aa" => "abca"
+test "xxabyycba", "ab" => "ab"
+hint Move the right end until everything is inside, then the left end until something’s missing.
+hint Count how many characters are still missing, so you don’t have to compare whole tables.
+```py
+from collections import Counter
+
+def smallest_window(s, need):
+    count = Counter(need)
+    missing = len(need)
+    best, start = "", 0
+    for end, c in enumerate(s, 1):
+        if count[c] > 0:
+            missing -= 1
+        count[c] -= 1
+        while missing == 0:
+            if not best or end - start < len(best):
+                best = s[start:end]
+            count[s[start]] += 1
+            if count[s[start]] > 0:
+                missing += 1
+            start += 1
+    return best
+```
+```c
+char *smallest_window(const char *s, const char *need) {
+    int count[256] = {0}, missing = strlen(need);
+    int start = 0, from = 0, best = 0;
+    for (const char *p = need; *p; p++) count[(unsigned char)*p]++;
+    for (int end = 0; s[end]; end++) {
+        if (count[(unsigned char)s[end]]-- > 0) missing--;
+        while (missing == 0) {
+            int len = end - start + 1;
+            if (!best || len < best) {
+                best = len;
+                from = start;
+            }
+            if (++count[(unsigned char)s[start++]] > 0) missing++;
+        }
+    }
+    char *out = malloc(best + 1);
+    memcpy(out, s + from, best);
+    out[best] = '\0';
+    return out;
+}
+```
+```cpp
+std::string smallest_window(const std::string& s, const std::string& need) {
+    std::array<int, 256> count{};
+    for (unsigned char c : need) ++count[c];
+    int missing = std::ssize(need), start = 0, from = 0, best = 0;
+    for (int end = 0; end < std::ssize(s); ++end) {
+        if (count[static_cast<unsigned char>(s[end])]-- > 0) --missing;
+        while (missing == 0) {
+            int len = end - start + 1;
+            if (!best || len < best) {
+                best = len;
+                from = start;
+            }
+            if (++count[static_cast<unsigned char>(s[start++])] > 0) ++missing;
+        }
+    }
+    return s.substr(from, best);
+}
+```
+```java
+static String smallestWindow(String s, String need) {
+    Map<Character, Integer> count = new HashMap<>();
+    for (char c : need.toCharArray()) count.merge(c, 1, Integer::sum);
+    int missing = need.length(), start = 0;
+    String best = "";
+    for (int end = 0; end < s.length(); end++) {
+        if (count.merge(s.charAt(end), -1, Integer::sum) >= 0) missing--;
+        while (missing == 0) {
+            if (best.isEmpty() || end - start + 1 < best.length())
+                best = s.substring(start, end + 1);
+            char out = s.charAt(start++);
+            if (count.merge(out, 1, Integer::sum) > 0) missing++;
+        }
+    }
+    return best;
+}
+```
+```rs
+fn smallest_window(s: &str, need: &str) -> String {
+    let b = s.as_bytes();
+    let mut count = [0; 256];
+    for c in need.bytes() {
+        count[c as usize] += 1;
+    }
+    let mut missing = need.len();
+    let (mut start, mut best) = (0, "");
+    for end in 0..b.len() {
+        if count[b[end] as usize] > 0 {
+            missing -= 1;
+        }
+        count[b[end] as usize] -= 1;
+        while missing == 0 {
+            if best.is_empty() || end + 1 - start < best.len() {
+                best = &s[start..=end];
+            }
+            count[b[start] as usize] += 1;
+            if count[b[start] as usize] > 0 {
+                missing += 1;
+            }
+            start += 1;
+        }
+    }
+    best.to_string()
+}
+```
+> O(n + m), because both ends only ever move to the right. A count below zero means there’s more than enough of that character. In the third test, one `a` isn’t enough, so a simple set of letters won’t do. Java’s `merge` removes an entry only when the function returns null, so counting down to 0 is fine.
+
+== queens | 3 | Backtracking | N queens
+Put `n` queens on a chessboard of n by n squares so that none attacks another: never two in the same row, column or diagonal. Return the number of ways.
+sig queens(n: int) -> int
+test 1 => 1
+test 4 => 2
+test 3 => 0
+test 6 => 4
+test 8 => 92
+hint There’s exactly one queen in each row. Go row by row and try every column.
+hint On one kind of diagonal, row + column is the same everywhere. What about the other kind?
+```py
+def queens(n):
+    def place(row, cols, down, up):
+        if row == n:
+            return 1
+        ways = 0
+        for c in range(n):
+            if c not in cols and row - c not in down and row + c not in up:
+                ways += place(row + 1, cols | {c}, down | {row - c}, up | {row + c})
+        return ways
+
+    return place(0, set(), set(), set())
+```
+```c
+static int place(int n, int cols, int down, int up) {
+    int all = (1 << n) - 1, ways = 0;
+    if (cols == all) return 1;
+    for (int free = all & ~(cols | down | up); free; free &= free - 1) {
+        int bit = free & -free;
+        ways += place(n, cols | bit, (down | bit) << 1, (up | bit) >> 1);
+    }
+    return ways;
+}
+int queens(int n) {
+    return place(n, 0, 0, 0);
+}
+```
+```cpp
+int place(int n, unsigned cols, unsigned down, unsigned up) {
+    const unsigned all = (1u << n) - 1;
+    if (cols == all) return 1;
+    int ways = 0;
+    for (unsigned free = all & ~(cols | down | up); free; free &= free - 1) {
+        unsigned bit = free & -free;
+        ways += place(n, cols | bit, (down | bit) << 1, (up | bit) >> 1);
+    }
+    return ways;
+}
+int queens(int n) {
+    return place(n, 0, 0, 0);
+}
+```
+```java
+static int place(int row, int[] cols) {
+    int n = cols.length, ways = 0;
+    if (row == n) return 1;
+    for (int c = 0; c < n; c++) {
+        boolean ok = true;
+        for (int r = 0; r < row; r++)
+            if (cols[r] == c || Math.abs(cols[r] - c) == row - r) ok = false;
+        if (!ok) continue;
+        cols[row] = c;
+        ways += place(row + 1, cols);
+    }
+    return ways;
+}
+static int queens(int n) {
+    return place(0, new int[n]);
+}
+```
+```rs
+fn place(cols: &mut Vec<i32>, n: i32) -> i32 {
+    let row = cols.len() as i32;
+    if row == n {
+        return 1;
+    }
+    let mut ways = 0;
+    for c in 0..n {
+        let hit = cols
+            .iter()
+            .enumerate()
+            .any(|(r, &q)| q == c || (q - c).abs() == row - r as i32);
+        if !hit {
+            cols.push(c);
+            ways += place(cols, n);
+            cols.pop();
+        }
+    }
+    ways
+}
+fn queens(n: i32) -> i32 {
+    place(&mut vec![], n)
+}
+```
+> Place, go on, take back: that’s backtracking. Each new row has fewer free squares, so it’s far from the nⁿ of trying everything. The C and C++ answers keep the attacked columns as bits in an int and shift the diagonals by one for every row. That’s the fastest way, but the plain version is easier to explain.
+
+== largest-rectangle | 3 | Stacks | Largest rectangle
+The numbers are the heights of bars that stand side by side, each of them one wide. Return the area of the largest rectangle that fits inside them.
+sig largest_rectangle(heights: int[]) -> int
+test [2, 1, 5, 6, 2, 3] => 10
+test [5, 4, 3, 2, 1] => 9
+test [1, 1, 1, 1] => 4
+test [2, 4] => 4
+test [] => 0
+hint Each bar is the lowest one in some rectangle. How far does that rectangle reach?
+hint Keep the bars that could still grow to the right. When a lower one comes, they’re finished.
+```py
+def largest_rectangle(heights):
+    open_bars, best = [], 0
+    for i, h in enumerate(heights + [0]):
+        start = i
+        while open_bars and open_bars[-1][1] >= h:
+            start, tall = open_bars.pop()
+            best = max(best, tall * (i - start))
+        open_bars.append((start, h))
+    return best
+```
+```c
+int largest_rectangle(const int *heights, int heights_len) {
+    int *stack = malloc((heights_len + 1) * sizeof *stack);
+    int n = 0, best = 0;
+    for (int i = 0; i <= heights_len; i++) {
+        int h = i < heights_len ? heights[i] : 0;
+        while (n && heights[stack[n - 1]] >= h) {
+            int tall = heights[stack[--n]];
+            int left = n ? stack[n - 1] + 1 : 0;
+            if (tall * (i - left) > best) best = tall * (i - left);
+        }
+        stack[n++] = i;
+    }
+    free(stack);
+    return best;
+}
+```
+```cpp
+int largest_rectangle(std::vector<int>& heights) {
+    heights.push_back(0);
+    std::vector<int> stack;
+    int best = 0;
+    for (int i = 0; i < std::ssize(heights); ++i) {
+        while (!stack.empty() && heights[stack.back()] >= heights[i]) {
+            int tall = heights[stack.back()];
+            stack.pop_back();
+            int left = stack.empty() ? 0 : stack.back() + 1;
+            best = std::max(best, tall * (i - left));
+        }
+        stack.push_back(i);
+    }
+    return best;
+}
+```
+```java
+static int largestRectangle(int[] heights) {
+    Deque<Integer> stack = new ArrayDeque<>();
+    int best = 0;
+    for (int i = 0; i <= heights.length; i++) {
+        int h = i < heights.length ? heights[i] : 0;
+        while (!stack.isEmpty() && heights[stack.peek()] >= h) {
+            int tall = heights[stack.pop()];
+            int left = stack.isEmpty() ? 0 : stack.peek() + 1;
+            best = Math.max(best, tall * (i - left));
+        }
+        stack.push(i);
+    }
+    return best;
+}
+```
+```rs
+fn largest_rectangle(heights: &[i32]) -> i32 {
+    let mut open: Vec<(usize, i32)> = vec![];
+    let mut best = 0;
+    for (i, &h) in heights.iter().chain([&0]).enumerate() {
+        let mut start = i;
+        while let Some(&(from, tall)) = open.last() {
+            if tall < h {
+                break;
+            }
+            open.pop();
+            start = from;
+            best = best.max(tall * (i - start) as i32);
+        }
+        open.push((start, h));
+    }
+    best
+}
+```
+> O(n), again with a monotonic stack. The extra bar of height 0 at the end closes everything that’s still open, so you don’t need a second loop. Trying all pairs of ends is O(n²), and a fair place to start.
+
+== first-gap | 3 | Arrays | First missing number
+Return the smallest whole number above 0 that isn’t in the list. Use O(n) time and only a few extra variables. You may change the list.
+sig first_gap(nums: int[]) -> int
+test [1, 2, 0] => 3
+test [3, 4, -1, 1] => 2
+test [7, 8, 9] => 1
+test [1, 1] => 2
+test [] => 1
+hint With n numbers, how large can the answer be at most?
+hint The list itself can be your notebook: put each number x at position x - 1.
+```py
+def first_gap(nums):
+    n = len(nums)
+    for i in range(n):
+        while 1 <= nums[i] <= n and nums[nums[i] - 1] != nums[i]:
+            home = nums[i] - 1
+            nums[i], nums[home] = nums[home], nums[i]
+    for i in range(n):
+        if nums[i] != i + 1:
+            return i + 1
+    return n + 1
+```
+```c
+int first_gap(const int *nums, int nums_len) {
+    // nums is const here, so this needs a copy
+    int *v = malloc((nums_len + 1) * sizeof *v), i = 0;
+    memcpy(v, nums, nums_len * sizeof *v);
+    while (i < nums_len) {
+        int x = v[i];
+        if (x >= 1 && x <= nums_len && v[x - 1] != x) {
+            v[i] = v[x - 1];
+            v[x - 1] = x;
+        } else {
+            i++;
+        }
+    }
+    for (i = 0; i < nums_len; i++)
+        if (v[i] != i + 1) break;
+    free(v);
+    return i + 1;
+}
+```
+```cpp
+int first_gap(std::vector<int>& nums) {
+    const int n = std::ssize(nums);
+    for (int i = 0; i < n; ++i)
+        while (nums[i] >= 1 && nums[i] <= n && nums[nums[i] - 1] != nums[i])
+            std::swap(nums[i], nums[nums[i] - 1]);
+    for (int i = 0; i < n; ++i)
+        if (nums[i] != i + 1) return i + 1;
+    return n + 1;
+}
+```
+```java
+static int firstGap(int[] nums) {
+    int n = nums.length;
+    for (int i = 0; i < n; i++) {
+        while (nums[i] >= 1 && nums[i] <= n && nums[nums[i] - 1] != nums[i]) {
+            int x = nums[i];
+            nums[i] = nums[x - 1];
+            nums[x - 1] = x;
+        }
+    }
+    for (int i = 0; i < n; i++)
+        if (nums[i] != i + 1) return i + 1;
+    return n + 1;
+}
+```
+```rs
+fn first_gap(nums: &[i32]) -> i32 {
+    // nums is only borrowed, so this needs a copy
+    let mut v = nums.to_vec();
+    let n = v.len();
+    for i in 0..n {
+        while v[i] >= 1 && v[i] <= n as i32 && v[v[i] as usize - 1] != v[i] {
+            let home = v[i] as usize - 1;
+            v.swap(i, home);
+        }
+    }
+    (0..n)
+        .find(|&i| v[i] != i as i32 + 1)
+        .map_or(n as i32 + 1, |i| i as i32 + 1)
+}
+```
+> O(n), because every swap puts at least one number in its final place. Offer a set first: that’s O(n) time too, but O(n) memory. In Python, the order matters in `nums[i], nums[nums[i] - 1] = …`: the second position would be worked out after the first was changed. That’s why the answer saves `home`.
+
+== word-ladder | 3 | Graphs | Word ladder
+Change one letter at a time to get from `start` to `goal`. Every word on the way has to be in the list, and the goal too. Return the number of words in the shortest ladder, counting both ends, or 0 if there’s none. All words are equally long.
+sig word_ladder(start: string, goal: string, words: string[]) -> int
+test "hit", "cog", ["hot", "dot", "dog", "lot", "log", "cog"] => 5
+test "hit", "cog", ["hot", "dot", "dog", "lot", "log"] => 0
+test "a", "c", ["a", "b", "c"] => 2
+test "red", "tax", ["ted", "tex", "red", "tax", "tad", "den", "rex", "pee"] => 4
+hint Think of the words as places, with a road between any two that differ in one letter.
+```py
+from collections import deque
+
+def word_ladder(start, goal, words):
+    left = set(words)
+    queue = deque([(start, 1)])
+    while queue:
+        word, n = queue.popleft()
+        if word == goal:
+            return n
+        for i in range(len(word)):
+            for c in "abcdefghijklmnopqrstuvwxyz":
+                new = word[:i] + c + word[i + 1:]
+                if new in left:
+                    left.remove(new)
+                    queue.append((new, n + 1))
+    return 0
+```
+```c
+static bool one_apart(const char *a, const char *b) {
+    int diff = 0;
+    for (; *a && *b; a++, b++) diff += *a != *b;
+    return diff == 1;
+}
+int word_ladder(const char *start, const char *goal,
+                const char **words, int words_len) {
+    const char **queue = malloc((words_len + 1) * sizeof *queue);
+    int *steps = malloc((words_len + 1) * sizeof *steps);
+    bool *seen = calloc(words_len + 1, sizeof *seen);
+    int head = 0, tail = 1, answer = 0;
+    queue[0] = start;
+    steps[0] = 1;
+    for (; head < tail && !answer; head++) {
+        if (strcmp(queue[head], goal) == 0) answer = steps[head];
+        for (int w = 0; w < words_len; w++) {
+            if (seen[w] || !one_apart(queue[head], words[w])) continue;
+            seen[w] = true;
+            steps[tail] = steps[head] + 1;
+            queue[tail++] = words[w];
+        }
+    }
+    free(queue);
+    free(steps);
+    free(seen);
+    return answer;
+}
+```
+```cpp
+int word_ladder(const std::string& start, const std::string& goal,
+                std::vector<std::string>& words) {
+    std::unordered_set<std::string> left(words.begin(), words.end());
+    std::queue<std::pair<std::string, int>> q;
+    q.push({start, 1});
+    while (!q.empty()) {
+        auto [word, n] = q.front();
+        q.pop();
+        if (word == goal) return n;
+        for (std::size_t i = 0; i < word.size(); ++i) {
+            std::string next = word;
+            for (char c = 'a'; c <= 'z'; ++c) {
+                next[i] = c;
+                if (left.erase(next)) q.push({next, n + 1});
+            }
+        }
+    }
+    return 0;
+}
+```
+```java
+static int wordLadder(String start, String goal, String[] words) {
+    Set<String> left = new HashSet<>(Arrays.asList(words));
+    Queue<String> queue = new ArrayDeque<>();
+    queue.add(start);
+    for (int n = 1; !queue.isEmpty(); n++) {
+        for (int k = queue.size(); k > 0; k--) {
+            String word = queue.remove();
+            if (word.equals(goal)) return n;
+            for (int i = 0; i < word.length(); i++) {
+                char[] next = word.toCharArray();
+                for (char c = 'a'; c <= 'z'; c++) {
+                    next[i] = c;
+                    String s = new String(next);
+                    if (left.remove(s)) queue.add(s);
+                }
+            }
+        }
+    }
+    return 0;
+}
+```
+```rs
+fn word_ladder(start: &str, goal: &str, words: &[&str]) -> i32 {
+    let one_apart = |a: &str, b: &str| {
+        a.bytes().zip(b.bytes()).filter(|(x, y)| x != y).count() == 1
+    };
+    let mut left = words.to_vec();
+    let mut queue = VecDeque::from([(start, 1)]);
+    while let Some((word, n)) = queue.pop_front() {
+        if word == goal {
+            return n;
+        }
+        left.retain(|w| {
+            let next = one_apart(word, w);
+            if next {
+                queue.push_back((w, n + 1));
+            }
+            !next
+        });
+    }
+    0
+}
+```
+> Every step costs the same, so breadth-first search finds the shortest ladder. The real question is how to find the neighbours: comparing with every word costs O(words) each time, and trying all 26 letters in each place costs 26 · length. For a large word list, the second is much better. Searching from both ends at once is the next improvement.
+
+== median-two | 3 | Searching | Median of two sorted lists
+Both lists are sorted, and at least one of them isn’t empty. Return the median of all the numbers together: the one in the middle, or the average of the two in the middle if the count is even. Can you do it in O(log n) steps?
+sig median_two(a: int[], b: int[]) -> double
+test [1, 3], [2] => 2.0
+test [1, 2], [3, 4] => 2.5
+test [], [1] => 1.0
+test [1, 2, 3, 4, 5, 6], [7] => 4.0
+test [100], [1, 2, 3, 4] => 3.0
+hint Merging both lists gives the answer in O(n). Start there.
+hint For O(log n): cut both lists so that the left parts together hold half of the numbers. When is a cut right?
+```py
+def median_two(a, b):
+    if len(a) > len(b):
+        a, b = b, a
+    total = len(a) + len(b)
+    inf = float("inf")
+    lo, hi = 0, len(a)
+    while True:
+        i = (lo + hi) // 2
+        j = (total + 1) // 2 - i
+        left_a = a[i - 1] if i > 0 else -inf
+        left_b = b[j - 1] if j > 0 else -inf
+        right_a = a[i] if i < len(a) else inf
+        right_b = b[j] if j < len(b) else inf
+        if left_a > right_b:
+            hi = i - 1
+        elif left_b > right_a:
+            lo = i + 1
+        elif total % 2:
+            return max(left_a, left_b)
+        else:
+            return (max(left_a, left_b) + min(right_a, right_b)) / 2
+```
+```c
+double median_two(const int *a, int a_len, const int *b, int b_len) {
+    // merge only as far as the middle
+    int total = a_len + b_len, i = 0, j = 0, last = 0, before = 0;
+    for (int k = 0; k <= total / 2; k++) {
+        before = last;
+        if (j >= b_len || (i < a_len && a[i] <= b[j])) last = a[i++];
+        else last = b[j++];
+    }
+    return total % 2 ? last : ((double)before + last) / 2;
+}
+```
+```cpp
+double median_two(std::vector<int>& a, std::vector<int>& b) {
+    if (a.size() > b.size()) std::swap(a, b);
+    const int n = std::ssize(a), m = std::ssize(b);
+    const double inf = std::numeric_limits<double>::infinity();
+    int lo = 0, hi = n;
+    while (true) {
+        int i = (lo + hi) / 2, j = (n + m + 1) / 2 - i;
+        double leftA = i > 0 ? a[i - 1] : -inf;
+        double leftB = j > 0 ? b[j - 1] : -inf;
+        double rightA = i < n ? a[i] : inf;
+        double rightB = j < m ? b[j] : inf;
+        if (leftA > rightB) hi = i - 1;
+        else if (leftB > rightA) lo = i + 1;
+        else if ((n + m) % 2) return std::max(leftA, leftB);
+        else return (std::max(leftA, leftB) + std::min(rightA, rightB)) / 2;
+    }
+}
+```
+```java
+static double medianTwo(int[] a, int[] b) {
+    if (a.length > b.length) return medianTwo(b, a);
+    int n = a.length, m = b.length, lo = 0, hi = n;
+    double inf = Double.POSITIVE_INFINITY;
+    while (true) {
+        int i = (lo + hi) / 2, j = (n + m + 1) / 2 - i;
+        double leftA = i > 0 ? a[i - 1] : -inf;
+        double leftB = j > 0 ? b[j - 1] : -inf;
+        double rightA = i < n ? a[i] : inf;
+        double rightB = j < m ? b[j] : inf;
+        if (leftA > rightB) hi = i - 1;
+        else if (leftB > rightA) lo = i + 1;
+        else if ((n + m) % 2 == 1) return Math.max(leftA, leftB);
+        else return (Math.max(leftA, leftB) + Math.min(rightA, rightB)) / 2;
+    }
+}
+```
+```rs
+fn median_two(a: &[i32], b: &[i32]) -> f64 {
+    if a.len() > b.len() {
+        return median_two(b, a);
+    }
+    let total = a.len() + b.len();
+    let (mut lo, mut hi) = (0, a.len());
+    loop {
+        let i = (lo + hi) / 2;
+        let j = (total + 1) / 2 - i;
+        let left = |v: &[i32], k: usize| {
+            if k > 0 { v[k - 1] as f64 } else { f64::NEG_INFINITY }
+        };
+        let right = |v: &[i32], k: usize| {
+            v.get(k).map_or(f64::INFINITY, |x| *x as f64)
+        };
+        if left(a, i) > right(b, j) {
+            hi = i - 1;
+        } else if left(b, j) > right(a, i) {
+            lo = i + 1;
+        } else {
+            let low = left(a, i).max(left(b, j));
+            if total % 2 == 1 {
+                return low;
+            }
+            return (low + right(a, i).min(right(b, j))) / 2.0;
+        }
+    }
+}
+```
+> The cut is right when everything on the left is at most as large as everything on the right. Search for it in the shorter list: O(log(min(n, m))). Hardly anyone writes this from scratch under pressure. The C answer merges up to the middle in O(n), and that, explained well, already counts for a lot.
+
+== window-max | 3 | Sliding window | The largest in every window
+A window over `k` numbers slides along the list, one step at a time. Return the largest number in each position. Do it in O(n) altogether.
+sig window_max(nums: int[], k: int) -> int[]
+test [1, 3, -1, -3, 5, 3, 6, 7], 3 => [3, 3, 5, 5, 6, 7]
+test [9, 8, 7, 6], 2 => [9, 8, 7]
+test [1, 2, 3], 3 => [3]
+test [1], 1 => [1]
+test [4, 4, 1, 2], 2 => [4, 4, 2]
+hint When a large number comes in, can the smaller ones before it ever win again?
+hint You need to take away at both ends. Which structure can do that?
+```py
+from collections import deque
+
+def window_max(nums, k):
+    hope, out = deque(), []
+    for i, n in enumerate(nums):
+        while hope and nums[hope[-1]] <= n:
+            hope.pop()
+        hope.append(i)
+        if hope[0] == i - k:
+            hope.popleft()
+        if i >= k - 1:
+            out.append(nums[hope[0]])
+    return out
+```
+```c
+int *window_max(const int *nums, int nums_len, int k, int *out_len) {
+    int *out = malloc(nums_len * sizeof *out), n = 0;
+    int *hope = malloc(nums_len * sizeof *hope), head = 0, tail = 0;
+    for (int i = 0; i < nums_len; i++) {
+        while (tail > head && nums[hope[tail - 1]] <= nums[i]) tail--;
+        hope[tail++] = i;
+        if (hope[head] == i - k) head++;
+        if (i >= k - 1) out[n++] = nums[hope[head]];
+    }
+    free(hope);
+    *out_len = n;
+    return out;
+}
+```
+```cpp
+std::vector<int> window_max(std::vector<int>& nums, int k) {
+    std::deque<int> hope;
+    std::vector<int> out;
+    for (int i = 0; i < std::ssize(nums); ++i) {
+        while (!hope.empty() && nums[hope.back()] <= nums[i]) hope.pop_back();
+        hope.push_back(i);
+        if (hope.front() == i - k) hope.pop_front();
+        if (i >= k - 1) out.push_back(nums[hope.front()]);
+    }
+    return out;
+}
+```
+```java
+static int[] windowMax(int[] nums, int k) {
+    Deque<Integer> hope = new ArrayDeque<>();
+    int[] out = new int[nums.length - k + 1];
+    for (int i = 0; i < nums.length; i++) {
+        while (!hope.isEmpty() && nums[hope.peekLast()] <= nums[i])
+            hope.pollLast();
+        hope.addLast(i);
+        if (hope.peekFirst() == i - k) hope.pollFirst();
+        if (i >= k - 1) out[i - k + 1] = nums[hope.peekFirst()];
+    }
+    return out;
+}
+```
+```rs
+fn window_max(nums: &[i32], k: i32) -> Vec<i32> {
+    let k = k as usize;
+    let mut hope: VecDeque<usize> = VecDeque::new();
+    let mut out = vec![];
+    for (i, n) in nums.iter().enumerate() {
+        while hope.back().is_some_and(|&b| nums[b] <= *n) {
+            hope.pop_back();
+        }
+        hope.push_back(i);
+        if hope[0] + k == i {
+            hope.pop_front();
+        }
+        if i + 1 >= k {
+            out.push(nums[hope[0]]);
+        }
+    }
+    out
+}
+```
+> O(n): each position goes in once and comes out once. The queue keeps the numbers that can still become the largest, from large to small, so the answer is always in front. A heap is the easier idea and takes O(n log n). In Java, `hope.peekFirst() == i - k` compares an Integer with an int, which is safe. Two Integers would not be.
+
+== best-path | 3 | Trees | Best path in a tree
+A path goes from node to node along the connections and never visits one twice. It can start and end anywhere. Return the largest sum of values a path can have. The tree isn’t empty.
+sig best_path(root: tree) -> int
+test [1, 2, 3] => 6
+test [-10, 9, 20, null, null, 15, 7] => 42
+test [2, -1] => 2
+test [-3] => -3
+test [5, 4, 8, 11, null, 13, 4, 7, 2, null, null, null, 1] => 48
+hint Every path has a highest node, where it turns around. What does that node need to know from each side?
+hint What a node tells its parent isn’t the same as what it checks for the answer.
+```py
+def best_path(root):
+    best = root.val
+
+    def down(n):
+        nonlocal best
+        if n is None:
+            return 0
+        left, right = max(0, down(n.left)), max(0, down(n.right))
+        best = max(best, left + n.val + right)
+        return n.val + max(left, right)
+
+    down(root)
+    return best
+```
+```c
+static int down(struct TreeNode *n, int *best) {
+    if (!n) return 0;
+    int left = down(n->left, best), right = down(n->right, best);
+    if (left < 0) left = 0;
+    if (right < 0) right = 0;
+    if (left + n->val + right > *best) *best = left + n->val + right;
+    return n->val + (left > right ? left : right);
+}
+int best_path(struct TreeNode *root) {
+    int best = root->val;
+    down(root, &best);
+    return best;
+}
+```
+```cpp
+int down(TreeNode* n, int& best) {
+    if (!n) return 0;
+    int left = std::max(0, down(n->left, best));
+    int right = std::max(0, down(n->right, best));
+    best = std::max(best, left + n->val + right);
+    return n->val + std::max(left, right);
+}
+int best_path(TreeNode* root) {
+    int best = root->val;
+    down(root, best);
+    return best;
+}
+```
+```java
+static int down(TreeNode n, int[] best) {
+    if (n == null) return 0;
+    int left = Math.max(0, down(n.left, best));
+    int right = Math.max(0, down(n.right, best));
+    best[0] = Math.max(best[0], left + n.val + right);
+    return n.val + Math.max(left, right);
+}
+static int bestPath(TreeNode root) {
+    int[] best = {root.val};
+    down(root, best);
+    return best[0];
+}
+```
+```rs
+fn down(n: &Option<Box<TreeNode>>, best: &mut i32) -> i32 {
+    let Some(n) = n else { return 0 };
+    let left = down(&n.left, best).max(0);
+    let right = down(&n.right, best).max(0);
+    *best = (*best).max(left + n.val + right);
+    n.val + left.max(right)
+}
+fn best_path(root: Option<Box<TreeNode>>) -> i32 {
+    let mut best = i32::MIN;
+    down(&root, &mut best);
+    best
+}
+```
+> O(n). A path can use both sides only at the node where it turns. Upward, a node can offer just one side. Replacing negative sums by 0 means “leave that side out”. And start `best` with a real value, not 0, or a tree of only negative numbers goes wrong.
+
+== merge-many | 3 | Heaps | Merge many sorted lists
+Every inner list is sorted, and they’re all equally long. Merge them into one sorted list, without simply sorting everything again.
+sig merge_many(lists: int[][]) -> int[]
+test [[1, 4, 5], [1, 3, 4], [2, 6, 7]] => [1, 1, 2, 3, 4, 4, 5, 6, 7]
+test [[1, 2], [3, 4]] => [1, 2, 3, 4]
+test [[9], [5], [7], [5]] => [5, 5, 7, 9]
+test [[-3, 0, 8]] => [-3, 0, 8]
+hint The next number is always the first one of some list. How do you find the smallest of k candidates quickly?
+```py
+import heapq
+
+def merge_many(lists):
+    heap = [(l[0], i, 0) for i, l in enumerate(lists) if l]
+    heapq.heapify(heap)
+    out = []
+    while heap:
+        n, i, j = heapq.heappop(heap)
+        out.append(n)
+        if j + 1 < len(lists[i]):
+            heapq.heappush(heap, (lists[i][j + 1], i, j + 1))
+    return out
+```
+```c
+static void merge(const int *a, int n, const int *b, int m, int *out) {
+    while (n && m) {
+        if (*a <= *b) *out++ = *a++, n--;
+        else *out++ = *b++, m--;
+    }
+    while (n-- > 0) *out++ = *a++;
+    while (m-- > 0) *out++ = *b++;
+}
+static void solve(int **v, int rows, int cols, int *out) {
+    if (rows == 1) {
+        memcpy(out, v[0], cols * sizeof *out);
+        return;
+    }
+    int half = rows / 2, n = half * cols, m = (rows - half) * cols;
+    int *part = malloc((n + m) * sizeof *part);
+    solve(v, half, cols, part);
+    solve(v + half, rows - half, cols, part + n);
+    merge(part, n, part + n, m, out);
+    free(part);
+}
+int *merge_many(int **lists, int lists_rows, int lists_cols, int *out_len) {
+    *out_len = lists_rows * lists_cols;
+    int *out = malloc(*out_len * sizeof *out);
+    solve(lists, lists_rows, lists_cols, out);
+    return out;
+}
+```
+```cpp
+std::vector<int> merge_many(std::vector<std::vector<int>>& lists) {
+    using Spot = std::array<int, 3>;  // value, list, position
+    std::priority_queue<Spot, std::vector<Spot>, std::greater<>> heap;
+    for (int i = 0; i < std::ssize(lists); ++i)
+        if (!lists[i].empty()) heap.push({lists[i][0], i, 0});
+    std::vector<int> out;
+    while (!heap.empty()) {
+        auto [n, i, j] = heap.top();
+        heap.pop();
+        out.push_back(n);
+        if (++j < std::ssize(lists[i])) heap.push({lists[i][j], i, j});
+    }
+    return out;
+}
+```
+```java
+static int[] mergeMany(int[][] lists) {
+    PriorityQueue<int[]> heap =
+        new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
+    for (int i = 0; i < lists.length; i++)
+        if (lists[i].length > 0) heap.add(new int[]{lists[i][0], i, 0});
+    List<Integer> out = new ArrayList<>();
+    while (!heap.isEmpty()) {
+        int[] s = heap.remove();
+        out.add(s[0]);
+        int i = s[1], j = s[2] + 1;
+        if (j < lists[i].length) heap.add(new int[]{lists[i][j], i, j});
+    }
+    return out.stream().mapToInt(Integer::intValue).toArray();
+}
+```
+```rs
+fn merge_many(lists: &[Vec<i32>]) -> Vec<i32> {
+    use std::cmp::Reverse;
+    let mut heap = BinaryHeap::new();
+    for (i, l) in lists.iter().enumerate() {
+        if !l.is_empty() {
+            heap.push(Reverse((l[0], i, 0)));
+        }
+    }
+    let mut out = vec![];
+    while let Some(Reverse((n, i, j))) = heap.pop() {
+        out.push(n);
+        if j + 1 < lists[i].len() {
+            heap.push(Reverse((lists[i][j + 1], i, j + 1)));
+        }
+    }
+    out
+}
+```
+> O(n log k) for n numbers in k lists, because the heap never holds more than one number per list. Merging the lists in pairs, as the C answer does, takes just as long and needs no heap. Merging them one after the other is slower: O(n · k). Big databases sort data this way when it doesn’t fit into memory.
+
+== calculate | 3 | Stacks | A small calculator
+Work out a text with whole numbers, `+`, `-`, `*`, `/`, round brackets and spaces. Multiplying and dividing come first, and dividing drops the fraction, toward zero. The text is always correct.
+sig calculate(s: string) -> int
+test "1 + 1" => 2
+test "2*(3+4)-5" => 9
+test " 14 - 3 * 2 " => 8
+test "(1+(4+5+2)-3)+(6+8)" => 23
+test "7/2*2" => 6
+test "0 - 7 / 2" => -3
+hint Write one function for each level: sums are made of products, products of numbers or brackets.
+```py
+def calculate(s):
+    s = s.replace(" ", "") + "."
+    i = 0
+
+    def atom():
+        nonlocal i
+        if s[i] == "(":
+            i += 1
+            v = total()
+            i += 1
+            return v
+        start = i
+        while s[i].isdigit():
+            i += 1
+        return int(s[start:i])
+
+    def product():
+        nonlocal i
+        v = atom()
+        while s[i] in "*/":
+            op = s[i]
+            i += 1
+            w = atom()
+            v = v * w if op == "*" else int(v / w)
+        return v
+
+    def total():
+        nonlocal i
+        v = product()
+        while s[i] in "+-":
+            op = s[i]
+            i += 1
+            w = product()
+            v = v + w if op == "+" else v - w
+        return v
+
+    return total()
+```
+```c
+static const char *p;
+static int total(void);
+static char peek(void) {
+    while (*p == ' ') p++;
+    return *p;
+}
+static int atom(void) {
+    int v = 0;
+    if (peek() == '(') {
+        p++;
+        v = total();
+        peek();
+        p++;
+        return v;
+    }
+    while (isdigit((unsigned char)*p)) v = v * 10 + (*p++ - '0');
+    return v;
+}
+static int product(void) {
+    int v = atom();
+    while (peek() == '*' || peek() == '/') {
+        char op = *p++;
+        int w = atom();
+        v = op == '*' ? v * w : v / w;
+    }
+    return v;
+}
+static int total(void) {
+    int v = product();
+    while (peek() == '+' || peek() == '-') {
+        char op = *p++;
+        int w = product();
+        v = op == '+' ? v + w : v - w;
+    }
+    return v;
+}
+int calculate(const char *s) {
+    p = s;
+    return total();
+}
+```
+```cpp
+struct Parser {
+    const std::string& s;
+    std::size_t i = 0;
+
+    char peek() {
+        while (i < s.size() && s[i] == ' ') ++i;
+        return i < s.size() ? s[i] : '\0';
+    }
+    int atom() {
+        int v = 0;
+        if (peek() == '(') {
+            ++i;
+            v = total();
+            peek();
+            ++i;
+            return v;
+        }
+        while (i < s.size() && std::isdigit(static_cast<unsigned char>(s[i])))
+            v = v * 10 + (s[i++] - '0');
+        return v;
+    }
+    int product() {
+        int v = atom();
+        while (peek() == '*' || peek() == '/') {
+            char op = s[i++];
+            int w = atom();
+            v = op == '*' ? v * w : v / w;
+        }
+        return v;
+    }
+    int total() {
+        int v = product();
+        while (peek() == '+' || peek() == '-') {
+            char op = s[i++];
+            int w = product();
+            v = op == '+' ? v + w : v - w;
+        }
+        return v;
+    }
+};
+int calculate(const std::string& s) {
+    Parser p{s};
+    return p.total();
+}
+```
+```java
+static String text;
+static int at;
+static char peek() {
+    while (at < text.length() && text.charAt(at) == ' ') at++;
+    return at < text.length() ? text.charAt(at) : '.';
+}
+static int atom() {
+    int v = 0;
+    if (peek() == '(') {
+        at++;
+        v = total();
+        peek();
+        at++;
+        return v;
+    }
+    while (at < text.length() && Character.isDigit(text.charAt(at)))
+        v = v * 10 + (text.charAt(at++) - '0');
+    return v;
+}
+static int product() {
+    int v = atom();
+    while (peek() == '*' || peek() == '/') {
+        char op = text.charAt(at++);
+        int w = atom();
+        v = op == '*' ? v * w : v / w;
+    }
+    return v;
+}
+static int total() {
+    int v = product();
+    while (peek() == '+' || peek() == '-') {
+        char op = text.charAt(at++);
+        int w = product();
+        v = op == '+' ? v + w : v - w;
+    }
+    return v;
+}
+static int calculate(String s) {
+    text = s;
+    at = 0;
+    return total();
+}
+```
+```rs
+struct Parser {
+    s: Vec<u8>,
+    i: usize,
+}
+impl Parser {
+    fn peek(&self) -> u8 {
+        self.s.get(self.i).copied().unwrap_or(0)
+    }
+    fn atom(&mut self) -> i32 {
+        if self.peek() == b'(' {
+            self.i += 1;
+            let v = self.total();
+            self.i += 1;
+            return v;
+        }
+        let mut v = 0;
+        while self.peek().is_ascii_digit() {
+            v = v * 10 + (self.peek() - b'0') as i32;
+            self.i += 1;
+        }
+        v
+    }
+    fn product(&mut self) -> i32 {
+        let mut v = self.atom();
+        while let op @ (b'*' | b'/') = self.peek() {
+            self.i += 1;
+            let w = self.atom();
+            v = if op == b'*' { v * w } else { v / w };
+        }
+        v
+    }
+    fn total(&mut self) -> i32 {
+        let mut v = self.product();
+        while let op @ (b'+' | b'-') = self.peek() {
+            self.i += 1;
+            let w = self.product();
+            v = if op == b'+' { v + w } else { v - w };
+        }
+        v
+    }
+}
+fn calculate(s: &str) -> i32 {
+    let s = s.bytes().filter(|c| *c != b' ').collect();
+    Parser { s, i: 0 }.total()
+}
+```
+> This is a recursive descent parser, and real compilers are written like this. The functions call each other from the weakest operator to the strongest, so the order of calculation comes out right by itself. There’s also a solution with two stacks, one for numbers and one for operators. It’s shorter, but harder to get right.

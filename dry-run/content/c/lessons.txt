@@ -1,0 +1,2346 @@
+# beginner The core of the language: types, printing, decisions, loops, functions and arrays.
+== hello Your first C program
+C programs are compiled: a compiler turns your text into machine code, then the machine code runs. Every program starts at a function called `main`.
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    printf("Hello!\n");
+    return 0;
+}
+```
+```out
+Hello!
+```
+
+- `#include <stdio.h>` brings in the standard input and output functions, such as `printf`.
+- `int main(void)` says `main` takes nothing and gives back a whole number.
+- `\n` is a line break. `printf` doesn’t add one for you.
+- `return 0` tells the system everything went well. Any other number means a problem.
+
+Statements end with a semicolon, and braces group them. Line breaks and indentation are only for people.
+
+### Comments
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    // a comment to the end of the line
+    /* a comment that can
+       cover several lines */
+    printf("A");
+    printf("B\n");
+}
+```
+```out
+AB
+```
+
+`main` is special: if you leave out `return 0`, it’s added for you. Other functions don’t get that.
+
+Most later examples show only the lines that go inside `main`. Tap Edit to see the whole program.
+
+? What happens if you forget a semicolon?
+- The program runs but prints nothing
+= It doesn’t compile
+- The line is skipped
+> The compiler stops with an error, often pointing at the line after the real mistake.
+
+! Two lines
+Print `one` and `two` on separate lines.
+```start
+#include <stdio.h>
+
+int main(void) {
+    
+}
+```
+```expect
+one
+two
+```
+```solution
+#include <stdio.h>
+
+int main(void) {
+    printf("one\ntwo\n");
+}
+```
+
+== variables Types and variables
+You say what type a variable is before you use it. The type decides how much memory it takes and what it can hold.
+
+```c main
+int age = 30;
+double price = 2.5;
+char grade = 'A';
+age = age + 1;
+printf("%d %.2f %c\n", age, price, grade);
+```
+```out
+31 2.50 A
+```
+
+| Type | Holds | Usual size |
+| `char` | one character or small number | 1 byte |
+| `int` | whole numbers to about 2 billion | 4 bytes |
+| `long long` | much bigger whole numbers | 8 bytes |
+| `float`, `double` | decimals | 4 and 8 bytes |
+| `bool` | `true` or `false` (`stdbool.h`) | 1 byte |
+
+`sizeof` tells you the size on your machine. Sizes can differ: `long` is 8 bytes on most Macs and Linux computers, but 4 on Windows and in this app. When the exact size matters, use `int32_t` or `int64_t` from `stdint.h`.
+
+```c main
+printf("%zu %zu %zu\n", sizeof(char), sizeof(int), sizeof(double));
+```
+```out
+1 4 8
+```
+
+### Characters are numbers
+
+```c main
+char c = 'A';
+printf("%d %c\n", c, c + 2);
+```
+```out
+65 C
+```
+
+Single quotes make one character. Double quotes make a string, which is a different thing.
+
+### Always give a value
+
+A local variable that you don’t set holds whatever was in memory. Reading it is a bug, even if it happens to look fine.
+
+`const` makes a variable read-only: `const int max = 10;`.
+
+? What’s the difference between `'a'` and `"a"`?
+- None
+= `'a'` is one character, `"a"` is a string of two bytes
+- `'a'` is a string
+> The string also has a hidden zero byte at the end, so it takes two bytes.
+
+! Swap
+The variables hold 1 and 2. Swap them so the program prints `2 1`, using a third variable.
+```start main
+int a = 1, b = 2;
+// swap them here
+printf("%d %d\n", a, b);
+```
+```expect
+2 1
+```
+```solution
+int a = 1, b = 2;
+int t = a;
+a = b;
+b = t;
+printf("%d %d\n", a, b);
+```
+
+== printf Printing and reading
+`printf` fills in placeholders from the values after the text. The placeholder has to match the type.
+
+| Placeholder | For |
+| `%d` | int |
+| `%u` | unsigned int |
+| `%lld` | long long |
+| `%f`, `%.2f` | double, with 2 decimals |
+| `%c`, `%s` | character, string |
+| `%zu` | sizes, such as from `sizeof` |
+| `%x`, `%p` | hexadecimal, a pointer |
+| `%%` | a percent sign |
+
+```c main
+printf("%5d|%-5d|%05d\n", 42, 42, 42);
+printf("%.3f %x %d%%\n", 3.14159, 255, 50);
+printf("%s has %d\n", "Ada", 3);
+```
+```out
+   42|42   |00042
+3.142 ff 50%
+Ada has 3
+```
+
+A number sets the minimum width. A minus sign lines up on the left, and a zero fills with zeros.
+
+A mismatch such as `printf("%d", 2.5)` isn’t converted. It’s undefined behaviour and usually prints nonsense. Compilers warn about it, so read the warnings.
+
+### Reading
+
+`scanf` needs the address of the variable, written with `&`, so it can store something there. It returns how many values it read.
+
+```c main
+int n;
+if (scanf("%d", &n) == 1) {
+    printf("Twice that is %d\n", n * 2);
+} else {
+    printf("That's not a number\n");
+}
+```
+```in
+21
+```
+```out
+Twice that is 42
+```
+
+For whole lines, use `fgets`. It takes a limit, so it can’t write past your buffer.
+
+```c main
+char name[20];
+if (fgets(name, sizeof name, stdin)) {
+    name[strcspn(name, "\n")] = '\0';
+    printf("Hi, %s!\n", name);
+}
+```
+```in
+Ada Lovelace
+```
+```out
+Hi, Ada Lovelace!
+```
+
+`fgets` keeps the line break, so the third line cuts it off.
+
+? Why does `scanf("%d", n)` go wrong?
+- `%d` is for text
+= It passes the value of `n`, not where to store the number
+- `scanf` can’t read ints
+> `scanf` treats the value as an address and writes there. Write `&n`.
+
+! A receipt line
+Print `Tea     2.50` where the name takes 8 characters on the left and the price has two decimals.
+```start main
+double price = 2.5;
+```
+```expect
+Tea     2.50
+```
+```solution
+double price = 2.5;
+printf("%-8s%.2f\n", "Tea", price);
+```
+
+== arithmetic Arithmetic and conversions
+Dividing two ints gives an int. The fraction is cut off, toward zero.
+
+```c main
+printf("%d %d %d\n", 7 / 2, -7 / 2, 7 % 3);
+printf("%.1f\n", 7 / 2.0);
+```
+```out
+3 -3 1
+3.5
+```
+
+If one side is a `double`, the other is converted first. A cast does that by hand.
+
+```c main
+int total = 7, count = 2;
+double wrong = total / count;
+double right = (double)total / count;
+printf("%.1f %.1f\n", wrong, right);
+```
+```out
+3.0 3.5
+```
+
+`wrong` divided as ints before the result was stored.
+
+### Shortcuts
+
+`x += 3` is `x = x + 3`. `i++` adds one. Used inside a bigger expression, `i++` gives the old value and `++i` the new one.
+
+```c main
+int i = 5;
+int a = i++;
+int b = ++i;
+printf("%d %d %d\n", a, b, i);
+```
+```out
+5 7 7
+```
+
+Don’t change a variable twice in one expression. `i = i++ + ++i` has no defined meaning.
+
+### Limits
+
+An `int` can’t grow forever. Going past `INT_MAX` is undefined behaviour. This app reports it when it happens.
+
+```c main noisy
+int big = INT_MAX;
+printf("%d\n", big);
+long long bigger = (long long)big + 1;
+printf("%lld\n", bigger);
+```
+```out
+2147483647
+2147483648
+```
+
+The cast has to come before the addition. `(long long)(big + 1)` would overflow first.
+
+? What is `5 / 2 * 2.0`?
+- 5.0
+= 4.0
+- 2.0
+> It goes left to right: `5 / 2` is the int 2, then `2 * 2.0` is 4.0.
+
+! Average
+Return the average of three whole numbers as a `double`.
+```start
+double average(int a, int b, int c) {
+    return 0;
+}
+```
+```test
+average(1, 2, 3) => 2
+average(1, 2, 2) => 1.66667
+```
+```solution
+double average(int a, int b, int c) {
+    return (a + b + c) / 3.0;
+}
+```
+
+== conditions Making decisions
+```c main
+int temp = 15;
+if (temp > 25) {
+    printf("Hot\n");
+} else if (temp > 10) {
+    printf("Mild\n");
+} else {
+    printf("Cold\n");
+}
+```
+```out
+Mild
+```
+
+In C, zero is false and everything else is true. Comparisons give 1 or 0.
+
+```c main
+printf("%d %d\n", 3 > 2, 3 == 2);
+printf("%d %d\n", 1 < 5 && 5 < 3, !0);
+```
+```out
+1 0
+0 1
+```
+
+`&&` means and, `||` means or, `!` means not. They stop as soon as the answer is known, so this is safe even when `n` is 0: `if (n != 0 && 10 / n > 2)`.
+
+### Two classic mistakes
+
+`=` stores a value. `==` compares. `if (x = 5)` sets `x` to 5 and is always true.
+
+Comparisons don’t chain. `1 < x < 3` works out `1 < x` first, which gives 0 or 1, and both are less than 3.
+
+```c main noisy
+int x = 10;
+printf("%d\n", (1 < x) < 3);
+printf("%d\n", 1 < x && x < 3);
+```
+```out
+1
+0
+```
+
+### switch
+
+`switch` jumps to the matching case. Without `break` it carries on into the next one.
+
+```c main
+int day = 6;
+switch (day) {
+    case 6:
+    case 7:
+        printf("Weekend\n");
+        break;
+    default:
+        printf("Weekday\n");
+}
+```
+```out
+Weekend
+```
+
+### The short form
+
+`condition ? a : b` picks one of two values.
+
+```c main
+int n = 1;
+printf("%d item%s\n", n, n == 1 ? "" : "s");
+```
+```out
+1 item
+```
+
+? What does `if (x = 0)` do?
+- Checks whether x is 0
+= Sets x to 0 and never runs the block
+- Doesn’t compile
+> The value of an assignment is what was stored. Zero counts as false.
+
+! Leap year
+Return 1 for leap years and 0 otherwise. A leap year divides by 4, except centuries, which must divide by 400.
+```start
+int is_leap(int y) {
+    return 0;
+}
+```
+```test
+is_leap(2024) => 1
+is_leap(1900) => 0
+is_leap(2000) => 1
+is_leap(2023) => 0
+```
+```solution
+int is_leap(int y) {
+    return (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
+}
+```
+
+== loops Loops
+A `for` loop has three parts: start, keep going while, and what to do after each round.
+
+```c main
+for (int i = 0; i < 3; i++) {
+    printf("%d ", i);
+}
+printf("\n");
+```
+```out
+0 1 2 
+```
+
+`while` checks before each round. `do while` checks after, so it always runs at least once.
+
+```c main
+int n = 1234, digits = 0;
+do {
+    n /= 10;
+    digits++;
+} while (n > 0);
+printf("%d digits\n", digits);
+```
+```out
+4 digits
+```
+
+`break` leaves the loop and `continue` goes on to the next round. In nested loops they only affect the inner one.
+
+```c main
+for (int row = 1; row <= 3; row++) {
+    for (int col = 1; col <= 3; col++) {
+        if (col > row) break;
+        printf("%d ", row * col);
+    }
+    printf("\n");
+}
+```
+```out
+1 
+2 4 
+3 6 9 
+```
+
+### A trap with unsigned numbers
+
+An unsigned number can’t be negative. Counting down with `i >= 0` never ends, because after 0 comes the largest value. Count down like this instead:
+
+```c main
+for (unsigned i = 3; i-- > 0; ) {
+    printf("%u ", i);
+}
+printf("\n");
+```
+```out
+2 1 0 
+```
+
+? What does `for (int i = 0; i < 3; i++);` followed by a block do?
+- Runs the block three times
+= Runs the block once
+- Never runs the block
+> The stray semicolon is an empty loop body. The block after it is separate.
+
+! Digit sum
+Add up the digits of a number that isn’t negative.
+```start
+int digit_sum(int n) {
+    return 0;
+}
+```
+```test
+digit_sum(1234) => 10
+digit_sum(0) => 0
+digit_sum(9001) => 10
+```
+```solution
+int digit_sum(int n) {
+    int sum = 0;
+    while (n > 0) {
+        sum += n % 10;
+        n /= 10;
+    }
+    return sum;
+}
+```
+
+== functions Functions
+A function has a return type, a name and typed parameters. `void` means it returns nothing.
+
+```c
+#include <stdio.h>
+
+int square(int n) {
+    return n * n;
+}
+
+int main(void) {
+    printf("%d\n", square(7));
+}
+```
+```out
+49
+```
+
+The compiler reads from top to bottom, so a function must be known before it’s used. If you want `main` first, declare the function with a prototype and define it later.
+
+```c
+#include <stdio.h>
+
+int twice(int n);
+
+int main(void) {
+    printf("%d\n", twice(4));
+}
+
+int twice(int n) {
+    return n * 2;
+}
+```
+```out
+8
+```
+
+### Arguments are copied
+
+A function works on its own copies. Changing a parameter doesn’t affect the caller.
+
+```c main
+void reset(int n) {
+    n = 0;
+}
+---
+int x = 5;
+reset(x);
+printf("%d\n", x);
+```
+```out
+5
+```
+
+To change the caller’s variable you pass its address. That’s what pointers are for, a few lessons from now.
+
+### Recursion
+
+A function can call itself, as long as there’s a case that stops.
+
+```c main
+int fact(int n) {
+    return n <= 1 ? 1 : n * fact(n - 1);
+}
+---
+printf("%d\n", fact(5));
+```
+```out
+120
+```
+
+### static locals
+
+A normal local variable starts fresh on every call. A `static` one keeps its value.
+
+```c main
+int next_id(void) {
+    static int id = 0;
+    return ++id;
+}
+---
+next_id();
+next_id();
+printf("%d\n", next_id());
+```
+```out
+3
+```
+
+? A function that should return an int reaches its end without `return`. What happens?
+- It returns 0
+- It doesn’t compile
+= Using the result is undefined behaviour
+> You get a warning at most. Only `main` returns 0 on its own.
+
+! Greatest common divisor
+Use Euclid’s method: replace `(a, b)` with `(b, a % b)` until `b` is 0.
+```start
+int gcd(int a, int b) {
+    return 0;
+}
+```
+```test
+gcd(12, 18) => 6
+gcd(7, 5) => 1
+gcd(9, 0) => 9
+```
+```solution
+int gcd(int a, int b) {
+    while (b != 0) {
+        int t = a % b;
+        a = b;
+        b = t;
+    }
+    return a;
+}
+```
+
+== arrays Arrays
+An array is a row of values of the same type, side by side in memory. Indexes start at 0.
+
+```c main
+int nums[4] = {4, 8, 15, 16};
+nums[1] = 9;
+for (int i = 0; i < 4; i++) {
+    printf("%d ", nums[i]);
+}
+printf("\n");
+```
+```out
+4 9 15 16 
+```
+
+If you give fewer values than the size, the rest become zero. `int a[100] = {0};` clears a whole array.
+
+```c main
+int a[5] = {1, 2};
+int b[] = {7, 8, 9};
+size_t n = sizeof b / sizeof b[0];
+printf("%d %d %zu\n", a[1], a[4], n);
+```
+```out
+2 0 3
+```
+
+`sizeof b / sizeof b[0]` counts the items: total bytes divided by bytes per item.
+
+### Nobody checks the index
+
+C doesn’t stop you from going past the end. The program may crash, print junk, or quietly break something else. This app adds a check and tells you:
+
+```c main noisy
+int a[3] = {1, 2, 3}, sum = 0;
+for (int i = 0; i <= 3; i++) {
+    sum += a[i];
+}
+printf("done\n");
+```
+```out
+done
+```
+```err
+runtime error: index 3 out of bounds for type 'int[3]'
+```
+
+On your own computer, compile with `-Wall -Wextra -fsanitize=address,undefined` to get the same kind of help.
+
+### Two dimensions
+
+```c main
+int grid[2][3] = {{1, 2, 3}, {4, 5, 6}};
+printf("%d\n", grid[1][2]);
+```
+```out
+6
+```
+
+Rows are stored one after the other, so looping row by row is faster than column by column.
+
+### Arrays and functions
+
+A function that takes an array gets a pointer to its first item, not a copy, and it doesn’t know the length. Pass the length too.
+
+```c main
+int sum(const int a[], int n) {
+    int s = 0;
+    for (int i = 0; i < n; i++) s += a[i];
+    return s;
+}
+---
+int nums[] = {1, 2, 3};
+printf("%d\n", sum(nums, 3));
+```
+```out
+6
+```
+
+? In `int a[10];`, what is the last valid index?
+- 10
+= 9
+- 11
+> Ten items, numbered 0 to 9.
+
+! Largest
+Return the largest of `n` numbers. There’s always at least one.
+```start
+int largest(const int a[], int n) {
+    return 0;
+}
+```
+```test
+largest((int[]){3, 9, 4}, 3) => 9
+largest((int[]){-5, -2}, 2) => -2
+```
+```solution
+int largest(const int a[], int n) {
+    int best = a[0];
+    for (int i = 1; i < n; i++) {
+        if (a[i] > best) best = a[i];
+    }
+    return best;
+}
+```
+
+# intermediate Strings, pointers, structs and memory: the parts that make C, C.
+== strings Strings
+A C string is an array of `char` that ends with a zero byte, written `'\0'`. Every string function relies on that zero to know where to stop.
+
+```c main
+char s[] = "cat";
+printf("%zu %zu\n", strlen(s), sizeof s);
+s[0] = 'b';
+printf("%s %d\n", s, s[3]);
+```
+```out
+3 4
+bat 0
+```
+
+`strlen` counts the characters before the zero. The array needs room for one more.
+
+### Comparing and copying
+
+`==` compares addresses, not text. Use `strcmp`, which returns 0 when two strings are equal. You can’t copy with `=` either.
+
+```c main
+char a[10] = "hello";
+char b[10];
+strcpy(b, a);
+printf("%d %d\n", strcmp(a, b) == 0, strcmp("a", "b") < 0);
+strcat(b, "!");
+printf("%s\n", b);
+```
+```out
+1 1
+hello!
+```
+
+`strcpy` and `strcat` don’t check for room. `snprintf` does, and always adds the zero.
+
+```c main
+char out[8];
+int n = snprintf(out, sizeof out, "%s-%d", "total", 1234);
+printf("%s %d\n", out, n);
+```
+```out
+total-1 10
+```
+
+It returns the length it wanted, so `n >= sizeof out` means the text was cut short.
+
+### Literals are read-only
+
+```c main
+char arr[] = "hi";
+const char *lit = "hi";
+arr[0] = 'H';
+printf("%s %s\n", arr, lit);
+```
+```out
+Hi hi
+```
+
+`arr` is your own copy. `lit` points at text built into the program, and changing it is undefined behaviour. Write `const char *` so the compiler stops you.
+
+? How much space does `"hello"` need?
+- 5 bytes
+= 6 bytes
+- 8 bytes
+> Five letters and the zero byte.
+
+! Count a letter
+Count how often `c` appears in the string.
+```start
+int count_char(const char *s, char c) {
+    return 0;
+}
+```
+```test
+count_char("banana", 'a') => 3
+count_char("", 'x') => 0
+count_char("xyz", 'a') => 0
+```
+```solution
+int count_char(const char *s, char c) {
+    int n = 0;
+    for (; *s != '\0'; s++) {
+        if (*s == c) n++;
+    }
+    return n;
+}
+```
+
+== pointers Pointers
+A pointer holds the address of something in memory. `&x` gives the address of `x`. `*p` goes to the address in `p`.
+
+```c main
+int x = 5;
+int *p = &x;
+printf("%d\n", *p);
+*p = 9;
+printf("%d\n", x);
+```
+```out
+5
+9
+```
+
+Read `int *p` as “`p` points to an int”. The star means two things: in a declaration it says “pointer”, and in an expression it says “follow the pointer”.
+
+### Letting a function change your variable
+
+```c main
+void swap(int *a, int *b) {
+    int t = *a;
+    *a = *b;
+    *b = t;
+}
+---
+int x = 1, y = 2;
+swap(&x, &y);
+printf("%d %d\n", x, y);
+```
+```out
+2 1
+```
+
+That’s also how a function gives back more than one result: the caller passes addresses for it to fill.
+
+### NULL
+
+`NULL` means “points at nothing”. Following it crashes the program, so check first when it’s possible.
+
+```c main crash
+int *p = NULL;
+if (p == NULL) printf("nothing there\n");
+printf("%d\n", *p);
+```
+```out
+nothing there
+```
+```err
+runtime error: load of null pointer of type 'int'
+```
+
+### const and pointers
+
+Read right to left. `const int *p`: the int can’t be changed through `p`. `int *const p`: `p` itself can’t be moved.
+
+### Don’t return the address of a local
+
+A local variable is gone when its function returns, so a pointer to it points at garbage. Return a value, fill in something the caller owns, or allocate memory.
+
+? After `int a = 1, *p = &a, **q = &p;`, what is `**q`?
+= 1
+- The address of a
+- The address of p
+> `*q` is `p`, and `*p` is `a`.
+
+! Smallest and largest
+Store the smallest and largest of three numbers through the pointers.
+```start
+void min_max(int a, int b, int c, int *min, int *max) {
+}
+```
+```test
+int lo = -1, hi = -1; min_max(3, 1, 2, &lo, &hi);; lo => 1
+hi => 3
+min_max(5, 5, 5, &lo, &hi);; lo + hi => 10
+```
+```solution
+void min_max(int a, int b, int c, int *min, int *max) {
+    *min = *max = a;
+    if (b < *min) *min = b;
+    if (b > *max) *max = b;
+    if (c < *min) *min = c;
+    if (c > *max) *max = c;
+}
+```
+
+== pointer-arrays Pointers and arrays
+In most expressions an array turns into a pointer to its first item. `a[i]` is defined as `*(a + i)`.
+
+```c main
+int a[] = {10, 20, 30};
+int *p = a;
+printf("%d %d\n", *(a + 1), p[2]);
+p++;
+printf("%d %d\n", *p, (int)(p - a));
+```
+```out
+20 30
+20 1
+```
+
+Adding 1 to a pointer moves it by one item, not one byte. Subtracting two pointers into the same array gives the distance in items.
+
+### Walking with a pointer
+
+```c main
+int a[] = {1, 2, 3};
+int sum = 0;
+for (int *p = a; p < a + 3; p++) {
+    sum += *p;
+}
+printf("%d\n", sum);
+```
+```out
+6
+```
+
+You may point one past the end, as `a + 3` does here, but you may not read it.
+
+### They aren’t the same thing
+
+An array is the storage. A pointer is a separate variable holding an address. `sizeof` shows the difference.
+
+```c main noisy
+int size_inside(int a[]) {
+    return sizeof a == sizeof(int *);
+}
+---
+int a[100];
+printf("%zu\n", sizeof a);
+printf("%d\n", size_inside(a));
+```
+```out
+400
+1
+```
+
+Inside the function, `int a[]` really means `int *a`. That’s why the length trick with `sizeof` only works where the array was declared.
+
+### Reading *p++
+
+`*p++` reads the item, then moves the pointer on. Copying a string is the famous example:
+
+```c main
+void copy(char *to, const char *from) {
+    while ((*to++ = *from++)) {
+    }
+}
+---
+char b[10];
+copy(b, "hey");
+printf("%s\n", b);
+```
+```out
+hey
+```
+
+? If `int *p` holds address 1000, what is `p + 2`?
+- 1002
+= 1008
+- 1016
+> Two ints of four bytes each.
+
+! Reverse in place
+Reverse `n` numbers without a second array.
+```start
+void reverse(int *a, int n) {
+}
+```
+```test
+int a[] = {1, 2, 3, 4}; reverse(a, 4);; a[0] * 1000 + a[1] * 100 + a[2] * 10 + a[3] => 4321
+int b[] = {7}; reverse(b, 1);; b[0] => 7
+```
+```solution
+void reverse(int *a, int n) {
+    for (int i = 0, j = n - 1; i < j; i++, j--) {
+        int t = a[i];
+        a[i] = a[j];
+        a[j] = t;
+    }
+}
+```
+
+== structs Structs
+A struct groups values that belong together.
+
+```c main
+struct Point {
+    int x, y;
+};
+---
+struct Point p = {3, 4};
+struct Point q = {.y = 9};
+p.x += 1;
+printf("%d %d %d\n", p.x, p.y, q.x);
+```
+```out
+4 4 0
+```
+
+Fields you don’t mention start at zero. `typedef` gives the type a shorter name, so you can leave out the word `struct`.
+
+### Through a pointer
+
+`p->x` means `(*p).x`. Pass a pointer to change the original or to avoid copying something big. Use `const` when you only read it.
+
+```c main
+typedef struct {
+    char name[20];
+    int balance;
+} Account;
+
+void deposit(Account *a, int amount) {
+    a->balance += amount;
+}
+---
+Account a = {"Ada", 10};
+deposit(&a, 5);
+printf("%s %d\n", a.name, a.balance);
+```
+```out
+Ada 15
+```
+
+### Assigning copies everything
+
+```c main
+typedef struct { int v[3]; } Box;
+---
+Box a = {{1, 2, 3}};
+Box b = a;
+b.v[0] = 9;
+printf("%d %d\n", a.v[0], b.v[0]);
+```
+```out
+1 9
+```
+
+Even the array inside is copied. But if a struct holds a pointer, only the pointer is copied, and both structs then share what it points to.
+
+You can’t compare structs with `==`. Compare the fields.
+
+? `s` is a pointer to a struct. Which is right?
+- `s.name`
+= `s->name`
+- `*s.name`
+> The dot binds more tightly than the star, so `*s.name` means `*(s.name)`.
+
+! Distance
+Return the squared distance between two points.
+```start
+typedef struct { int x, y; } Pt;
+
+int dist2(const Pt *a, const Pt *b) {
+    return 0;
+}
+```
+```test
+dist2(&(Pt){0, 0}, &(Pt){3, 4}) => 25
+dist2(&(Pt){1, 1}, &(Pt){1, 1}) => 0
+```
+```solution
+typedef struct { int x, y; } Pt;
+
+int dist2(const Pt *a, const Pt *b) {
+    int dx = a->x - b->x, dy = a->y - b->y;
+    return dx * dx + dy * dy;
+}
+```
+
+== memory Asking for memory
+Local variables live on the stack and vanish when their function ends. `malloc` gives you memory on the heap that lasts until you `free` it.
+
+```c main
+int n = 3;
+int *a = malloc(n * sizeof *a);
+if (a == NULL) return 1;
+for (int i = 0; i < n; i++) a[i] = i * i;
+printf("%d %d\n", a[1], a[2]);
+free(a);
+```
+```out
+1 4
+```
+
+- `malloc(bytes)` gives memory with unknown contents, or `NULL` if there isn’t any.
+- `calloc(count, size)` gives memory filled with zeros.
+- `realloc(p, bytes)` changes the size, possibly moving it.
+- `free(p)` gives it back. `free(NULL)` does nothing.
+
+Writing `sizeof *a` rather than `sizeof(int)` keeps it right if the type changes.
+
+### Growing
+
+```c main
+int *a = malloc(2 * sizeof *a);
+a[0] = 1, a[1] = 2;
+int *bigger = realloc(a, 4 * sizeof *a);
+if (bigger == NULL) {
+    free(a);
+    return 1;
+}
+a = bigger;
+a[3] = 9;
+printf("%d %d\n", a[1], a[3]);
+free(a);
+```
+```out
+2 9
+```
+
+Don’t write `a = realloc(a, ...)`. If it fails you lose the only pointer to the old block.
+
+### Four ways to go wrong
+
+- **Leak**: never freeing it.
+- **Use after free**: using it after giving it back.
+- **Double free**: freeing it twice.
+- **Overrun**: writing past the end.
+
+This app watches for all four.
+
+```c main noisy
+char *s = malloc(16);
+strcpy(s, "lost");
+printf("%s\n", s);
+```
+```out
+lost
+```
+```err
+memory check: 1 block (16 bytes) never freed
+```
+
+Decide who owns each block. A function that returns allocated memory should say so in its comment, so callers know to free it.
+
+? What does `free(p)` do to `p`?
+- Sets it to NULL
+= Nothing, `p` still holds the old address
+- Deletes the variable
+> It’s now a dangling pointer. Setting `p = NULL` yourself makes a mistake easier to notice.
+
+! Copy a string
+Return a new copy of the string on the heap. The caller frees it.
+```start
+char *copy_of(const char *s) {
+    return NULL;
+}
+```
+```test
+char *t = copy_of("hey");; strcmp(t ? t : "", "hey") => 0
+free(t);; 1 => 1
+```
+```solution
+char *copy_of(const char *s) {
+    size_t n = strlen(s) + 1;
+    char *out = malloc(n);
+    if (out != NULL) memcpy(out, s, n);
+    return out;
+}
+```
+
+== enums Enums, unions and bit fields
+An enum names a set of whole numbers. They count up from 0 unless you say otherwise.
+
+```c main
+enum Color { RED, GREEN = 5, BLUE };
+---
+enum Color c = BLUE;
+printf("%d %d\n", RED, c);
+```
+```out
+0 6
+```
+
+They’re plain ints, so C won’t stop you from storing 42 in one. Compilers do warn when a `switch` misses a value, if you leave out `default`.
+
+### Unions
+
+A union holds one of several types in the same memory. It’s as big as its largest member. Keep a tag next to it to remember which one is in use.
+
+```c main
+typedef struct {
+    enum { INT, TEXT } kind;
+    union {
+        int i;
+        const char *s;
+    };
+} Value;
+
+void show(Value v) {
+    switch (v.kind) {
+        case INT: printf("%d\n", v.i); break;
+        case TEXT: printf("%s\n", v.s); break;
+    }
+}
+---
+show((Value){.kind = INT, .i = 7});
+show((Value){.kind = TEXT, .s = "seven"});
+```
+```out
+7
+seven
+```
+
+This is called a tagged union. Other languages have it built in as enums with data or sealed types.
+
+### Bit fields
+
+A struct member can take just a few bits.
+
+```c main
+struct Flags {
+    unsigned visible : 1;
+    unsigned level : 3;
+};
+---
+struct Flags f = {.visible = 1, .level = 7};
+f.level++;
+printf("%u %u\n", f.visible, f.level);
+```
+```out
+1 0
+```
+
+Three bits hold 0 to 7, so adding one wraps to 0. How bits are arranged differs between compilers, so don’t use bit fields for file formats.
+
+? How big is `union { char c; int i; double d; }`?
+- 13 bytes
+= 8 bytes
+- 1 byte
+> All members share the same space, so it needs room for the largest.
+
+! Next light
+A traffic light goes red, green, yellow, then red again. Return the next one.
+```start
+enum Light { RED, GREEN, YELLOW };
+
+enum Light next(enum Light l) {
+    return l;
+}
+```
+```test
+next(RED) == GREEN => 1
+next(GREEN) == YELLOW => 1
+next(YELLOW) == RED => 1
+```
+```solution
+enum Light { RED, GREEN, YELLOW };
+
+enum Light next(enum Light l) {
+    return (l + 1) % 3;
+}
+```
+
+== files Files
+`fopen` returns a `FILE *`, or `NULL` if it can’t open the file. Always check, and always `fclose`.
+
+```c main
+FILE *f = fopen("notes.txt", "w");
+if (f == NULL) return 1;
+fprintf(f, "tea %d\nmilk %d\n", 3, 5);
+fclose(f);
+
+f = fopen("notes.txt", "r");
+if (f == NULL) return 1;
+char name[20];
+int n, total = 0;
+while (fscanf(f, "%19s %d", name, &n) == 2) {
+    total += n;
+}
+fclose(f);
+printf("%d\n", total);
+```
+```out
+8
+```
+
+Modes are `"r"` to read, `"w"` to write from scratch, `"a"` to add to the end. Add `b` for binary data.
+
+`%19s` limits the word to the buffer’s size. A plain `%s` can overflow it.
+
+### When a file can’t be opened
+
+```c main
+FILE *f = fopen("missing.txt", "r");
+if (f == NULL) {
+    printf("%s\n", strerror(errno));
+}
+```
+```out
+No such file or directory
+```
+
+`errno` holds the reason for the last failure. `perror("message")` prints it to the error stream for you.
+
+### Line by line, and in blocks
+
+```c main
+FILE *f = fopen("a.txt", "w");
+fputs("one\ntwo\n", f);
+fclose(f);
+
+f = fopen("a.txt", "r");
+char line[80];
+while (fgets(line, sizeof line, f)) {
+    printf("> %s", line);
+}
+rewind(f);
+size_t got = fread(line, 1, 5, f);
+printf("%zu bytes\n", got);
+fclose(f);
+```
+```out
+> one
+> two
+5 bytes
+```
+
+Don’t loop with `while (!feof(f))`. `feof` only becomes true after a read has already failed, so the last line gets handled twice.
+
+Output is collected in a buffer before it’s written. If a program crashes, buffered text may never appear. `fflush(stdout)` pushes it out.
+
+? Why check the result of `fopen`?
+- It’s required by the compiler
+= The file may be missing or not allowed, and using NULL crashes
+- To know the file’s size
+> Anything outside your program can fail. Check it where it happens.
+
+! Count words
+Count the words in a string, where words are separated by one or more spaces.
+```start
+int count_words(const char *s) {
+    return 0;
+}
+```
+```test
+count_words("one two") => 2
+count_words("  a  b ") => 2
+count_words("") => 0
+```
+```solution
+int count_words(const char *s) {
+    int n = 0, inside = 0;
+    for (; *s; s++) {
+        if (*s == ' ') inside = 0;
+        else if (!inside) inside = 1, n++;
+    }
+    return n;
+}
+```
+
+== preprocessor The preprocessor and several files
+Lines starting with `#` are handled before compiling, by replacing text. `#include` pastes in a file. `#define` replaces a name.
+
+```c main
+#define MAX 3
+#define SQUARE(x) ((x) * (x))
+#define BAD(x) x * x
+---
+printf("%d %d\n", MAX, SQUARE(1 + 2));
+printf("%d\n", BAD(1 + 2));
+```
+```out
+3 9
+5
+```
+
+`BAD(1 + 2)` became `1 + 2 * 1 + 2`. Put brackets around every parameter and the whole thing. Better, use a function or an `enum` constant when you can: macros also evaluate their argument twice, so `SQUARE(i++)` changes `i` twice.
+
+### Conditional code
+
+```c main
+#define DEBUG 1
+#if DEBUG
+#define LOG(msg) printf("%s:%d %s\n", __func__, 7, msg)
+#else
+#define LOG(msg)
+#endif
+---
+LOG("starting");
+```
+```out
+main:7 starting
+```
+
+### Splitting a program
+
+Put declarations in a header (`.h`) and code in a source file (`.c`). Each `.c` file is compiled on its own, then the linker joins them.
+
+```c norun
+/* stack.h */
+#ifndef STACK_H
+#define STACK_H
+void push(int x);
+int pop(void);
+#endif
+
+/* stack.c */
+#include "stack.h"
+static int items[100];
+static int count;
+void push(int x) { items[count++] = x; }
+int pop(void) { return items[--count]; }
+
+/* main.c */
+#include "stack.h"
+```
+
+The `#ifndef` lines are an include guard. They stop the header from being pasted twice in one file.
+
+`static` on a function or global keeps it private to its file. `extern int count;` declares a global that’s defined in another file.
+
+“Undefined reference” (or “undefined symbol”) is a linker error: you declared something and called it, but no file defines it.
+
+Try it in the Code tab: add `stack.h` and `stack.c` with the plus button.
+
+? What’s wrong with `#define MAX 10;`?
+- Nothing
+= The semicolon becomes part of the replacement
+- Macros can’t be numbers
+> `if (x < MAX)` turns into `if (x < 10;)`, which doesn’t compile.
+
+! A safe macro
+Write a macro `MAX2(a, b)` that gives the larger value and works inside bigger expressions.
+```start
+#define MAX2(a, b) a
+```
+```test
+MAX2(3, 8) => 8
+2 * MAX2(1, 5) => 10
+MAX2(1 + 1, 1) + 1 => 3
+```
+```solution
+#define MAX2(a, b) ((a) > (b) ? (a) : (b))
+```
+
+# advanced Bits, callbacks, data structures and undefined behaviour.
+== bits Working with bits
+Integers are rows of bits, and C lets you work on them directly. Use unsigned types.
+
+| Operator | Does |
+| `&` | 1 where both are 1 |
+| `\|` | 1 where either is 1 |
+| `^` | 1 where they differ |
+| `~` | flips every bit |
+| `<<` `>>` | moves bits left or right |
+
+```c main
+unsigned a = 0xC, b = 0xA;
+printf("%x %x %x\n", a & b, a | b, a ^ b);
+printf("%u %u\n", 1u << 4, 40u >> 3);
+```
+```out
+8 e 6
+16 5
+```
+
+Moving left by one doubles. Moving right by one halves and drops the remainder.
+
+### Flags
+
+Give each option its own bit and combine them in one number.
+
+```c main
+enum { READ = 1 << 0, WRITE = 1 << 1, EXEC = 1 << 2 };
+---
+unsigned mode = READ | WRITE;
+mode |= EXEC;
+mode &= ~WRITE;
+mode ^= READ;
+printf("%u %d\n", mode, (mode & EXEC) != 0);
+```
+```out
+4 1
+```
+
+Those four lines are worth learning by heart: set with `|=`, clear with `&= ~`, toggle with `^=`, test with `&`.
+
+### Tricks interviewers like
+
+```c main
+unsigned n = 40;
+printf("%d\n", n && (n & (n - 1)) == 0);
+int count = 0;
+for (unsigned m = n; m; m &= m - 1) count++;
+printf("%d\n", count);
+```
+```out
+0
+2
+```
+
+`n & (n - 1)` clears the lowest 1 bit. A power of two has only one, so the result is zero. Repeating it counts the ones.
+
+### Precedence
+
+`&` binds less tightly than `==`, so `x & 1 == 0` means `x & (1 == 0)`. Always write `(x & 1) == 0`.
+
+Shifting by the full width or more, or shifting a negative number left, is undefined.
+
+? What is `6 ^ 6`?
+- 6
+- 36
+= 0
+> XOR of a value with itself is zero. In C, `^` is never a power.
+
+! The odd one out
+Every number appears twice except one. Find it in one pass without extra memory.
+```start
+int single(const int *a, int n) {
+    return 0;
+}
+```
+```test
+single((int[]){4, 1, 2, 1, 2}, 5) => 4
+single((int[]){7}, 1) => 7
+```
+```solution
+int single(const int *a, int n) {
+    int x = 0;
+    for (int i = 0; i < n; i++) x ^= a[i];
+    return x;
+}
+```
+
+== function-pointers Function pointers
+A function has an address too. A function pointer lets you choose which function to call while the program runs.
+
+```c main
+int add(int a, int b) { return a + b; }
+int mul(int a, int b) { return a * b; }
+---
+int (*op)(int, int) = add;
+printf("%d\n", op(3, 4));
+op = mul;
+printf("%d\n", op(3, 4));
+```
+```out
+7
+12
+```
+
+Read `int (*op)(int, int)` from the inside: `op` is a pointer to a function taking two ints and returning an int. A typedef makes it bearable: `typedef int (*BinaryOp)(int, int);`.
+
+### qsort
+
+The library’s `qsort` can sort anything, because you supply the comparison. It passes pointers to two items, and you return a negative number, zero or a positive number.
+
+```c main
+int by_value(const void *a, const void *b) {
+    int x = *(const int *)a, y = *(const int *)b;
+    return (x > y) - (x < y);
+}
+---
+int a[] = {5, -2, 9, 0};
+qsort(a, 4, sizeof a[0], by_value);
+for (int i = 0; i < 4; i++) printf("%d ", a[i]);
+printf("\n");
+```
+```out
+-2 0 5 9 
+```
+
+`return x - y;` looks simpler, but overflows when the numbers are far apart.
+
+`void *` is a pointer to “something”. It converts to and from any object pointer, but you have to turn it into a real type before using it.
+
+### Tables instead of switches
+
+```c main
+double half(double x) { return x / 2; }
+double twice(double x) { return x * 2; }
+---
+struct { const char *name; double (*fn)(double); } ops[] = {
+    {"half", half}, {"twice", twice},
+};
+for (int i = 0; i < 2; i++) {
+    printf("%s %g\n", ops[i].name, ops[i].fn(5));
+}
+```
+```out
+half 2.5
+twice 10
+```
+
+This is how C programs do what other languages do with interfaces.
+
+? What does a `qsort` comparison return when the first item should come first?
+= A negative number
+- True
+- 1
+> Negative, zero or positive: before, equal or after.
+
+! Apply to all
+Replace each item with the result of calling `fn` on it.
+```start
+void map(int *a, int n, int (*fn)(int)) {
+}
+```
+```test
+int a[] = {1, -2, 3}; map(a, 3, abs);; a[0] + a[1] + a[2] => 6
+```
+```solution
+void map(int *a, int n, int (*fn)(int)) {
+    for (int i = 0; i < n; i++) a[i] = fn(a[i]);
+}
+```
+
+== linked-list Building a linked list
+Each node holds a value and a pointer to the next node. The last one points to `NULL`.
+
+```c main
+typedef struct Node {
+    int val;
+    struct Node *next;
+} Node;
+
+Node *push(Node *head, int val) {
+    Node *n = malloc(sizeof *n);
+    if (n == NULL) return head;
+    n->val = val;
+    n->next = head;
+    return n;
+}
+
+void free_list(Node *head) {
+    while (head) {
+        Node *next = head->next;
+        free(head);
+        head = next;
+    }
+}
+---
+Node *list = NULL;
+for (int i = 1; i <= 3; i++) list = push(list, i);
+for (Node *n = list; n; n = n->next) printf("%d ", n->val);
+printf("\n");
+free_list(list);
+```
+```out
+3 2 1 
+```
+
+`free_list` saves `next` before freeing. Reading `head->next` after `free(head)` would be a use after free.
+
+### Reversing it
+
+A favourite interview question. Walk along, turning each arrow around.
+
+```c norun
+Node *reverse(Node *head) {
+    Node *prev = NULL;
+    while (head) {
+        Node *next = head->next;
+        head->next = prev;
+        prev = head;
+        head = next;
+    }
+    return prev;
+}
+```
+
+### Pointer to a pointer
+
+Removing a node usually needs a special case for the first one. If you keep the address of the pointer that leads to the node, the special case disappears.
+
+```c norun
+void remove_val(Node **link, int val) {
+    while (*link) {
+        Node *n = *link;
+        if (n->val == val) {
+            *link = n->next;
+            free(n);
+        } else {
+            link = &n->next;
+        }
+    }
+}
+```
+
+`link` first points at the caller’s `head` variable, then at each node’s `next` field.
+
+### List or array?
+
+Inserting at a known place in a list is quick. Everything else favours arrays: getting item number 500 is one step, and items side by side are much faster for the processor to read.
+
+? How long does it take to get the n-th item of a linked list?
+- One step
+= About n steps
+- About log n steps
+> There’s no way to jump. You follow the arrows from the start.
+
+! Length
+Count the nodes in a list.
+```start
+struct Node { int val; struct Node *next; };
+
+int length(const struct Node *head) {
+    return 0;
+}
+```
+```test
+struct Node c = {3, NULL}, b = {2, &c}, a = {1, &b};; length(&a) => 3
+length(NULL) => 0
+```
+```solution
+struct Node { int val; struct Node *next; };
+
+int length(const struct Node *head) {
+    int n = 0;
+    for (; head; head = head->next) n++;
+    return n;
+}
+```
+
+== dynamic-array A growing array
+C has no built-in growing list, so nearly every C project has one of these.
+
+```c main
+typedef struct {
+    int *data;
+    size_t len, cap;
+} Vec;
+
+bool vec_push(Vec *v, int x) {
+    if (v->len == v->cap) {
+        size_t cap = v->cap ? v->cap * 2 : 4;
+        int *p = realloc(v->data, cap * sizeof *p);
+        if (p == NULL) return false;
+        v->data = p;
+        v->cap = cap;
+    }
+    v->data[v->len++] = x;
+    return true;
+}
+
+void vec_free(Vec *v) {
+    free(v->data);
+    *v = (Vec){0};
+}
+---
+Vec v = {0};
+for (int i = 0; i < 10; i++) vec_push(&v, i * i);
+printf("%d %zu %zu\n", v.data[9], v.len, v.cap);
+vec_free(&v);
+```
+```out
+81 10 16
+```
+
+`realloc(NULL, n)` acts like `malloc(n)`, so an empty struct works without special handling.
+
+### Why double?
+
+Growing by one each time copies everything on every push, which adds up to about n²/2 copies. Doubling copies fewer than 2n items in total, so each push costs a constant amount on average.
+
+### Cleaning up in one place
+
+When a function takes several resources, `goto` to a single cleanup section keeps it readable. It’s an accepted use of `goto` in C.
+
+```c main
+int load(bool fail) {
+    int result = -1;
+    char *a = NULL, *b = NULL;
+    a = malloc(10);
+    if (a == NULL) goto done;
+    b = fail ? NULL : malloc(10);
+    if (b == NULL) goto done;
+    result = 0;
+done:
+    free(b);
+    free(a);
+    return result;
+}
+---
+printf("%d %d\n", load(true), load(false));
+```
+```out
+-1 0
+```
+
+Every path goes through `done`, and `free(NULL)` is harmless.
+
+? `size_t n = count * size;` is passed to `malloc`. What can go wrong?
+- Nothing
+= The multiplication can overflow and give a small number
+- `size_t` is too slow
+> Then you get a tiny block and write past it. Check first, or use `calloc(count, size)`, which checks for you.
+
+! Remove by position
+Remove the item at `i` by moving the later ones back. Return the new length.
+```start
+size_t remove_at(int *a, size_t len, size_t i) {
+    return len;
+}
+```
+```test
+int a[] = {1, 2, 3, 4}; size_t n = remove_at(a, 4, 1);; n => 3
+a[0] * 100 + a[1] * 10 + a[2] => 134
+remove_at(a, 3, 9) => 3
+```
+```solution
+size_t remove_at(int *a, size_t len, size_t i) {
+    if (i >= len) return len;
+    memmove(a + i, a + i + 1, (len - i - 1) * sizeof *a);
+    return len - 1;
+}
+```
+
+== undefined Undefined behaviour
+Some mistakes have no defined result. The standard calls this undefined behaviour, and the compiler may assume it never happens. The program can crash, seem to work, or fail only when optimised.
+
+The common ones:
+
+- Using memory out of bounds, after `free`, or through a null pointer
+- Reading a variable that was never set
+- Signed overflow, and shifts that are too large
+- Dividing by zero
+- Changing a string literal
+- Changing a variable twice in one expression
+- Leaving a non-void function without a value, then using it
+
+```c main noisy
+int x = INT_MAX;
+x = x + 1;
+printf("still running\n");
+```
+```out
+still running
+```
+```err
+runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'
+```
+
+### Why it matters
+
+Compilers use the rules to optimise. Given `if (x + 1 > x)` with a signed `x`, a compiler can treat it as always true, because the only exception would be an overflow. A check written that way disappears.
+
+Test before the operation instead:
+
+```c main
+bool can_add(int a, int b) {
+    if (b > 0) return a <= INT_MAX - b;
+    return a >= INT_MIN - b;
+}
+---
+printf("%d %d\n", can_add(INT_MAX, 1), can_add(5, -9));
+```
+```out
+0 1
+```
+
+Unsigned arithmetic is different. It’s defined to wrap around.
+
+```c main
+unsigned u = 0;
+u--;
+printf("%d\n", u == UINT_MAX);
+```
+```out
+1
+```
+
+### Unspecified and implementation-defined
+
+These are milder. The order in which function arguments are evaluated is unspecified, so `f(i++, i)` is a mistake. The size of `long` and whether `char` is signed are implementation-defined: each compiler picks and documents an answer.
+
+? A program with undefined behaviour printed the right answer. Is it correct?
+- Yes
+= No, it only looked right this time
+> Another compiler, another setting or another day can change the result. Use sanitizers to find it.
+
+! Safe absolute value
+`abs(INT_MIN)` overflows. Return the absolute value as an `unsigned` that’s right for every input.
+```start
+unsigned magnitude(int x) {
+    return x < 0 ? -x : x;
+}
+```
+```test
+magnitude(-5) => 5
+magnitude(7) => 7
+magnitude(INT_MIN) => 2147483648
+```
+```solution
+unsigned magnitude(int x) {
+    return x < 0 ? 0u - (unsigned)x : (unsigned)x;
+}
+```
+
+# expert Memory layout, integer rules, threads and writing C that lasts.
+== layout How memory is laid out
+A running program has four main areas:
+
+| Area | Holds | Lives |
+| Code | the machine instructions | always |
+| Static data | globals, `static` variables, literals | always |
+| Heap | what you `malloc` | until `free` |
+| Stack | locals and return addresses | until the function returns |
+
+The stack is small, often 1 to 8 MB. Deep recursion or a huge local array overflows it.
+
+### Alignment and padding
+
+An `int` wants an address divisible by 4, a `double` by 8. The compiler leaves gaps in structs to make that true.
+
+```c main
+struct Loose { char a; int b; char c; };
+struct Tight { int b; char a; char c; };
+---
+printf("%zu %zu\n", sizeof(struct Loose), sizeof(struct Tight));
+printf("%zu\n", offsetof(struct Loose, b));
+```
+```out
+12 8
+4
+```
+
+`Loose` has three wasted bytes after `a` and three after `c`, so that arrays of it stay aligned. Putting the largest members first usually gives the smallest struct.
+
+Padding bytes hold anything. That’s why you can’t compare structs with `memcmp`, and shouldn’t write them straight to a file.
+
+### Byte order
+
+Most processors store the lowest byte first, called little-endian. Networks send the highest first.
+
+```c main
+unsigned x = 0x11223344;
+unsigned char *b = (unsigned char *)&x;
+printf("%x %x\n", b[0], b[3]);
+```
+```out
+44 11
+```
+
+To read numbers from a file or network reliably, build them from bytes: `b[0] | b[1] << 8 | ...`.
+
+### Looking at bits safely
+
+Reading a `float` through an `int *` breaks the strict aliasing rule, which lets compilers assume pointers to different types don’t overlap. `memcpy` is the correct way, and compilers turn it into a single instruction.
+
+```c main
+float f = 1.0f;
+uint32_t bits;
+memcpy(&bits, &f, sizeof bits);
+printf("%x\n", bits);
+```
+```out
+3f800000
+```
+
+? How big is `struct { char a; double d; char b; }` with 8-byte doubles?
+- 10 bytes
+- 16 bytes
+= 24 bytes
+> Seven bytes of padding follow `a`, and seven more follow `b` so the size stays a multiple of 8.
+
+! Swap the bytes
+Turn little-endian into big-endian: `0x11223344` becomes `0x44332211`.
+```start
+unsigned swap_bytes(unsigned x) {
+    return x;
+}
+```
+```test
+swap_bytes(0x11223344) == 0x44332211 => 1
+swap_bytes(1) == 0x01000000 => 1
+```
+```solution
+unsigned swap_bytes(unsigned x) {
+    return x >> 24 | (x >> 8 & 0xff00) | (x << 8 & 0xff0000) | x << 24;
+}
+```
+
+== integer-rules Integer promotions and conversions
+Two rules explain most surprising results with integers.
+
+**Promotion.** Anything smaller than `int` becomes `int` before arithmetic.
+
+**Usual conversions.** When types differ, the narrower one converts to the wider. If signed and unsigned have the same width, signed becomes unsigned.
+
+```c main noisy
+unsigned u = 1;
+int i = -2;
+printf("%d\n", i < u);
+printf("%d\n", i + u > 0);
+```
+```out
+0
+1
+```
+
+-2 turned into 4294967294, so it isn’t less than 1. Turn on `-Wsign-compare` (part of `-Wextra`), and don’t mix signs.
+
+### The length trap
+
+`strlen` and `sizeof` give unsigned values. `strlen(s) - 1` on an empty string isn’t -1, it’s enormous.
+
+```c main noisy
+const char *s = "";
+int n = 0;
+for (size_t i = 0; i + 1 < strlen(s); i++) n++;
+printf("%d %d\n", n, strlen(s) - 1 > 100);
+```
+```out
+0 1
+```
+
+Write `i + 1 < len` instead of `i < len - 1`.
+
+### Small types
+
+```c main
+unsigned char a = 200, b = 100;
+unsigned char c = a + b;
+printf("%d %d\n", a + b, c);
+signed char d = (signed char)200;
+printf("%d\n", d);
+```
+```out
+300 44
+-56
+```
+
+`a + b` was done as ints and gave 300. Storing it in an `unsigned char` kept the lowest 8 bits.
+
+This also explains why `~` surprises people: with `unsigned char x = 0`, `~x == 255` is false, because `~x` is the int -1.
+
+### char can be signed
+
+Plain `char` is signed on most PCs and unsigned on many ARM systems. `getchar` returns an `int`, not a `char`, so that `EOF` differs from every real character. Store the result in an `int`.
+
+? What is `sizeof('a')` in C?
+- 1
+= 4
+- 2
+> In C a character constant is an `int`. In C++ it’s a `char` and the answer is 1.
+
+! Sum without overflow
+Return the average of two ints rounded toward zero, without overflowing.
+```start
+int mean(int a, int b) {
+    return (a + b) / 2;
+}
+```
+```test
+mean(2, 4) => 3
+mean(INT_MAX, INT_MAX) => 2147483647
+mean(INT_MIN, INT_MIN) => -2147483648
+mean(-3, 0) => -1
+```
+```solution
+int mean(int a, int b) {
+    return (int)(((long long)a + b) / 2);
+}
+```
+
+== threads Threads and atomics
+Threads share memory. If two threads use the same variable, at least one writes, and nothing orders them, that’s a data race: undefined behaviour.
+
+```c norun
+#include <pthread.h>
+#include <stdio.h>
+
+static int count;
+static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+
+static void *work(void *arg) {
+    (void)arg;
+    for (int i = 0; i < 100000; i++) {
+        pthread_mutex_lock(&lock);
+        count++;
+        pthread_mutex_unlock(&lock);
+    }
+    return NULL;
+}
+
+int main(void) {
+    pthread_t t[4];
+    for (int i = 0; i < 4; i++)
+        pthread_create(&t[i], NULL, work, NULL);
+    for (int i = 0; i < 4; i++)
+        pthread_join(t[i], NULL);
+    printf("%d\n", count);
+}
+```
+
+With the mutex this prints 400000 every time. Without it, updates get lost. Try it on a computer with `cc -pthread`: C in this app can’t start threads.
+
+### Atomics
+
+For a simple counter, an atomic variable is enough and cheaper.
+
+```c main
+static atomic_int hits;
+---
+atomic_fetch_add(&hits, 1);
+atomic_fetch_add(&hits, 1);
+printf("%d\n", atomic_load(&hits));
+```
+```out
+2
+```
+
+By default, atomic operations are sequentially consistent: all threads agree on one order. Weaker orders such as `memory_order_acquire` and `memory_order_release` are faster on some processors and much easier to get wrong.
+
+`volatile` is not for threads. It tells the compiler that a value can change by itself, for hardware registers and signal handlers. It gives no ordering and no atomicity.
+
+### Waiting for something
+
+Use a condition variable, and always re-check the condition in a loop. Waits can end for no reason.
+
+```c norun
+pthread_mutex_lock(&lock);
+while (queue_empty())
+    pthread_cond_wait(&ready, &lock);
+int job = queue_take();
+pthread_mutex_unlock(&lock);
+```
+
+`pthread_cond_wait` releases the lock while it sleeps and takes it back before returning.
+
+### Avoiding deadlock
+
+Hold as few locks as possible, for as short a time as possible, and always take them in the same order. ThreadSanitizer (`-fsanitize=thread`) finds races for you.
+
+? Is `count++` safe on a `volatile int` shared by two threads?
+- Yes
+= No, it’s still read, add, write in three steps
+> Use an atomic or a mutex.
+
+? Why is the condition checked with `while`, not `if`?
+- It’s faster
+= Another thread may have taken the item, or the wait ended early
+- `if` doesn’t compile there
+> After waking up you hold the lock again, but the world may have changed meanwhile.
+
+== fast Fast C
+Turn on the optimiser first: `-O2`. Then measure with a profiler such as `perf` or Instruments. After that, memory access usually matters more than instructions.
+
+### Work with the cache
+
+Memory is loaded in lines of 64 bytes or so. Reading in order is many times faster than jumping around.
+
+```c main
+enum { N = 300 };
+static int m[N][N];
+---
+long long sum = 0;
+for (int r = 0; r < N; r++)
+    for (int c = 0; c < N; c++)
+        m[r][c] = r ^ c;
+for (int r = 0; r < N; r++)
+    for (int c = 0; c < N; c++)
+        sum += m[r][c];
+printf("%lld\n", sum);
+```
+```out
+17048664
+```
+
+Swap the two inner loops and the answer stays the same, but on a large matrix it can take several times longer.
+
+Arrays of small structs beat linked lists. If a loop only uses one field, a separate array for that field is better still.
+
+### Telling the compiler more
+
+- `restrict` promises that a pointer’s target isn’t reached through any other pointer, so values can be kept in registers. Break the promise and you get undefined behaviour.
+- `static` functions can be inlined freely. `inline` is only a hint.
+- `const` helps people more than it helps the optimiser.
+
+```c main
+void add(int n, float *restrict out, const float *restrict in) {
+    for (int i = 0; i < n; i++) out[i] += in[i];
+}
+---
+float a[] = {1, 2}, b[] = {10, 20};
+add(2, a, b);
+printf("%g %g\n", a[0], a[1]);
+```
+```out
+11 22
+```
+
+### Branches
+
+Processors guess which way a branch goes. A guess that’s often wrong costs 10 to 20 cycles. In a hot loop on random data, arithmetic can beat an `if`:
+
+```c main
+int a[] = {5, -3, 8, -1}, count = 0;
+for (int i = 0; i < 4; i++) count += a[i] > 0;
+printf("%d\n", count);
+```
+```out
+2
+```
+
+? Two loops do the same number of additions, but one is five times slower. What’s the first thing to suspect?
+- The compiler
+= The order in which memory is read
+- The number of variables
+> A cache miss costs as much as a hundred or more simple instructions.
+
+! Count without branching
+Count the values between `lo` and `hi`, both included, using one unsigned comparison per value.
+```start
+int count_between(const int *a, int n, int lo, int hi) {
+    return 0;
+}
+```
+```test
+count_between((int[]){1, 5, 9, 12}, 4, 5, 12) => 3
+count_between((int[]){-3, 0, 3}, 3, -1, 1) => 1
+```
+```solution
+int count_between(const int *a, int n, int lo, int hi) {
+    int count = 0;
+    unsigned span = (unsigned)hi - (unsigned)lo;
+    for (int i = 0; i < n; i++)
+        count += (unsigned)a[i] - (unsigned)lo <= span;
+    return count;
+}
+```
+
+== design Writing C that lasts
+C gives you no classes, no exceptions and no private fields. These habits replace them.
+
+### Hide the details
+
+Declare the struct in the header without its contents. Users can hold a pointer but can’t touch the fields, so you can change them later.
+
+```c norun
+/* counter.h */
+typedef struct Counter Counter;
+Counter *counter_new(void);
+void counter_add(Counter *c, int n);
+int counter_get(const Counter *c);
+void counter_free(Counter *c);
+```
+
+This is called an opaque type. The shared `counter_` prefix stands in for a namespace.
+
+### Reporting errors
+
+Return a status and pass results through a pointer. Callers can’t confuse an error with a value.
+
+```c main
+typedef enum { OK, ERR_EMPTY, ERR_RANGE } Status;
+
+Status parse_digit(const char *s, int *out) {
+    if (s[0] == '\0') return ERR_EMPTY;
+    if (s[0] < '0' || s[0] > '9') return ERR_RANGE;
+    *out = s[0] - '0';
+    return OK;
+}
+---
+int n = 0;
+printf("%d %d\n", parse_digit("7", &n), n);
+printf("%d\n", parse_digit("x", &n));
+```
+```out
+0 7
+2
+```
+
+Look closely at that first line: it passes `n` and the call that changes `n` to the same `printf`. The order isn’t defined. It printed 7 here, and could print 0 with another compiler. Call first, then print.
+
+### Parse numbers properly
+
+`atoi` can’t report errors. `strtol` can.
+
+```c main
+const char *text = "42abc";
+char *end;
+errno = 0;
+long v = strtol(text, &end, 10);
+if (end == text) printf("no number\n");
+else if (*end != '\0') printf("%ld, then \"%s\"\n", v, end);
+else if (errno == ERANGE) printf("too big\n");
+```
+```out
+42, then "abc"
+```
+
+### Check your assumptions
+
+`assert` catches mistakes while you develop, and `static_assert` catches them while compiling.
+
+```c main
+static_assert(sizeof(int) == 4, "this code needs 32-bit ints");
+---
+int n = 4;
+assert(n % 2 == 0);
+printf("ok\n");
+```
+```out
+ok
+```
+
+### A checklist
+
+- Compile with `-Wall -Wextra -Wpedantic` and fix every warning
+- Test with `-fsanitize=address,undefined`
+- Write down who frees what
+- Prefer `snprintf`, `fgets`, `strtol`, and pass sizes along with buffers
+- Keep functions short, and make helpers `static`
+
+? Why return a status code rather than -1 for “error” in a function that computes a difference?
+- It’s shorter
+= -1 could be a real answer
+- C can’t return negative numbers
+> If every int is a possible result, no int is free to mean “failed”.
+
+! Parse a port
+Return the number if the whole string is a port from 1 to 65535, or -1 if not.
+```start
+int parse_port(const char *s) {
+    return atoi(s);
+}
+```
+```test
+parse_port("8080") => 8080
+parse_port("80a") => -1
+parse_port("") => -1
+parse_port("70000") => -1
+parse_port("99999999999") => -1
+```
+```solution
+int parse_port(const char *s) {
+    char *end;
+    long v = strtol(s, &end, 10);
+    if (end == s || *end != '\0' || v < 1 || v > 65535) return -1;
+    return (int)v;
+}
+```

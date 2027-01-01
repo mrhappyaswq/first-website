@@ -1,0 +1,2577 @@
+# beginner Values, text, decisions, loops and functions. No experience needed.
+== hello Your first program
+A Python program is a list of instructions, run from top to bottom. `print` shows something on the screen.
+
+```py
+print("Hello!")
+print(2 + 3)
+```
+```out
+Hello!
+5
+```
+
+Text goes in quotes. Without quotes, Python thinks you mean the name of something. Numbers don’t need quotes.
+
+You can give `print` several things at once. It puts a space between them.
+
+```py
+print("Total:", 5, "apples")
+```
+```out
+Total: 5 apples
+```
+
+### Comments
+
+Anything after a `#` is ignored. Use it to leave notes for people.
+
+```py
+# This line does nothing
+print("Runs")  # so does this part
+```
+```out
+Runs
+```
+
+? What does `print("2 + 3")` show?
+- 5
+= 2 + 3
+- "2 + 3"
+> The quotes make it text, so Python prints the characters exactly and leaves the quotes out.
+
+! Print two lines
+Print `Hello` on the first line and `Goodbye` on the second.
+```start
+# write your code here
+```
+```expect
+Hello
+Goodbye
+```
+```solution
+print("Hello")
+print("Goodbye")
+```
+
+== variables Names and values
+A variable is a name for a value. You create it with `=`, which means “make this name refer to that value”.
+
+```py
+age = 30
+name = "Ada"
+print(name, age)
+age = age + 1
+print(age)
+```
+```out
+Ada 30
+31
+```
+
+The right side is worked out first, then the name is attached to the result. That’s why `age = age + 1` makes sense.
+
+### Types
+
+Every value has a type. The four you’ll meet first:
+
+- `int`: whole numbers, like `42`
+- `float`: numbers with a decimal point, like `3.14`
+- `str`: text, like `"hi"`
+- `bool`: `True` or `False`
+
+```py
+print(type(42))
+print(type(3.0))
+print(type("42"))
+```
+```out
+<class 'int'>
+<class 'float'>
+<class 'str'>
+```
+
+`42` and `"42"` are different things. Turn one into the other with `int(...)` and `str(...)`.
+
+```py
+print("4" + "2")
+print(int("4") + int("2"))
+```
+```out
+42
+6
+```
+
+### f-strings
+
+Put an `f` before the quotes and you can drop values straight into text with braces.
+
+```py
+name = "Ada"
+age = 36
+print(f"{name} will be {age + 1}")
+```
+```out
+Ada will be 37
+```
+
+? What happens with `"5" + 5`?
+- You get 10
+- You get "55"
+= You get a TypeError
+> Python won’t guess whether you meant text or a number. Convert one side yourself.
+
+! Greeting
+Write a function that returns a greeting such as `Hello, Sam!`. The first line is already there.
+```start
+def greet(name):
+    return ""
+```
+```test
+greet("Sam") => 'Hello, Sam!'
+greet("Li") => 'Hello, Li!'
+```
+```solution
+def greet(name):
+    return f"Hello, {name}!"
+```
+
+== numbers Arithmetic
+| Operator | Meaning | Example |
+| `+ - *` | add, subtract, multiply | `6 * 7` is `42` |
+| `/` | divide, always a float | `7 / 2` is `3.5` |
+| `//` | divide and round down | `7 // 2` is `3` |
+| `%` | remainder | `7 % 2` is `1` |
+| `**` | power | `2 ** 10` is `1024` |
+
+`//` and `%` are a pair: one tells you how many whole times it fits, the other what’s left over.
+
+```py
+minutes = 135
+print(minutes // 60, "hours")
+print(minutes % 60, "minutes")
+```
+```out
+2 hours
+15 minutes
+```
+
+### Rounding down means down
+
+With negative numbers, `//` goes toward negative infinity, not toward zero.
+
+```py
+print(-7 // 2)
+print(-7 % 2)
+print(int(-3.5))
+```
+```out
+-4
+1
+-3
+```
+
+### Floats are approximate
+
+Decimals like 0.1 can’t be stored exactly in binary, so small errors show up.
+
+```py
+print(0.1 + 0.2)
+print(0.1 + 0.2 == 0.3)
+print(round(0.1 + 0.2, 2) == 0.3)
+```
+```out
+0.30000000000000004
+False
+True
+```
+
+For money, count in cents with whole numbers, or use the `decimal` module.
+
+? How do you check that `n` is even?
+- `n / 2 == 0`
+= `n % 2 == 0`
+- `n // 2 == 0`
+> An even number leaves no remainder when divided by 2.
+
+! Split the bill
+Return how many cents are left over when `cents` is shared equally between `people`.
+```start
+def left_over(cents, people):
+    return 0
+```
+```test
+left_over(100, 3) => 1
+left_over(90, 3) => 0
+left_over(5, 10) => 5
+```
+```solution
+def left_over(cents, people):
+    return cents % people
+```
+
+== strings Working with text
+A string is a row of characters. Each has a position, called an index, and counting starts at 0. Negative indexes count from the end.
+
+```py
+word = "python"
+print(word[0], word[2])
+print(word[-1])
+print(len(word))
+```
+```out
+p t
+n
+6
+```
+
+### Slices
+
+`word[start:stop]` takes a piece. It includes `start` and stops just before `stop`. Leave one out to go all the way to that end.
+
+```py
+word = "python"
+print(word[1:4])
+print(word[:2])
+print(word[2:])
+print(word[::-1])
+```
+```out
+yth
+py
+thon
+nohtyp
+```
+
+The optional third number is the step. A step of `-1` walks backwards, which reverses the string.
+
+### Useful methods
+
+```py
+s = "  Hello, World  "
+print(s.strip().lower())
+print("a,b,c".split(","))
+print("-".join(["x", "y", "z"]))
+print("banana".replace("a", "o"))
+print("lo" in "Hello")
+```
+```out
+hello, world
+['a', 'b', 'c']
+x-y-z
+bonono
+True
+```
+
+### Strings don’t change
+
+Methods return a new string and leave the old one alone. If you don’t keep the result, nothing happens.
+
+```py
+s = "hi"
+s.upper()
+print(s)
+s = s.upper()
+print(s)
+```
+```out
+hi
+HI
+```
+
+? What is `"python"[10:]`?
+- An IndexError
+= An empty string
+- "python"
+> Slices are forgiving: anything past the end is just left out. A single index like `[10]` would raise IndexError.
+
+! Palindrome
+Return `True` if a word reads the same both ways.
+```start
+def is_palindrome(word):
+    return False
+```
+```test
+is_palindrome("level") => True
+is_palindrome("python") => False
+is_palindrome("") => True
+```
+```solution
+def is_palindrome(word):
+    return word == word[::-1]
+```
+
+== conditions Making decisions
+`if` runs its block only when the condition is true. The block is whatever is indented under it.
+
+```py
+temp = 15
+if temp > 25:
+    print("Hot")
+elif temp > 10:
+    print("Mild")
+else:
+    print("Cold")
+```
+```out
+Mild
+```
+
+Python checks from the top and takes the first one that’s true. The rest are skipped.
+
+### Comparing
+
+`==` tests equality, `!=` means “not equal”, and `<`, `<=`, `>`, `>=` work as you’d expect. You can chain them.
+
+```py
+x = 7
+print(0 < x < 10)
+print(x == 7 and x != 8)
+print(not x > 3)
+```
+```out
+True
+True
+False
+```
+
+### What counts as true
+
+Any value can be used as a condition. These are treated as false: `False`, `None`, zero, and anything empty (`""`, `[]`, `{}`). Everything else is true.
+
+```py
+items = []
+if not items:
+    print("Nothing here")
+```
+```out
+Nothing here
+```
+
+`and` and `or` return one of their two values, not always a bool. `or` gives the first true one, which makes it handy for defaults.
+
+```py
+name = ""
+print(name or "Anonymous")
+print(3 and 5)
+```
+```out
+Anonymous
+5
+```
+
+? What does `bool("False")` give?
+= True
+- False
+> It’s a string that isn’t empty, so it counts as true. What the text says doesn’t matter.
+
+! Grade
+Return `"A"` for 90 or more, `"B"` for 80 or more, and `"C"` for anything else.
+```start
+def grade(score):
+    return ""
+```
+```test
+grade(95) => 'A'
+grade(90) => 'A'
+grade(85) => 'B'
+grade(12) => 'C'
+```
+```solution
+def grade(score):
+    if score >= 90:
+        return "A"
+    if score >= 80:
+        return "B"
+    return "C"
+```
+
+== loops Repeating things
+`for` goes through a collection one item at a time.
+
+```py
+for letter in "abc":
+    print(letter)
+```
+```out
+a
+b
+c
+```
+
+`range` makes numbers. Like slices, it stops before the end.
+
+```py
+print(list(range(5)))
+print(list(range(2, 6)))
+print(list(range(10, 0, -3)))
+```
+```out
+[0, 1, 2, 3, 4]
+[2, 3, 4, 5]
+[10, 7, 4, 1]
+```
+
+### while
+
+`while` repeats as long as its condition is true. Make sure something inside moves you toward the end.
+
+```py
+n = 27
+steps = 0
+while n != 1:
+    n = n // 2 if n % 2 == 0 else 3 * n + 1
+    steps += 1
+print(steps)
+```
+```out
+111
+```
+
+### Leaving early
+
+`break` leaves the loop. `continue` skips to the next round.
+
+```py
+for n in range(10):
+    if n % 2 == 0:
+        continue
+    if n > 6:
+        break
+    print(n)
+```
+```out
+1
+3
+5
+```
+
+### Index and item together
+
+Use `enumerate` when you need the position too, and `zip` to walk two lists side by side.
+
+```py
+names = ["Ada", "Bo"]
+ages = [36, 41]
+for i, name in enumerate(names):
+    print(i, name)
+for name, age in zip(names, ages):
+    print(name, age)
+```
+```out
+0 Ada
+1 Bo
+Ada 36
+Bo 41
+```
+
+? How many times does `for i in range(3, 3)` run?
+= Never
+- Once
+- Three times
+> The range starts at 3 and stops before 3, so it’s empty.
+
+! Add them up
+Return the sum of the numbers from 1 to `n` that divide evenly by 3 or 5.
+```start
+def total(n):
+    result = 0
+    return result
+```
+```test
+total(10) => 33
+total(15) => 60
+total(2) => 0
+```
+```solution
+def total(n):
+    result = 0
+    for i in range(1, n + 1):
+        if i % 3 == 0 or i % 5 == 0:
+            result += i
+    return result
+```
+
+== lists Lists
+A list holds items in order. You reach them by index, the same way as characters in a string.
+
+```py
+nums = [4, 8, 15, 16]
+print(nums[0])
+print(nums[-1])
+print(nums[1:3])
+```
+```out
+4
+16
+[8, 15]
+```
+
+Unlike strings, lists can be changed.
+
+```py
+nums = [4, 8, 15]
+nums[1] = 9
+nums.append(16)
+nums.insert(0, 1)
+print(nums)
+last = nums.pop()
+nums.remove(9)
+print(last, nums)
+```
+```out
+[1, 4, 9, 15, 16]
+16 [1, 4, 15]
+```
+
+`pop(i)` removes by position and gives you the item. `remove(x)` removes the first item equal to `x`. Both raise an error if there’s nothing to remove.
+
+### Sorting
+
+```py
+nums = [3, 1, 2]
+print(sorted(nums), nums)
+nums.sort(reverse=True)
+print(nums)
+print(sorted(["bb", "a", "ccc"], key=len))
+```
+```out
+[1, 2, 3] [3, 1, 2]
+[3, 2, 1]
+['a', 'bb', 'ccc']
+```
+
+`sorted` returns a new list. `.sort()` changes the list and returns `None`, so `nums = nums.sort()` loses your data.
+
+### Two names, one list
+
+Assigning a list doesn’t copy it. Both names refer to the same list.
+
+```py
+a = [1, 2]
+b = a
+c = a.copy()
+b.append(3)
+print(a, c)
+```
+```out
+[1, 2, 3] [1, 2]
+```
+
+? How do you get the last three items of `nums`?
+- `nums[3:]`
+= `nums[-3:]`
+- `nums[:-3]`
+> Start three from the end and go to the end. `nums[:-3]` gives everything except the last three.
+
+! Second largest
+Return the second largest number. You can assume there are at least two different numbers.
+```start
+def second_largest(nums):
+    return 0
+```
+```test
+second_largest([3, 9, 4]) => 4
+second_largest([5, 5, 1]) => 1
+second_largest([-1, -7]) => -7
+```
+```solution
+def second_largest(nums):
+    return sorted(set(nums))[-2]
+```
+
+== functions Functions
+A function is a named piece of work. `return` hands back the result and ends the function.
+
+```py
+def area(width, height):
+    return width * height
+
+print(area(3, 4))
+```
+```out
+12
+```
+
+A function without a `return` gives back `None`.
+
+```py
+def shout(text):
+    print(text.upper())
+
+result = shout("hey")
+print(result)
+```
+```out
+HEY
+None
+```
+
+### Default and named arguments
+
+```py
+def order(item, count=1, size="M"):
+    return f"{count} x {item} ({size})"
+
+print(order("tea"))
+print(order("tea", 2))
+print(order("tea", size="L"))
+```
+```out
+1 x tea (M)
+2 x tea (M)
+1 x tea (L)
+```
+
+### Never use a list as a default
+
+Defaults are created once, when the function is defined. A list default is shared by every call.
+
+```py
+def add(item, basket=[]):
+    basket.append(item)
+    return basket
+
+print(add("a"))
+print(add("b"))
+```
+```out
+['a']
+['a', 'b']
+```
+
+Use `None` and make the list inside: `if basket is None: basket = []`.
+
+### Names inside stay inside
+
+Variables you assign in a function are separate from ones outside with the same name.
+
+```py
+x = 1
+def f():
+    x = 2
+    return x
+
+print(f(), x)
+```
+```out
+2 1
+```
+
+? What does `print(print("a"))` show?
+- a
+= a, then None
+- a, then a
+> The inner call prints `a` and returns `None`, which the outer call prints.
+
+! Clamp
+Return `value`, but never lower than `low` or higher than `high`. By default the limits are 0 and 100.
+```start
+def clamp(value):
+    return value
+```
+```test
+clamp(50) => 50
+clamp(-5) => 0
+clamp(200) => 100
+clamp(7, 10, 20) => 10
+clamp(7, high=5) => 5
+```
+```solution
+def clamp(value, low=0, high=100):
+    return max(low, min(value, high))
+```
+
+# intermediate Dictionaries, comprehensions, errors, files and your own classes.
+== tuples-sets Tuples and sets
+A tuple is a fixed group of values. Use it when the positions mean something, like a point or a name and an age.
+
+```py
+point = (3, 7)
+x, y = point
+print(x, y)
+x, y = y, x
+print(x, y)
+```
+```out
+3 7
+7 3
+```
+
+Pulling a tuple apart like this is called unpacking. A star collects whatever is left.
+
+```py
+first, *rest = [1, 2, 3, 4]
+print(first, rest)
+*start, last = "abc"
+print(start, last)
+```
+```out
+1 [2, 3, 4]
+['a', 'b'] c
+```
+
+It’s the comma that makes a tuple, not the brackets: `(5)` is just 5, and `(5,)` is a tuple with one item.
+
+### Sets
+
+A set keeps each value once and doesn’t have positions. Checking whether something is in a set is fast, however big it is.
+
+```py
+seen = {3, 1, 3, 2}
+print(len(seen), 3 in seen)
+a, b = {1, 2, 3}, {2, 3, 4}
+print(a & b, a | b, a - b, a ^ b)
+```
+```out
+3 True
+{2, 3} {1, 2, 3, 4} {1} {1, 4}
+```
+
+The operators are: in both, in either, only in the first, in exactly one.
+
+`{}` makes an empty dictionary. For an empty set write `set()`.
+
+? Which of these can be put in a set?
+- `[1, 2]`
+= `(1, 2)`
+- `{1, 2}`
+> Items in a set can’t be changeable, because the set finds them by their value. Tuples of plain values are fine.
+
+! Unique words
+Return how many different words are in the text, ignoring upper and lower case.
+```start
+def unique_words(text):
+    return 0
+```
+```test
+unique_words("the cat the dog") => 3
+unique_words("A a A") => 1
+unique_words("") => 0
+```
+```solution
+def unique_words(text):
+    return len(set(text.lower().split()))
+```
+
+== dicts Dictionaries
+A dictionary maps keys to values. Looking up a key takes about the same time whether there are ten entries or ten million.
+
+```py
+ages = {"Ada": 36, "Bo": 41}
+ages["Cy"] = 19
+ages["Bo"] += 1
+print(ages["Bo"], len(ages))
+print("Di" in ages)
+```
+```out
+42 3
+False
+```
+
+### Missing keys
+
+Square brackets raise `KeyError` if the key isn’t there. `get` returns `None` or a default instead.
+
+```py
+ages = {"Ada": 36}
+print(ages.get("Bo"))
+print(ages.get("Bo", 0))
+```
+```out
+None
+0
+```
+
+### Going through it
+
+```py
+stock = {"tea": 3, "milk": 0}
+for name, count in stock.items():
+    print(name, count)
+print(list(stock), list(stock.values()))
+```
+```out
+tea 3
+milk 0
+['tea', 'milk'] [3, 0]
+```
+
+A plain loop over a dictionary gives you the keys. They come out in the order they were added.
+
+### Counting and grouping
+
+```py
+from collections import Counter, defaultdict
+
+print(Counter("banana").most_common(2))
+by_len = defaultdict(list)
+for w in ["hi", "yo", "hey"]:
+    by_len[len(w)].append(w)
+print(dict(by_len))
+```
+```out
+[('a', 3), ('n', 2)]
+{2: ['hi', 'yo'], 3: ['hey']}
+```
+
+? What does `{"a": 1, "a": 2}["a"]` give?
+- 1
+= 2
+- An error
+> Keys are unique, so the later value replaces the earlier one.
+
+! Invert
+Swap keys and values. You can assume the values are all different.
+```start
+def invert(d):
+    return {}
+```
+```test
+invert({"a": 1, "b": 2}) => {1: 'a', 2: 'b'}
+invert({}) => {}
+```
+```solution
+def invert(d):
+    return {v: k for k, v in d.items()}
+```
+
+== comprehensions Comprehensions
+A comprehension builds a list in one expression. Read it as “this, for each item, if”.
+
+```py
+nums = [1, 2, 3, 4, 5]
+squares = [n * n for n in nums]
+evens = [n for n in nums if n % 2 == 0]
+print(squares, evens)
+```
+```out
+[1, 4, 9, 16, 25] [2, 4]
+```
+
+An `if` at the end filters. An `if/else` at the front chooses a value.
+
+```py
+nums = [1, 2, 3]
+print(["even" if n % 2 == 0 else "odd" for n in nums])
+```
+```out
+['odd', 'even', 'odd']
+```
+
+### Sets, dictionaries and nesting
+
+```py
+words = ["apple", "bob", "cat"]
+print({w: len(w) for w in words})
+print(sorted({len(w) for w in words}))
+grid = [[1, 2], [3, 4]]
+print([x for row in grid for x in row])
+```
+```out
+{'apple': 5, 'bob': 3, 'cat': 3}
+[3, 5]
+[1, 2, 3, 4]
+```
+
+Nested loops read left to right in the same order you’d write them as normal loops.
+
+### Generators
+
+With round brackets you get a generator: it makes items one at a time instead of building a list. That’s ideal inside `sum`, `any`, `all`, `max`.
+
+```py
+nums = [3, 8, 12]
+print(sum(n for n in nums if n > 5))
+print(any(n > 10 for n in nums), all(n > 5 for n in nums))
+```
+```out
+20
+True False
+```
+
+If you need more than one condition and one loop, a normal loop is usually easier to read.
+
+? What is `[i * 2 for i in range(4) if i]`?
+- `[0, 2, 4, 6]`
+= `[2, 4, 6]`
+- `[2, 4, 6, 8]`
+> `if i` drops 0, because zero counts as false.
+
+! Transpose
+Turn rows into columns: `[[1, 2, 3], [4, 5, 6]]` becomes `[[1, 4], [2, 5], [3, 6]]`.
+```start
+def transpose(m):
+    return []
+```
+```test
+transpose([[1, 2, 3], [4, 5, 6]]) => [[1, 4], [2, 5], [3, 6]]
+transpose([[1]]) => [[1]]
+```
+```solution
+def transpose(m):
+    return [list(col) for col in zip(*m)]
+```
+
+== args Flexible arguments
+`*args` collects extra positional arguments into a tuple. `**kwargs` collects extra named ones into a dictionary.
+
+```py
+def show(*args, **kwargs):
+    print(args, kwargs)
+
+show(1, 2, x=3)
+show()
+```
+```out
+(1, 2) {'x': 3}
+() {}
+```
+
+The same stars work the other way when calling: they spread a list or dictionary out into arguments.
+
+```py
+def area(w, h):
+    return w * h
+
+size = [3, 4]
+print(area(*size))
+print(area(**{"w": 2, "h": 5}))
+print([*size, 9], {**{"a": 1}, "b": 2})
+```
+```out
+12
+10
+[3, 4, 9] {'a': 1, 'b': 2}
+```
+
+### Forcing names
+
+Parameters after a bare `*` must be given by name. Parameters before a `/` can’t be.
+
+```py
+def connect(host, /, *, timeout=5):
+    return f"{host} {timeout}"
+
+print(connect("db", timeout=9))
+```
+```out
+db 9
+```
+
+This makes calls clearer and lets you rename or reorder things later without breaking callers.
+
+### Functions are values
+
+You can store a function, pass it around, and call it later. `lambda` writes a small one in place.
+
+```py
+people = [("Ada", 36), ("Bo", 19)]
+print(sorted(people, key=lambda p: p[1]))
+ops = {"+": lambda a, b: a + b, "max": max}
+print(ops["+"](2, 3), ops["max"](2, 3))
+```
+```out
+[('Bo', 19), ('Ada', 36)]
+5 3
+```
+
+? What does `f(*"ab")` pass to `f`?
+- One argument, "ab"
+= Two arguments, "a" and "b"
+- A list, ["a", "b"]
+> The star spreads any iterable, and a string is a sequence of characters.
+
+! Compose
+Return a function that applies `g` first, then `f`.
+```start
+def compose(f, g):
+    return f
+```
+```test
+compose(str, abs)(-5) => '5'
+compose(len, str)(12345) => 5
+compose(lambda x: x + 1, lambda x: x * 2)(5) => 11
+```
+```solution
+def compose(f, g):
+    return lambda x: f(g(x))
+```
+
+== errors Handling errors
+When something goes wrong, Python raises an exception. If nothing catches it, the program stops and prints a traceback. Read tracebacks from the bottom: the last line says what happened.
+
+```py crash
+def half(n):
+    return n / 0
+
+half(3)
+```
+```err
+ZeroDivisionError: division by zero
+```
+
+### Catching
+
+```py
+def to_int(text):
+    try:
+        return int(text)
+    except ValueError:
+        return None
+
+print(to_int("42"), to_int("abc"))
+```
+```out
+42 None
+```
+
+Catch the specific error you expect. A bare `except:` also hides typos and even Ctrl+C.
+
+### else and finally
+
+`else` runs if nothing went wrong. `finally` always runs, even after a `return`.
+
+```py
+def load(d, key):
+    try:
+        value = d[key]
+    except KeyError as e:
+        print("missing", e)
+    else:
+        print("found", value)
+    finally:
+        print("done")
+
+load({"a": 1}, "a")
+load({}, "b")
+```
+```out
+found 1
+done
+missing 'b'
+done
+```
+
+### Raising your own
+
+```py
+class TooYoung(ValueError):
+    pass
+
+def check(age):
+    if age < 18:
+        raise TooYoung(f"{age} is under 18")
+
+try:
+    check(12)
+except ValueError as e:
+    print(type(e).__name__, e)
+```
+```out
+TooYoung 12 is under 18
+```
+
+`except ValueError` caught it because `TooYoung` is a kind of `ValueError`.
+
+? In what order do these run: `finally`, `else`, `except`, when no error happens?
+- else only
+= else, then finally
+- except, else, finally
+> `except` is skipped when nothing is raised, `else` runs, and `finally` runs last whatever happens.
+
+! Safe divide
+Return `a / b`, or `None` if `b` is zero. Let any other error through.
+```start
+def divide(a, b):
+    return a / b
+```
+```test
+divide(6, 3) => 2.0
+divide(1, 0) => None
+```
+```solution
+def divide(a, b):
+    try:
+        return a / b
+    except ZeroDivisionError:
+        return None
+```
+
+== files Reading and writing files
+`open` gives you a file object. Use it in a `with` block and Python closes the file for you, even if an error happens inside.
+
+```py
+with open("notes.txt", "w") as f:
+    f.write("first\n")
+    f.write("second\n")
+
+with open("notes.txt") as f:
+    print(f.read())
+```
+```out
+first
+second
+
+```
+
+The second argument is the mode: `"r"` read (the default), `"w"` write from scratch, `"a"` add to the end, and a `b` for raw bytes, as in `"rb"`.
+
+`write` doesn’t add a line break. Put `\n` where you want one.
+
+### Line by line
+
+Looping over a file reads one line at a time, so even huge files are fine. Each line keeps its `\n`, so strip it.
+
+```py
+with open("scores.csv", "w") as f:
+    f.write("Ada,90\nBo,75\n")
+
+total = 0
+with open("scores.csv") as f:
+    for line in f:
+        name, score = line.strip().split(",")
+        total += int(score)
+print(total)
+```
+```out
+165
+```
+
+### JSON
+
+```py
+import json
+
+data = {"name": "Ada", "tags": ["x", "y"]}
+text = json.dumps(data)
+print(text)
+print(json.loads(text)["tags"][1])
+```
+```out
+{"name": "Ada", "tags": ["x", "y"]}
+y
+```
+
+### Paths
+
+`pathlib` handles file names on any system.
+
+```py
+from pathlib import Path
+
+p = Path("data") / "log.txt"
+print(p.name, p.suffix, p.stem)
+print(p.exists())
+```
+```out
+log.txt .txt log
+False
+```
+
+? What does opening an existing file with `"w"` do?
+- Adds to the end
+= Empties it
+- Raises an error
+> `"w"` starts from nothing. Use `"a"` to add, or `"x"` to fail if the file already exists.
+
+! Count lines
+Return how many lines of the text aren’t blank. Work on the text, not a file.
+```start
+def count_lines(text):
+    return 0
+```
+```test
+count_lines("a\n\nb\n") => 2
+count_lines("") => 0
+count_lines("  \nx") => 1
+```
+```solution
+def count_lines(text):
+    return sum(1 for line in text.splitlines() if line.strip())
+```
+
+== modules Modules and the standard library
+Any `.py` file is a module. `import` runs it once and gives you access to its names.
+
+```py
+import math
+from random import seed, randint
+import datetime as dt
+
+print(math.sqrt(49), math.pi > 3)
+print(dt.date(2024, 2, 29).weekday())
+```
+```out
+7.0 True
+3
+```
+
+### Running or imported?
+
+Python sets `__name__` to `"__main__"` in the file you start. That lets a file be both a program and a library.
+
+```py
+def main():
+    print("Running directly")
+
+if __name__ == "__main__":
+    main()
+```
+```out
+Running directly
+```
+
+### Worth knowing
+
+- `collections`: `Counter`, `defaultdict`, `deque`, `namedtuple`
+- `itertools`: `combinations`, `permutations`, `product`, `groupby`, `chain`
+- `functools`: `lru_cache`, `partial`, `reduce`
+- `heapq` and `bisect`: priority queues and binary search
+- `re` for patterns in text, `datetime` for dates, `json`, `csv`, `pathlib`
+
+```py
+from collections import deque
+from itertools import combinations
+import heapq
+
+q = deque([1, 2, 3])
+q.appendleft(0)
+print(q.popleft(), q.pop())
+print(list(combinations("abc", 2)))
+h = [5, 1, 4]
+heapq.heapify(h)
+print(heapq.heappop(h), heapq.nsmallest(2, h))
+```
+```out
+0 3
+[('a', 'b'), ('a', 'c'), ('b', 'c')]
+1 [4, 5]
+```
+
+Removing from the front of a list with `pop(0)` moves every other item. `deque.popleft()` doesn’t, so use a deque for queues.
+
+### Other people’s packages
+
+`pip install requests` downloads a package. Keep each project’s packages apart with a virtual environment: `python -m venv .venv`. In this app only the standard library is available.
+
+? Why is `from math import *` discouraged?
+- It’s slower
+= You can’t tell where names came from, and they may replace yours
+- It only imports some names
+> Explicit imports keep it clear what each name is, and avoid surprises such as a module’s `open` replacing the built-in one.
+
+! Most common
+Return the most common letter in a word. If there’s a tie, return the one that comes first in the word.
+```start
+def most_common(word):
+    return ""
+```
+```test
+most_common("banana") => 'a'
+most_common("abab") => 'a'
+most_common("zebra") => 'z'
+```
+```solution
+from collections import Counter
+
+def most_common(word):
+    return Counter(word).most_common(1)[0][0]
+```
+
+== classes Your own classes
+A class describes a kind of object: what it remembers and what it can do.
+
+```py
+class Account:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+
+    def deposit(self, amount):
+        self.balance += amount
+
+a = Account("Ada")
+a.deposit(50)
+print(a.owner, a.balance)
+```
+```out
+Ada 50
+```
+
+`__init__` runs when you create the object. `self` is the object itself: `a.deposit(50)` is the same as `Account.deposit(a, 50)`.
+
+### Class attributes are shared
+
+```py
+class Dog:
+    legs = 4
+    tricks = []
+
+a, b = Dog(), Dog()
+a.tricks.append("sit")
+a.legs = 3
+print(b.tricks, b.legs, Dog.legs)
+```
+```out
+['sit'] 4 4
+```
+
+Changing the shared list affects every dog. Assigning `a.legs` creates a new attribute on `a` alone. Create per-object lists in `__init__`.
+
+### Making objects print and compare nicely
+
+```py
+class Point:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+    def __repr__(self):
+        return f"Point({self.x}, {self.y})"
+
+    def __eq__(self, other):
+        return (self.x, self.y) == (other.x, other.y)
+
+    def __add__(self, other):
+        return Point(self.x + other.x, self.y + other.y)
+
+print(Point(1, 2) + Point(3, 4))
+print(Point(1, 2) == Point(1, 2))
+```
+```out
+Point(4, 6)
+True
+```
+
+### Properties
+
+A property looks like an attribute but runs a method. It lets you check or compute values without changing how the class is used.
+
+```py
+class Circle:
+    def __init__(self, r):
+        self.r = r
+
+    @property
+    def area(self):
+        return 3 * self.r ** 2
+
+print(Circle(2).area)
+```
+```out
+12
+```
+
+? Without `__eq__`, what does `==` compare for your objects?
+- Their attributes
+= Whether they’re the same object
+- Nothing, it’s an error
+> The default is identity, the same as `is`. Two objects with equal attributes are still different objects.
+
+! Stack
+Write a class with `push(x)`, `pop()` and `size()`. `pop` on an empty stack returns `None`.
+```start
+class Stack:
+    def __init__(self):
+        pass
+```
+```test
+s = Stack(); s.push(1); s.push(2);; s.pop() => 2
+s.size() => 1
+s.pop();; s.pop() => None
+```
+```solution
+class Stack:
+    def __init__(self):
+        self.items = []
+
+    def push(self, x):
+        self.items.append(x)
+
+    def pop(self):
+        return self.items.pop() if self.items else None
+
+    def size(self):
+        return len(self.items)
+```
+
+# advanced Generators, decorators, type hints and testing: how experienced people write Python.
+== inheritance Inheritance and dataclasses
+A subclass starts with everything its parent has, and can replace or extend it. `super()` calls the parent’s version.
+
+```py
+class Animal:
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return "..."
+
+class Dog(Animal):
+    def speak(self):
+        return "Woof, said " + self.name
+
+for a in [Animal("Cat"), Dog("Rex")]:
+    print(a.speak())
+print(isinstance(Dog("x"), Animal))
+```
+```out
+...
+Woof, said Rex
+True
+```
+
+### Method resolution order
+
+With more than one parent, Python searches in a fixed order: the class, then parents left to right, and a shared grandparent last. You can print it.
+
+```py
+class A:
+    def hi(self): return "A"
+class B(A):
+    def hi(self): return "B" + super().hi()
+class C(A):
+    def hi(self): return "C" + super().hi()
+class D(B, C):
+    pass
+
+print(D().hi())
+print([c.__name__ for c in D.__mro__])
+```
+```out
+BCA
+['D', 'B', 'C', 'A', 'object']
+```
+
+`super()` in `B` went to `C`, not to `A`. It means “next in the order”, not “my parent”.
+
+### Abstract classes
+
+```py crash
+from abc import ABC, abstractmethod
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self): ...
+
+Shape()
+```
+```err
+TypeError: Can't instantiate abstract class Shape without an implementation for abstract method 'area'
+```
+
+### Dataclasses
+
+For classes that mostly hold data, `@dataclass` writes `__init__`, `__repr__` and `__eq__` for you.
+
+```py
+from dataclasses import dataclass, field
+
+@dataclass(order=True)
+class Card:
+    rank: int
+    suit: str = "S"
+    tags: list = field(default_factory=list)
+
+print(Card(3) == Card(3), Card(2) < Card(3))
+print(Card(5, "H"))
+```
+```out
+True True
+Card(rank=5, suit='H', tags=[])
+```
+
+Add `frozen=True` to make instances unchangeable and usable as dictionary keys.
+
+Prefer composition (an object that holds another) when “is a kind of” isn’t really true. Deep class trees are hard to change.
+
+? What does `super().__init__()` do in a subclass?
+- Creates a second object
+= Runs the next class’s setup on the same object
+- Nothing unless you pass self
+> There’s only ever one object. Forgetting this call is a common reason for missing attributes.
+
+! Shapes
+Write `Rect(w, h)` with an `area()` method, and `Square(side)` that inherits from it without defining `area` again.
+```start
+class Rect:
+    pass
+
+class Square(Rect):
+    pass
+```
+```test
+Rect(2, 3).area() => 6
+Square(4).area() => 16
+isinstance(Square(1), Rect) => True
+```
+```solution
+class Rect:
+    def __init__(self, w, h):
+        self.w, self.h = w, h
+
+    def area(self):
+        return self.w * self.h
+
+class Square(Rect):
+    def __init__(self, side):
+        super().__init__(side, side)
+```
+
+== iterators Iterators and generators
+A `for` loop calls `iter()` on your object once, then `next()` until it raises `StopIteration`. You can do it by hand.
+
+```py
+it = iter([10, 20])
+print(next(it), next(it))
+print(next(it, "empty"))
+```
+```out
+10 20
+empty
+```
+
+### Generators
+
+A function with `yield` is a generator. Calling it runs nothing yet. Each `next` runs up to the following `yield` and pauses there.
+
+```py
+def countdown(n):
+    print("start")
+    while n:
+        yield n
+        n -= 1
+
+c = countdown(3)
+print("made")
+print(next(c))
+print(list(c))
+```
+```out
+made
+start
+3
+[2, 1]
+```
+
+Because items are made on demand, a generator can describe something endless, or a file too big for memory.
+
+```py
+from itertools import islice
+
+def fib():
+    a, b = 0, 1
+    while True:
+        yield a
+        a, b = b, a + b
+
+print(list(islice(fib(), 8)))
+```
+```out
+[0, 1, 1, 2, 3, 5, 8, 13]
+```
+
+### They run once
+
+```py
+g = (n * n for n in range(3))
+print(sum(g), sum(g))
+```
+```out
+5 0
+```
+
+The second `sum` finds nothing left. Make a list if you need to go through it twice.
+
+### yield from
+
+`yield from` passes along everything from another iterable. It makes recursive generators short.
+
+```py
+def flatten(x):
+    for item in x:
+        if isinstance(item, list):
+            yield from flatten(item)
+        else:
+            yield item
+
+print(list(flatten([1, [2, [3]], 4])))
+```
+```out
+[1, 2, 3, 4]
+```
+
+### Your own iterable class
+
+Write `__iter__` as a generator and you’re done.
+
+```py
+class Deck:
+    def __init__(self, cards):
+        self.cards = cards
+
+    def __iter__(self):
+        yield from self.cards
+
+d = Deck("AKQ")
+print(list(d), "K" in d)
+```
+```out
+['A', 'K', 'Q'] True
+```
+
+? When does the code inside a generator function start running?
+- When you call the function
+= At the first `next`, or when a loop starts
+- When the module loads
+> Calling it only creates the generator object. That’s also why errors inside show up later than you’d expect.
+
+! Chunks
+Write a generator that yields lists of up to `n` items.
+```start
+def chunks(items, n):
+    yield items
+```
+```test
+list(chunks([1, 2, 3, 4, 5], 2)) => [[1, 2], [3, 4], [5]]
+list(chunks([], 3)) => []
+```
+```solution
+def chunks(items, n):
+    for i in range(0, len(items), n):
+        yield items[i:i + n]
+```
+
+== decorators Closures and decorators
+A function defined inside another can use the outer function’s variables, even after the outer one has finished. That’s a closure.
+
+```py
+def counter():
+    n = 0
+    def step():
+        nonlocal n
+        n += 1
+        return n
+    return step
+
+a, b = counter(), counter()
+print(a(), a(), b())
+```
+```out
+1 2 1
+```
+
+`nonlocal` says you want to change the outer variable. Reading it doesn’t need that.
+
+### The loop trap
+
+Closures remember the variable, not its value at the time.
+
+```py
+fs = [lambda: i for i in range(3)]
+print([f() for f in fs])
+fs = [lambda i=i: i for i in range(3)]
+print([f() for f in fs])
+```
+```out
+[2, 2, 2]
+[0, 1, 2]
+```
+
+By the time the first three run, `i` is 2. A default argument copies the value when the lambda is made.
+
+### Decorators
+
+A decorator takes a function and returns a replacement. `@log` above a function means `add = log(add)`.
+
+```py
+import functools
+
+def log(fn):
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        result = fn(*args, **kwargs)
+        print(f"{fn.__name__}{args} = {result}")
+        return result
+    return wrapper
+
+@log
+def add(a, b):
+    return a + b
+
+add(2, 3)
+print(add.__name__)
+```
+```out
+add(2, 3) = 5
+add
+```
+
+`functools.wraps` copies the name and docstring, which otherwise would be the wrapper’s.
+
+### With settings
+
+A decorator that takes arguments needs one more layer: a function that returns the decorator.
+
+```py
+def repeat(times):
+    def deco(fn):
+        def wrapper(*args):
+            return [fn(*args) for _ in range(times)]
+        return wrapper
+    return deco
+
+@repeat(3)
+def hi(name):
+    return f"hi {name}"
+
+print(hi("Bo"))
+```
+```out
+['hi Bo', 'hi Bo', 'hi Bo']
+```
+
+### Ready-made ones
+
+`@functools.lru_cache` remembers results. It turns this slow recursion into a fast one.
+
+```py
+from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def fib(n):
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
+
+print(fib(80))
+```
+```out
+23416728348467685
+```
+
+? With `@a` above `@b` above `def f`, which wraps the function first?
+- a
+= b
+> They apply from the bottom up: `f = a(b(f))`.
+
+! Only positive
+Write a decorator that makes a function return `None` instead of a negative number.
+```start
+def no_negative(fn):
+    return fn
+```
+```test
+no_negative(lambda x: x - 5)(3) => None
+no_negative(lambda x: x - 5)(9) => 4
+no_negative(lambda a, b: a * b)(2, 3) => 6
+```
+```solution
+def no_negative(fn):
+    def wrapper(*args, **kwargs):
+        result = fn(*args, **kwargs)
+        return None if result < 0 else result
+    return wrapper
+```
+
+== context Context managers
+`with` guarantees cleanup. The object’s `__enter__` runs at the start and `__exit__` at the end, however the block ends.
+
+```py
+class Tag:
+    def __init__(self, name):
+        self.name = name
+
+    def __enter__(self):
+        print(f"<{self.name}>")
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        print(f"</{self.name}>")
+        return False
+
+with Tag("p"):
+    print("hello")
+```
+```out
+<p>
+hello
+</p>
+```
+
+If the block raised, `__exit__` gets the exception. Returning `True` swallows it, so return `False` unless you really mean to.
+
+### The short way
+
+`contextlib.contextmanager` turns a generator into one. Everything before `yield` is setup, everything after is cleanup.
+
+```py
+from contextlib import contextmanager
+
+@contextmanager
+def setting(d, key, value):
+    old = d[key]
+    d[key] = value
+    try:
+        yield d
+    finally:
+        d[key] = old
+
+conf = {"debug": False}
+with setting(conf, "debug", True):
+    print(conf)
+print(conf)
+```
+```out
+{'debug': True}
+{'debug': False}
+```
+
+The `try/finally` matters. Without it, an error in the block would skip the cleanup.
+
+### Several at once
+
+```py
+import io
+from contextlib import redirect_stdout, suppress
+
+buf = io.StringIO()
+with redirect_stdout(buf), suppress(KeyError):
+    print("captured")
+    {}["x"]
+print(repr(buf.getvalue()))
+```
+```out
+'captured\n'
+```
+
+They’re entered left to right and closed in reverse.
+
+? Which of these is a good fit for a context manager?
+- Sorting a list
+= Taking and releasing a lock
+- Reading a dictionary
+> Anything that comes in pairs, such as open and close, lock and unlock, begin and commit, start and stop.
+
+! Collect the steps
+Write a context manager that appends `"open"` to a list at the start and `"close"` at the end.
+```start
+from contextlib import contextmanager
+
+@contextmanager
+def track(log):
+    yield
+```
+```test
+log = []
+with track(log): log.append("work")
+;; log => ['open', 'work', 'close']
+```
+```solution
+from contextlib import contextmanager
+
+@contextmanager
+def track(log):
+    log.append("open")
+    try:
+        yield
+    finally:
+        log.append("close")
+```
+
+== typing Type hints
+Hints say what types you expect. Python doesn’t enforce them when the program runs. Tools such as mypy, and your editor, check them for you.
+
+```py
+def average(nums: list[float]) -> float:
+    return sum(nums) / len(nums)
+
+print(average([1, 2, 6]))
+print(average.__annotations__["return"])
+```
+```out
+3.0
+<class 'float'>
+```
+
+### Common ones
+
+| Hint | Means |
+| `int`, `str`, `list[int]`, `dict[str, int]` | the obvious |
+| `int \| None` | an int, or nothing |
+| `tuple[int, str]` | exactly one int and one str |
+| `tuple[int, ...]` | any number of ints |
+| `Callable[[int], str]` | a function from int to str |
+| `Iterable[int]` | anything you can loop over |
+
+Accept the most general type you can use (`Iterable`), and return the most specific one you make (`list`).
+
+### Generic functions
+
+A type parameter links the input type to the output type.
+
+```py
+def first[T](items: list[T]) -> T | None:
+    return items[0] if items else None
+
+print(first([3, 4]), first([]))
+```
+```out
+3 None
+```
+
+That bracket syntax needs Python 3.12 or newer. Older code uses `T = TypeVar("T")`.
+
+### Protocols
+
+A protocol describes what an object must be able to do. Classes don’t have to mention it. It’s duck typing that a checker understands.
+
+```py
+from typing import Protocol
+
+class Speaker(Protocol):
+    def speak(self) -> str: ...
+
+class Robot:
+    def speak(self) -> str:
+        return "beep"
+
+def talk(s: Speaker) -> None:
+    print(s.speak())
+
+talk(Robot())
+```
+```out
+beep
+```
+
+? What happens when you run `x: int = "hello"`?
+- TypeError
+= Nothing, `x` is "hello"
+- `x` becomes 0
+> Hints are notes for people and tools. The interpreter ignores them.
+
+! Longest
+Write `longest` with full hints. It takes a list of strings and returns the longest, or `None` if the list is empty.
+```start
+def longest(words):
+    return None
+```
+```test
+longest(["a", "ccc", "bb"]) => 'ccc'
+longest([]) => None
+```
+```solution
+def longest(words: list[str]) -> str | None:
+    return max(words, key=len, default=None)
+```
+
+== testing Testing and debugging
+A test calls your code and checks the answer. `assert` stops the program if its condition is false.
+
+```py
+def slug(title):
+    return "-".join(title.lower().split())
+
+assert slug("Hello World") == "hello-world"
+assert slug("  A  B ") == "a-b"
+print("all good")
+```
+```out
+all good
+```
+
+### unittest
+
+The standard library has a full test framework. `pytest` is the popular alternative: it runs plain functions named `test_...` with plain `assert`.
+
+```py
+import unittest
+
+class TestInt(unittest.TestCase):
+    def test_parse(self):
+        self.assertEqual(int("7"), 7)
+
+    def test_bad(self):
+        with self.assertRaises(ValueError):
+            int("x")
+
+suite = unittest.defaultTestLoader.loadTestsFromTestCase(TestInt)
+result = unittest.TestResult()
+suite.run(result)
+print(result.testsRun, len(result.failures))
+```
+```out
+2 0
+```
+
+### What to test
+
+Test the normal case, then the edges: empty input, one item, duplicates, negative numbers, the largest size. Every bug you fix deserves a test that would have caught it.
+
+### Replacing the outside world
+
+Pass in things like the clock or the network, so a test can supply a fake one.
+
+```py
+def greeting(hour):
+    return "Good morning" if hour < 12 else "Hello"
+
+print(greeting(9), greeting(15))
+```
+```out
+Good morning Hello
+```
+
+That’s easier to test than a function that calls `datetime.now()` itself. When you can’t change the code, `unittest.mock.patch` swaps a name temporarily.
+
+### Finding bugs
+
+Reproduce it, make the example smaller, then look at real values. `print(f"{x=}")` shows a name and its value, and `breakpoint()` opens the debugger on a computer.
+
+```py
+total = 3
+print(f"{total=} {total * 2=}")
+```
+```out
+total=3 total * 2=6
+```
+
+? Why shouldn’t you use `assert` to check user input?
+- It’s slow
+= Running with `python -O` removes every assert
+- It only works with numbers
+> Asserts are for catching your own mistakes. Raise an exception for bad input.
+
+! Find the edge case
+This function should return the middle item of a list, or `None` when it’s empty. Fix it.
+```start
+def middle(items):
+    return items[len(items) // 2]
+```
+```test
+middle([1, 2, 3]) => 2
+middle([]) => None
+middle([7]) => 7
+```
+```solution
+def middle(items):
+    return items[len(items) // 2] if items else None
+```
+
+# expert What happens underneath: memory, concurrency, metaclasses and speed.
+== memory Objects, references and memory
+Every value is an object, and names are references to objects. `is` asks whether two references point to the same object. `==` asks whether the values are equal.
+
+```py
+a = [1, 2]
+b = [1, 2]
+c = a
+print(a == b, a is b, a is c)
+```
+```out
+True False True
+```
+
+### Passing arguments
+
+A function gets a reference to the same object. Changing the object is visible outside. Rebinding the name isn’t.
+
+```py
+def change(items):
+    items.append(9)
+    items = [0]
+
+x = [1]
+change(x)
+print(x)
+```
+```out
+[1, 9]
+```
+
+### Shallow and deep copies
+
+A shallow copy makes a new outer list holding the same inner objects.
+
+```py
+import copy
+
+a = [[1], [2]]
+b = a[:]
+c = copy.deepcopy(a)
+a[0].append(9)
+print(b, c)
+```
+```out
+[[1, 9], [2]] [[1], [2]]
+```
+
+`[[0] * 3] * 2` has the same problem: both rows are one list. Write `[[0] * 3 for _ in range(2)]`.
+
+### When objects go away
+
+CPython counts references. When the count reaches zero, the object is destroyed right away. A separate cycle collector finds groups of objects that only refer to each other.
+
+```py
+import weakref
+
+class Node: pass
+
+n = Node()
+r = weakref.ref(n)
+print(r() is n)
+del n
+print(r())
+```
+```out
+True
+None
+```
+
+A weak reference doesn’t keep its object alive, which makes it useful for caches.
+
+### Small savings
+
+By default each instance keeps its attributes in a dictionary. `__slots__` replaces it with fixed fields: less memory, and no accidental new attributes.
+
+```py crash
+class P:
+    __slots__ = ("x",)
+
+p = P()
+p.x = 1
+p.y = 2
+```
+```err
+AttributeError: 'P' object has no attribute 'y'
+```
+
+CPython also keeps one shared copy of small integers (-5 to 256) and many short strings. That’s an implementation detail, so never compare values with `is`. The exception is `None`: write `x is None`.
+
+? After `t = ([1],)`, what does `t[0] += [2]` do?
+- Works, `t` is `([1, 2],)`
+- Raises, and `t` is unchanged
+= Raises, but `t` is now `([1, 2],)`
+> `+=` first extends the list in place, then tries to store it back in the tuple, which fails. Both things happen.
+
+! Independent grid
+Return a grid of zeros where changing one row doesn’t affect the others.
+```start
+def grid(rows, cols):
+    return [[0] * cols] * rows
+```
+```test
+g = grid(2, 2); g[0][0] = 5;; g => [[5, 0], [0, 0]]
+grid(1, 3) => [[0, 0, 0]]
+```
+```solution
+def grid(rows, cols):
+    return [[0] * cols for _ in range(rows)]
+```
+
+== asyncio Asynchronous code
+`async` code handles many waiting tasks in one thread. While one waits for the network, another runs. It doesn’t make calculations faster.
+
+```py
+import asyncio
+
+async def fetch(name, delay):
+    print("start", name)
+    await asyncio.sleep(delay)
+    print("done", name)
+    return name.upper()
+
+async def main():
+    results = await asyncio.gather(
+        fetch("a", 0.02), fetch("b", 0.01))
+    print(results)
+
+asyncio.run(main())
+```
+```out
+start a
+start b
+done b
+done a
+['A', 'B']
+```
+
+`await` means “pause me here until this is ready, and let others run”. `gather` starts several at once and returns results in the order you listed them.
+
+### The usual mistake
+
+Calling an async function doesn’t run it. It gives you a coroutine, which does nothing until it’s awaited or turned into a task.
+
+```py
+import asyncio
+
+async def work():
+    return 5
+
+async def main():
+    c = work()
+    print(type(c).__name__)
+    print(await c)
+
+asyncio.run(main())
+```
+```out
+coroutine
+5
+```
+
+Also avoid blocking calls such as `time.sleep` or a long calculation inside `async` code. They stop everything else. Hand them to a thread with `asyncio.to_thread`.
+
+### Task groups and timeouts
+
+```py
+import asyncio
+
+async def slow():
+    await asyncio.sleep(1)
+
+async def main():
+    try:
+        async with asyncio.timeout(0.02):
+            await slow()
+    except TimeoutError:
+        print("too slow")
+    async with asyncio.TaskGroup() as tg:
+        t = tg.create_task(asyncio.sleep(0, "ok"))
+    print(t.result())
+
+asyncio.run(main())
+```
+```out
+too slow
+ok
+```
+
+A `TaskGroup` waits for all its tasks. If one fails, it cancels the others, so nothing is left running by accident.
+
+### Limiting how many run
+
+```py
+import asyncio
+
+async def main():
+    limit = asyncio.Semaphore(2)
+    active = peak = 0
+    async def job():
+        nonlocal active, peak
+        async with limit:
+            active += 1
+            peak = max(peak, active)
+            await asyncio.sleep(0)
+            active -= 1
+    await asyncio.gather(*(job() for _ in range(6)))
+    print(peak)
+
+asyncio.run(main())
+```
+```out
+2
+```
+
+? Three calls each wait one second. How long does `gather` take?
+= About one second
+- About three seconds
+> They all wait at the same time. Awaiting them one after another would take three.
+
+! First name back
+Run both coroutines at once and return their results joined with a space.
+```start
+import asyncio
+
+async def both(a, b):
+    return ""
+```
+```test
+asyncio.run(both(asyncio.sleep(0, "x"), asyncio.sleep(0, "y"))) => 'x y'
+```
+```solution
+import asyncio
+
+async def both(a, b):
+    return " ".join(await asyncio.gather(a, b))
+```
+
+== concurrency Threads, processes and the GIL
+Standard CPython has a global interpreter lock (GIL): only one thread runs Python code at a time. So threads help when you’re waiting, not when you’re calculating.
+
+| Work | Use |
+| Waiting on networks or disks | threads or asyncio |
+| Heavy calculation | processes, or a library such as NumPy |
+| Thousands of connections | asyncio |
+
+### Thread pools
+
+```py norun
+from concurrent.futures import ThreadPoolExecutor
+import urllib.request
+
+def size(url):
+    with urllib.request.urlopen(url) as r:
+        return len(r.read())
+
+urls = ["https://example.com", "https://python.org"]
+with ThreadPoolExecutor(max_workers=8) as pool:
+    for url, n in zip(urls, pool.map(size, urls)):
+        print(url, n)
+```
+
+Swap in `ProcessPoolExecutor` and the same shape uses several CPU cores. Arguments and results are then copied between processes, so they must be picklable, and small ones are better.
+
+This example needs a computer: Python inside a web app can’t start threads.
+
+### The GIL doesn’t make your code safe
+
+`count += 1` is several steps: read, add, store. A switch in the middle loses an update. Protect shared changes with a lock.
+
+```py norun
+import threading
+
+lock = threading.Lock()
+count = 0
+
+def work():
+    global count
+    for _ in range(100_000):
+        with lock:
+            count += 1
+```
+
+Even better, don’t share. Give each worker its own data, or pass messages through a `queue.Queue`, which is already thread-safe.
+
+### Deadlock
+
+Two threads each hold a lock the other one needs, and both wait forever. Always take locks in the same order, or use one lock for both things.
+
+### Without the GIL
+
+Since Python 3.13 there’s an optional free-threaded build, and 3.14 supports it officially. Threads there really do run in parallel, single-threaded code is a little slower, and the bugs above become more likely, not less.
+
+? You need to resize 10,000 images. What helps most in standard CPython?
+- asyncio
+= A process pool
+- More threads in pure Python code
+> It’s calculation, so you need more cores. Threads can also work if the image library releases the GIL while it works, as many do.
+
+? What does `queue.Queue` give you that a list doesn’t?
+- Faster access
+= Waiting for items and safe use from several threads
+- Sorting
+> `get()` sleeps until something arrives, which is what a worker needs.
+
+== descriptors Descriptors and metaclasses
+Most of Python’s class features are built from a few hooks. You’ll rarely write these, but they explain how properties, methods and frameworks work.
+
+### Attribute lookup
+
+`obj.x` looks at the class first for a data descriptor, then in the object’s own `__dict__`, then at the class for anything else. If all fail, `__getattr__` is called.
+
+```py
+class Magic:
+    real = 1
+    def __getattr__(self, name):
+        return f"no {name}"
+
+m = Magic()
+print(m.real, m.other)
+```
+```out
+1 no other
+```
+
+### Descriptors
+
+An object with `__get__` or `__set__`, stored on a class, takes over access to that attribute. `property`, methods and `classmethod` all work this way.
+
+```py
+class Positive:
+    def __set_name__(self, owner, name):
+        self.name = "_" + name
+
+    def __get__(self, obj, owner=None):
+        return getattr(obj, self.name)
+
+    def __set__(self, obj, value):
+        if value <= 0:
+            raise ValueError("must be positive")
+        setattr(obj, self.name, value)
+
+class Item:
+    price = Positive()
+
+i = Item()
+i.price = 5
+print(i.price)
+try:
+    i.price = -1
+except ValueError as e:
+    print(e)
+```
+```out
+5
+must be positive
+```
+
+### Classes are objects too
+
+`class` creates an object whose type is `type`. You can call `type` yourself.
+
+```py
+Dog = type("Dog", (), {"speak": lambda self: "Woof"})
+print(Dog().speak(), type(Dog))
+```
+```out
+Woof <class 'type'>
+```
+
+A metaclass is a class whose instances are classes. It can change classes as they’re created. Usually `__init_subclass__` is enough, and much simpler:
+
+```py
+class Plugin:
+    registry = {}
+    def __init_subclass__(cls, name, **kw):
+        super().__init_subclass__(**kw)
+        Plugin.registry[name] = cls
+
+class Csv(Plugin, name="csv"): pass
+class Json(Plugin, name="json"): pass
+print(list(Plugin.registry))
+```
+```out
+['csv', 'json']
+```
+
+### __new__ and __init__
+
+`__new__` creates the object, `__init__` fills it in. You need `__new__` for unchangeable types or to return an existing object.
+
+```py
+class Even(int):
+    def __new__(cls, n):
+        return super().__new__(cls, n - n % 2)
+
+print(Even(7) + 1)
+```
+```out
+7
+```
+
+? Why does `obj.method` know which object it belongs to?
+- The interpreter passes `self` specially
+= Functions are descriptors: `__get__` returns a bound method
+- Methods are stored on every object
+> Looking up a function through an instance calls its `__get__`, which remembers the instance.
+
+! Cached attribute
+Write a descriptor that computes a value once per object and remembers it in the object’s `__dict__`.
+```start
+class cached:
+    def __init__(self, fn):
+        self.fn = fn
+```
+```test
+C = type("C", (), {"n": 0, "v": cached(lambda s: setattr(s, "n", s.n + 1) or s.n)}); c = C();; (c.v, c.v, c.n) => (1, 1, 1)
+```
+```solution
+class cached:
+    def __init__(self, fn):
+        self.fn = fn
+
+    def __set_name__(self, owner, name):
+        self.name = name
+
+    def __get__(self, obj, owner=None):
+        value = obj.__dict__[self.name] = self.fn(obj)
+        return value
+```
+
+== performance Making it fast
+Measure before you change anything. The slow part is rarely where you think.
+
+```py norun
+import cProfile, timeit
+
+print(timeit.timeit("'-'.join(map(str, range(100)))", number=10_000))
+cProfile.run("sorted(range(10**6), key=lambda x: -x)")
+```
+
+### Pick the right structure first
+
+| Operation | list | dict / set |
+| `x in c` | looks at every item | about one step |
+| add at the end | about one step | about one step |
+| add or remove at the front | moves everything | n/a |
+| get by position | one step | n/a |
+
+```py
+def common_slow(a, b):
+    return [x for x in a if x in b]
+
+def common(a, b):
+    b = set(b)
+    return [x for x in a if x in b]
+
+print(common(range(5), [3, 4, 9]))
+```
+```out
+[3, 4]
+```
+
+With 10,000 items each, the first does up to 100 million comparisons and the second about 20,000 steps.
+
+### Let C do the loop
+
+Built-ins such as `sum`, `sorted`, `"".join` and comprehensions run most of their work in C. Building a long string with `+=` can copy it every time, so collect pieces and join them.
+
+```py
+parts = [str(n) for n in range(5)]
+print("".join(parts))
+```
+```out
+01234
+```
+
+Inside a hot loop, avoid repeated work: look a value up once, keep it in a local variable, and move anything constant out of the loop.
+
+### Remember results
+
+`functools.lru_cache` for pure functions, a dictionary for everything else. Give caches a size limit in programs that run for a long time.
+
+### Use less memory
+
+Generators instead of lists for one pass, `__slots__` for millions of small objects, `array` or NumPy for large blocks of numbers.
+
+### When that isn’t enough
+
+NumPy for number arrays, processes for more cores, and Cython, Rust or C for the few functions that matter. CPython 3.13 and newer also have an experimental JIT compiler.
+
+? What’s wrong with `while queue: item = queue.pop(0)` on a long list?
+- Nothing
+= Each `pop(0)` moves every remaining item
+- It skips items
+> That makes the whole loop quadratic. `collections.deque` with `popleft()` fixes it.
+
+! Two that add up
+Return `True` if two different positions in the list add up to `target`. Do it in one pass.
+```start
+def has_pair(nums, target):
+    return False
+```
+```test
+has_pair([1, 4, 6], 10) => True
+has_pair([5], 10) => False
+has_pair([5, 5], 10) => True
+has_pair(list(range(100000)), -1) => False
+```
+```solution
+def has_pair(nums, target):
+    seen = set()
+    for n in nums:
+        if target - n in seen:
+            return True
+        seen.add(n)
+    return False
+```

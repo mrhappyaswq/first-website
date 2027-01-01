@@ -1,0 +1,2880 @@
+# beginner Printing, types, text, decisions, loops, methods, arrays and lists. No experience needed.
+== hello Your first Java program
+Java programs are made of classes. A program starts at a method called `main`.
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello!");
+    }
+}
+```
+```out
+Hello!
+```
+
+- `public class Main` has to be in a file called `Main.java`.
+- `public static void main(String[] args)` is the starting point. You’ll learn what each word means later. For now, copy it as it is.
+- `System.out.println` prints a line. `System.out.print` prints without a line break.
+
+Statements end with a semicolon, and braces group them.
+
+### The short form
+
+Since Java 25, a small program can leave out the class and the long `main` line.
+
+```java
+void main() {
+    System.out.println("Short and sweet");
+}
+```
+```out
+Short and sweet
+```
+
+Most jobs and most interviews still use older versions, so learn the long form too.
+
+Most later examples show only the lines inside `main`. Tap Edit to see the whole program.
+
+### Comments
+
+```java main
+// a comment to the end of the line
+/* a comment that can
+   cover several lines */
+System.out.println(2 + 3);
+```
+```out
+5
+```
+
+? What does `System.out.println("2 + 3");` print?
+- 5
+= 2 + 3
+- "2 + 3"
+> In quotes it’s text, so it’s printed as it is, without the quotes.
+
+! Two lines
+Print `one` and `two` on separate lines.
+```start
+public class Main {
+    public static void main(String[] args) {
+        
+    }
+}
+```
+```expect
+one
+two
+```
+```solution
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("one");
+        System.out.println("two");
+    }
+}
+```
+
+== variables Types and variables
+Every variable has a type, which you write before its name.
+
+```java main
+int age = 30;
+double price = 2.5;
+char grade = 'A';
+boolean ready = true;
+String name = "Ada";
+age = age + 1;
+System.out.println(name + " " + age);
+System.out.println(price + " " + grade + ready);
+```
+```out
+Ada 31
+2.5 Atrue
+```
+
+| Type | Holds |
+| `int` | whole numbers to about 2 billion |
+| `long` | much bigger ones, written `5L` |
+| `double` | decimals |
+| `boolean` | `true` or `false` |
+| `char` | one character, in single quotes |
+| `String` | text, in double quotes |
+
+The ones in small letters are **primitive**: the variable holds the value itself. `String` and everything else with a capital is an **object**: the variable holds a reference to it.
+
+### var
+
+Inside a method, `var` lets the compiler work out the type. It’s still fixed.
+
+```java main
+var count = 5;
+var half = 0.5;
+System.out.println(count * half);
+```
+```out
+2.5
+```
+
+### Arithmetic
+
+Dividing two ints gives an int and drops the fraction. A cast makes one side a `double`.
+
+```java main
+int total = 7, n = 2;
+System.out.println(total / n);
+System.out.println((double) total / n);
+System.out.println(total % n);
+```
+```out
+3
+3.5
+1
+```
+
+An `int` that gets too big wraps around to a negative number, with no error.
+
+```java main
+int big = Integer.MAX_VALUE;
+System.out.println(big + 1);
+System.out.println(big + 1L);
+```
+```out
+-2147483648
+2147483648
+```
+
+### final
+
+`final` means the variable can’t be assigned again.
+
+```java main error
+final int max = 10;
+max = 11;
+```
+
+? What is `"Sum: " + 1 + 2`?
+- Sum: 3
+= Sum: 12
+- An error
+> It goes left to right. Text plus 1 is text, then text plus 2. Write `"Sum: " + (1 + 2)` to add first.
+
+! Average
+Return the average of two whole numbers, keeping the fraction.
+```start
+static double average(int a, int b) {
+    return (a + b) / 2;
+}
+```
+```test
+average(1, 2) => 1.5
+average(4, 6) => 5.0
+```
+```solution
+static double average(int a, int b) {
+    return (a + b) / 2.0;
+}
+```
+
+== strings Text
+```java main
+String s = "Hello, World";
+System.out.println(s.length());
+System.out.println(s.charAt(0));
+System.out.println(s.charAt(s.length() - 1));
+System.out.println(s.substring(7, 9));
+System.out.println(s.indexOf("World"));
+```
+```out
+12
+H
+d
+Wo
+7
+```
+
+Positions start at 0. `substring(start, end)` stops just before `end`. Going out of range throws `StringIndexOutOfBoundsException`.
+
+More you’ll use all the time:
+
+```java main
+String s = "  Tea, Milk  ";
+System.out.println(s.strip().toUpperCase());
+System.out.println(s.contains("Milk"));
+String[] parts = s.strip().split(", ");
+System.out.println(parts[1] + parts.length);
+System.out.println(String.join("-", parts));
+System.out.println("ab".repeat(3));
+```
+```out
+TEA, MILK
+true
+Milk2
+Tea-Milk
+ababab
+```
+
+### Strings never change
+
+Every method returns a new string. If you don’t keep the result, nothing happens.
+
+```java main
+String s = "hi";
+s.toUpperCase();
+System.out.println(s);
+s = s.toUpperCase();
+System.out.println(s);
+```
+```out
+hi
+HI
+```
+
+### Compare with equals
+
+`==` asks whether two variables refer to the same object. `equals` asks whether the text is the same.
+
+```java main
+String a = "java";
+String b = new String("java");
+System.out.println(a == b);
+System.out.println(a.equals(b));
+```
+```out
+false
+true
+```
+
+Sometimes `==` seems to work, because Java reuses identical literals. Don’t rely on it.
+
+### Building text
+
+Joining in a loop with `+=` copies the text every time. Use a `StringBuilder`.
+
+```java main
+StringBuilder sb = new StringBuilder();
+for (int i = 1; i <= 3; i++) {
+    sb.append(i).append(',');
+}
+sb.setLength(sb.length() - 1);
+System.out.println(sb.reverse());
+```
+```out
+3,2,1
+```
+
+### Formatting
+
+```java main
+System.out.println(
+    String.format("%s: %.2f", "Pi", 3.14159));
+System.out.printf("%5d|%-5d|%05d%n", 42, 42, 42);
+```
+```out
+Pi: 3.14
+   42|42   |00042
+```
+
+? `String s = null;` What does `s.length()` do?
+- Returns 0
+= Throws NullPointerException
+- Doesn’t compile
+> There’s no object to ask. `"abc".equals(s)` is safe, because the literal is never null.
+
+! Palindrome
+Return whether a word reads the same both ways.
+```start
+static boolean isPalindrome(String word) {
+    return false;
+}
+```
+```test
+isPalindrome("level") => true
+isPalindrome("java") => false
+isPalindrome("") => true
+```
+```solution
+static boolean isPalindrome(String word) {
+    String back = new StringBuilder(word)
+        .reverse().toString();
+    return word.equals(back);
+}
+```
+
+== conditions Making decisions
+```java main
+int temp = 15;
+if (temp > 25) {
+    System.out.println("Hot");
+} else if (temp > 10) {
+    System.out.println("Mild");
+} else {
+    System.out.println("Cold");
+}
+```
+```out
+Mild
+```
+
+Conditions must be `boolean`. `if (x = 5)` doesn’t compile, which saves you from a classic C mistake.
+
+`&&` means and, `||` means or, `!` means not. They stop as soon as the answer is known, so this is safe: `if (s != null && s.length() > 3)`.
+
+### switch
+
+The modern `switch` uses arrows. It doesn’t run on into the next case, and it can give back a value.
+
+```java main
+int day = 6;
+String kind = switch (day) {
+    case 6, 7 -> "weekend";
+    case 5 -> {
+        String s = "almost";
+        yield s;
+    }
+    default -> "weekday";
+};
+System.out.println(kind);
+```
+```out
+weekend
+```
+
+`yield` gives the value when a case needs a block. The older form uses colons and needs `break`:
+
+```java main
+String size = "M";
+switch (size) {
+    case "S":
+        System.out.println("small");
+        break;
+    case "M":
+        System.out.println("medium");
+    case "L":
+        System.out.println("large");
+}
+```
+```out
+medium
+large
+```
+
+A `break` is missing after “medium”, so it fell through into the next case.
+
+### The short form
+
+```java main
+int n = 1;
+String s = n + (n == 1 ? " item" : " items");
+System.out.println(s);
+```
+```out
+1 item
+```
+
+? Which one is a compile error?
+- `if (x == 5)`
+= `if (x = 5)` with an int `x`
+- `if (flag = true)` with a boolean `flag`
+> The last one does compile: it stores `true` and is always true. Write `if (flag)`.
+
+! Ticket price
+Under 5 is free, under 18 costs 5, from 65 costs 6, and everyone else pays 10.
+```start
+static int price(int age) {
+    return 10;
+}
+```
+```test
+price(3) => 0
+price(17) => 5
+price(18) => 10
+price(65) => 6
+```
+```solution
+static int price(int age) {
+    if (age < 5) return 0;
+    if (age < 18) return 5;
+    if (age >= 65) return 6;
+    return 10;
+}
+```
+
+== loops Loops
+```java main
+for (int i = 0; i < 3; i++) {
+    System.out.print(i + " ");
+}
+int n = 100;
+while (n > 10) {
+    n /= 2;
+}
+System.out.println(n);
+```
+```out
+0 1 2 6
+```
+
+`do { ... } while (test);` checks after each round, so it runs at least once. `break` leaves the loop and `continue` goes to the next round.
+
+### For each
+
+To visit every item, don’t count. Read the colon as “in”.
+
+```java main
+int[] nums = {4, 8, 15};
+int sum = 0;
+for (int x : nums) {
+    sum += x;
+}
+System.out.println(sum);
+```
+```out
+27
+```
+
+`x` is a copy, so assigning to it doesn’t change the array.
+
+### Leaving two loops at once
+
+`break` only leaves the inner loop. A label lets you name the outer one.
+
+```java main
+outer:
+for (int a = 1; a < 10; a++) {
+    for (int b = a; b < 10; b++) {
+        if (a * b == 42) {
+            System.out.println(a + " " + b);
+            break outer;
+        }
+    }
+}
+```
+```out
+6 7
+```
+
+? What does `i` equal after `int i = 5; int j = i++;`?
+- i is 5, j is 6
+= i is 6, j is 5
+- Both are 6
+> `i++` gives the old value, then adds one. `++i` adds first.
+
+! Digit sum
+Add up the digits of a number that isn’t negative.
+```start
+static int digitSum(int n) {
+    return 0;
+}
+```
+```test
+digitSum(1234) => 10
+digitSum(0) => 0
+digitSum(9001) => 10
+```
+```solution
+static int digitSum(int n) {
+    int sum = 0;
+    while (n > 0) {
+        sum += n % 10;
+        n /= 10;
+    }
+    return sum;
+}
+```
+
+== methods Methods
+A method is a named piece of work with typed parameters and a return type. `void` means it returns nothing.
+
+```java
+public class Main {
+    static int square(int n) {
+        return n * n;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(square(7));
+    }
+}
+```
+```out
+49
+```
+
+`static` means the method belongs to the class, so you can call it without creating an object. The order of methods in a class doesn’t matter.
+
+### Overloading
+
+Methods can share a name if their parameters differ.
+
+```java main
+static int area(int side) { return side * side; }
+static int area(int w, int h) { return w * h; }
+---
+System.out.println(area(3) + " " + area(2, 5));
+```
+```out
+9 10
+```
+
+Java has no default arguments. Overloads do that job.
+
+### Arguments are copied
+
+Java always passes a copy of the value. For an object, the value is the reference. So a method can change the object, but can’t make your variable refer to another one.
+
+```java main
+static void change(int n, int[] a) {
+    n = 99;
+    a[0] = 99;
+    a = new int[]{7};
+}
+---
+int x = 1;
+int[] arr = {1, 2};
+change(x, arr);
+System.out.println(x + " " + arr[0]);
+```
+```out
+1 99
+```
+
+### Any number of arguments
+
+```java main
+static int sum(int... nums) {
+    int s = 0;
+    for (int n : nums) s += n;
+    return s;
+}
+---
+System.out.println(sum() + sum(1, 2, 3));
+```
+```out
+6
+```
+
+Inside the method, `nums` is an array.
+
+### Recursion
+
+A method can call itself, as long as there’s a case that stops. Too many levels end in `StackOverflowError`.
+
+```java main
+static long fact(int n) {
+    return n <= 1 ? 1 : n * fact(n - 1);
+}
+---
+System.out.println(fact(20));
+```
+```out
+2432902008176640000
+```
+
+? A method takes a `List<String>` and calls `list.add("x")`. Does the caller see it?
+= Yes, both refer to the same list
+- No, Java passes copies
+> The reference is copied, not the list.
+
+! Greatest common divisor
+Use Euclid’s method: replace `(a, b)` with `(b, a % b)` until `b` is 0.
+```start
+static int gcd(int a, int b) {
+    return 0;
+}
+```
+```test
+gcd(12, 18) => 6
+gcd(7, 5) => 1
+gcd(9, 0) => 9
+```
+```solution
+static int gcd(int a, int b) {
+    return b == 0 ? a : gcd(b, a % b);
+}
+```
+
+== arrays Arrays
+An array holds a fixed number of values of one type.
+
+```java main
+int[] nums = {4, 8, 15, 16};
+nums[1] = 9;
+System.out.println(nums[0] + " " + nums.length);
+System.out.println(nums[nums.length - 1]);
+int[] zeros = new int[3];
+System.out.println(zeros[2]);
+```
+```out
+4 4
+16
+0
+```
+
+Arrays have `length` without brackets, strings have `length()`, and lists have `size()`. Everyone mixes these up at first.
+
+New arrays are filled with zeros, `false` or `null`. A position that doesn’t exist throws `ArrayIndexOutOfBoundsException`.
+
+```java main crash
+int[] a = {1, 2, 3};
+System.out.println(a[3]);
+```
+```err
+ArrayIndexOutOfBoundsException
+```
+
+### The Arrays helpers
+
+Printing an array directly shows something like `[I@1b6d3586`. Use `Arrays.toString`.
+
+```java main
+int[] a = {3, 1, 2};
+Arrays.sort(a);
+System.out.println(Arrays.toString(a));
+int[] b = Arrays.copyOf(a, 5);
+System.out.println(Arrays.toString(b));
+System.out.println(a.equals(a.clone()));
+System.out.println(Arrays.equals(a, a.clone()));
+```
+```out
+[1, 2, 3]
+[1, 2, 3, 0, 0]
+false
+true
+```
+
+### Grids
+
+```java main
+int[][] grid = {{1, 2, 3}, {4, 5, 6}};
+System.out.println(grid[1][2]);
+System.out.println(grid.length);
+System.out.println(grid[0].length);
+```
+```out
+6
+2
+3
+```
+
+A grid is an array of arrays, so rows can have different lengths. Print one with `Arrays.deepToString`.
+
+? After `int[] b = a;`, you change `b[0]`. What happens to `a[0]`?
+- Nothing
+= It changes too
+> Both variables refer to the same array. Use `a.clone()` for a copy.
+
+! Rotate
+Return a new array with every item moved one place to the right, and the last one first.
+```start
+static int[] rotate(int[] a) {
+    return a;
+}
+```
+```test
+Arrays.toString(rotate(new int[]{1, 2, 3})) => [3, 1, 2]
+Arrays.toString(rotate(new int[]{7})) => [7]
+Arrays.toString(rotate(new int[]{})) => []
+```
+```solution
+static int[] rotate(int[] a) {
+    int[] out = new int[a.length];
+    for (int i = 0; i < a.length; i++) {
+        out[(i + 1) % a.length] = a[i];
+    }
+    return out;
+}
+```
+
+== lists Lists
+`ArrayList` is a list that grows. It’s what you’ll use most of the time.
+
+```java main
+List<String> names = new ArrayList<>();
+names.add("Ada");
+names.add("Bo");
+names.add(1, "Cy");
+names.set(0, "Di");
+System.out.println(names);
+System.out.println(names.get(1) + names.size());
+System.out.println(names.indexOf("Bo"));
+```
+```out
+[Di, Cy, Bo]
+Cy3
+2
+```
+
+There are no square brackets for lists: read with `get(i)`, change with `set(i, x)`. A bad position throws `IndexOutOfBoundsException`.
+
+The type in `<>` says what goes in. Primitives aren’t allowed there, so use the matching class: `List<Integer>`, `List<Double>`, `List<Character>`. Java converts between `int` and `Integer` for you, which is called boxing.
+
+### The remove trap
+
+```java main
+List<Integer> n = new ArrayList<>(
+    List.of(10, 20, 30, 1));
+n.remove(1);
+System.out.println(n);
+n.remove(Integer.valueOf(1));
+System.out.println(n);
+```
+```out
+[10, 30, 1]
+[10, 30]
+```
+
+`remove(int)` removes by position. `remove(Object)` removes by value.
+
+### Lists that can’t change
+
+`List.of(...)` makes a fixed list. Adding or setting throws `UnsupportedOperationException`. Wrap it in `new ArrayList<>(...)` to get one you can change.
+
+```java main crash
+List<Integer> fixed = List.of(1, 2);
+fixed.add(3);
+```
+```err
+UnsupportedOperationException
+```
+
+### Removing while looping
+
+Changing a list inside a for-each loop usually throws `ConcurrentModificationException`. Use `removeIf`.
+
+```java main
+List<Integer> n = new ArrayList<>(
+    List.of(1, 2, 3, 4));
+n.removeIf(x -> x % 2 == 0);
+Collections.sort(n, Collections.reverseOrder());
+System.out.println(n);
+```
+```out
+[3, 1]
+```
+
+? How do you get the last item of `list`?
+- `list[-1]`
+- `list.get(list.size())`
+= `list.get(list.size() - 1)`
+> Since Java 21 there’s also `list.getLast()`.
+
+! Without duplicates
+Return the numbers without repeats, in the order they first appear.
+```start
+static List<Integer> unique(List<Integer> nums) {
+    return nums;
+}
+```
+```test
+unique(List.of(3, 1, 3, 2, 1)) => [3, 1, 2]
+unique(List.of()) => []
+```
+```solution
+static List<Integer> unique(List<Integer> nums) {
+    List<Integer> out = new ArrayList<>();
+    for (Integer n : nums) {
+        if (!out.contains(n)) out.add(n);
+    }
+    return out;
+}
+```
+
+# intermediate Classes, interfaces, maps, exceptions, generics, lambdas and streams.
+== classes Classes and objects
+A class describes what its objects remember (fields) and what they can do (methods).
+
+```java main
+static class Account {
+    private final String owner;
+    private int balance;
+
+    Account(String owner) {
+        this.owner = owner;
+    }
+
+    void deposit(int amount) {
+        balance += amount;
+    }
+
+    int getBalance() {
+        return balance;
+    }
+
+    @Override
+    public String toString() {
+        return owner + ": " + balance;
+    }
+}
+---
+Account a = new Account("Ada");
+a.deposit(50);
+System.out.println(a.getBalance());
+System.out.println(a);
+```
+```out
+50
+Ada: 50
+```
+
+In these examples, classes sit inside `Main`, so they’re marked `static`. In their own file you’d leave that word out.
+
+- The method named after the class is the **constructor**. It runs on `new`.
+- `this` is the current object. `this.owner = owner` tells the field from the parameter.
+- `println` calls `toString`. Without your own, you get something like `Account@5e2de80c`.
+
+Fields get a default if you don’t set them: 0, `false` or `null`. Local variables don’t, and using one too early is a compile error.
+
+### Who can see what
+
+| Word | Visible to |
+| `private` | this class only |
+| none | classes in the same package |
+| `protected` | the same package and subclasses |
+| `public` | everyone |
+
+Keep fields private and offer methods. Then the class can check values, and you can change the inside later.
+
+### static
+
+A static field exists once for the whole class. A static method has no `this`.
+
+```java main
+static class Ticket {
+    private static int next = 1;
+    final int number = next++;
+}
+---
+new Ticket();
+new Ticket();
+System.out.println(new Ticket().number);
+```
+```out
+3
+```
+
+? You write a constructor with one parameter. Does `new Thing()` still work?
+- Yes
+= No
+> Java only adds an empty constructor if you don’t write any yourself.
+
+! Counter
+Write a class with `add()` and `value()`. It starts at 0 and never goes above the limit given to the constructor.
+```start
+static class Counter {
+    Counter(int limit) {}
+    void add() {}
+    int value() { return 0; }
+}
+```
+```test
+Counter c = new Counter(2); c.add();; c.value() => 1
+c.add(); c.add();; c.value() => 2
+```
+```solution
+static class Counter {
+    private final int limit;
+    private int n;
+
+    Counter(int limit) { this.limit = limit; }
+
+    void add() {
+        if (n < limit) n++;
+    }
+
+    int value() { return n; }
+}
+```
+
+== inheritance Interfaces and inheritance
+An **interface** lists what something can do. A class that `implements` it has to provide it.
+
+```java main
+interface Shape {
+    double area();
+
+    default String describe() {
+        return "area " + area();
+    }
+}
+record Square(double side) implements Shape {
+    public double area() { return side * side; }
+}
+record Rect(double w, double h) implements Shape {
+    public double area() { return w * h; }
+}
+---
+List<Shape> shapes = List.of(
+    new Square(3), new Rect(2, 5));
+for (Shape s : shapes) {
+    System.out.println(s.describe());
+}
+```
+```out
+area 9.0
+area 10.0
+```
+
+A `default` method comes with a body, so classes don’t have to write it. A class can implement many interfaces.
+
+### Extending a class
+
+A class can extend one other class. It inherits the methods and can override them.
+
+```java main
+static class Animal {
+    String name;
+    Animal(String name) { this.name = name; }
+    String speak() { return "..."; }
+}
+static class Dog extends Animal {
+    Dog(String name) { super(name); }
+    @Override
+    String speak() { return name + ": woof"; }
+}
+---
+Animal a = new Dog("Rex");
+System.out.println(a.speak());
+System.out.println(a instanceof Dog);
+```
+```out
+Rex: woof
+true
+```
+
+The object’s real type decides which method runs, not the type of the variable. That’s polymorphism.
+
+`super(...)` calls the parent’s constructor. Always write `@Override`: if you misspell the method, it becomes an error rather than a new method.
+
+### Fields and static methods don’t work that way
+
+```java main
+static class A {
+    String x = "A";
+    static String s() { return "A"; }
+}
+static class B extends A {
+    String x = "B";
+    static String s() { return "B"; }
+}
+---
+A a = new B();
+System.out.println(a.x + ((B) a).x);
+System.out.println(A.s() + B.s());
+```
+```out
+AB
+AB
+```
+
+Fields are picked by the variable’s type while compiling.
+
+### Abstract classes
+
+An `abstract` class can’t be created directly and may leave methods unfinished. Use one when subclasses share fields or code. Otherwise prefer an interface.
+
+`final` on a class or method prevents extending or overriding it.
+
+? What can an interface not have?
+- Methods with a body
+- Static methods
+= Fields that differ per object
+> Interface fields are always `public static final` constants.
+
+! Animals
+Make each animal return its own sound, and `chorus` join them with spaces.
+```start
+interface Animal {
+    String sound();
+}
+static class Dog implements Animal {
+    public String sound() { return ""; }
+}
+static class Cat implements Animal {
+    public String sound() { return ""; }
+}
+
+static String chorus(List<Animal> all) {
+    return "";
+}
+```
+```test
+chorus(List.of(new Dog(), new Cat())) => Woof Meow
+chorus(List.of(new Cat())) => Meow
+```
+```solution
+interface Animal {
+    String sound();
+}
+static class Dog implements Animal {
+    public String sound() { return "Woof"; }
+}
+static class Cat implements Animal {
+    public String sound() { return "Meow"; }
+}
+
+static String chorus(List<Animal> all) {
+    StringJoiner j = new StringJoiner(" ");
+    for (Animal a : all) j.add(a.sound());
+    return j.toString();
+}
+```
+
+== maps Maps and sets
+A map links keys to values. Looking up a key takes about the same time however big the map is.
+
+```java main
+Map<String, Integer> ages = new HashMap<>();
+ages.put("Ada", 36);
+ages.put("Bo", 41);
+ages.put("Bo", 42);
+System.out.println(ages.get("Bo"));
+System.out.println(ages.get("Cy"));
+System.out.println(ages.getOrDefault("Cy", 0));
+System.out.println(ages.containsKey("Ada"));
+```
+```out
+42
+null
+0
+true
+```
+
+A missing key gives `null`. Storing that in an `int` throws a `NullPointerException`, so use `getOrDefault` or `containsKey`.
+
+### Counting and grouping
+
+```java main
+Map<Character, Integer> count = new TreeMap<>();
+for (char c : "banana".toCharArray()) {
+    count.merge(c, 1, Integer::sum);
+}
+System.out.println(count);
+Map<Integer, List<String>> byLen = new TreeMap<>();
+for (String w : List.of("hi", "yo", "hey")) {
+    byLen.computeIfAbsent(
+        w.length(), k -> new ArrayList<>()).add(w);
+}
+System.out.println(byLen);
+```
+```out
+{a=3, b=1, n=2}
+{2=[hi, yo], 3=[hey]}
+```
+
+### Going through it
+
+```java main
+Map<String, Integer> stock = new LinkedHashMap<>();
+stock.put("tea", 3);
+stock.put("milk", 0);
+for (var e : stock.entrySet()) {
+    System.out.println(
+        e.getKey() + " " + e.getValue());
+}
+```
+```out
+tea 3
+milk 0
+```
+
+### Which one?
+
+| Class | Order of keys |
+| `HashMap`, `HashSet` | none you can rely on |
+| `LinkedHashMap`, `LinkedHashSet` | the order they were added |
+| `TreeMap`, `TreeSet` | sorted |
+
+### Sets
+
+```java main
+Set<Integer> seen = new TreeSet<>();
+System.out.println(seen.add(5));
+System.out.println(seen.add(5));
+seen.addAll(List.of(1, 9));
+seen.retainAll(Set.of(1, 5));
+System.out.println(seen);
+```
+```out
+true
+false
+[1, 5]
+```
+
+`add` tells you whether the value was new, which makes finding duplicates a one-liner.
+
+? What does `map.put(k, v)` return?
+- Nothing
+= The previous value for that key, or null
+- true if it was added
+> Sets return a boolean from `add`. Maps return the old value from `put`.
+
+! First repeated
+Return the first letter that appears for a second time, or `-` if there is none.
+```start
+static char firstRepeat(String s) {
+    return '-';
+}
+```
+```test
+firstRepeat("abcbad") => b
+firstRepeat("abc") => -
+firstRepeat("aa") => a
+```
+```solution
+static char firstRepeat(String s) {
+    Set<Character> seen = new HashSet<>();
+    for (char c : s.toCharArray()) {
+        if (!seen.add(c)) return c;
+    }
+    return '-';
+}
+```
+
+== records-enums Records and enums
+A record is a class for plain data. Java writes the constructor, accessors, `equals`, `hashCode` and `toString`.
+
+```java main
+record Point(int x, int y) {
+    double distance() {
+        return Math.sqrt(x * x + y * y);
+    }
+}
+---
+Point p = new Point(3, 4);
+System.out.println(p);
+System.out.println(p.x() + " " + p.distance());
+System.out.println(p.equals(new Point(3, 4)));
+```
+```out
+Point[x=3, y=4]
+3 5.0
+true
+```
+
+The fields are `final`. Accessors have the plain name: `p.x()`, not `p.getX()`.
+
+To check values, write a compact constructor, which has no parameter list:
+
+```java main
+record Range(int lo, int hi) {
+    Range {
+        if (lo > hi) {
+            throw new IllegalArgumentException(
+                lo + " > " + hi);
+        }
+    }
+}
+---
+try {
+    new Range(5, 2);
+} catch (IllegalArgumentException e) {
+    System.out.println(e.getMessage());
+}
+```
+```out
+5 > 2
+```
+
+Records are shallowly unchangeable. If a component is a list, the list itself can still change, so copy it with `List.copyOf`.
+
+### Enums
+
+An enum is a type with a fixed set of values. They’re real objects and can have fields and methods.
+
+```java main
+enum Coin {
+    PENNY(1), DIME(10), QUARTER(25);
+
+    final int cents;
+    Coin(int cents) { this.cents = cents; }
+}
+---
+Coin c = Coin.valueOf("DIME");
+System.out.println(c.cents + " " + c.ordinal());
+int total = 0;
+for (Coin x : Coin.values()) total += x.cents;
+System.out.println(total);
+System.out.println(c == Coin.DIME);
+```
+```out
+10 1
+36
+true
+```
+
+There’s exactly one object per value, so `==` is right for enums. A `switch` over an enum is checked for missing cases when you use it as an expression.
+
+```java main
+enum Light { RED, GREEN, YELLOW }
+
+static Light next(Light l) {
+    return switch (l) {
+        case RED -> Light.GREEN;
+        case GREEN -> Light.YELLOW;
+        case YELLOW -> Light.RED;
+    };
+}
+---
+System.out.println(next(Light.YELLOW));
+```
+```out
+RED
+```
+
+`EnumMap` and `EnumSet` are fast collections made for enum keys. Don’t store `ordinal()` anywhere: it changes if someone reorders the values.
+
+? Can a record extend another class?
+- Yes
+= No, but it can implement interfaces
+> Every record already extends `java.lang.Record`.
+
+! Money
+Write a record `Money(int dollars, int cents)` with a method `plus` that carries over 100 cents.
+```start
+record Money(int dollars, int cents) {
+    Money plus(Money o) {
+        return this;
+    }
+}
+```
+```test
+new Money(1, 90).plus(new Money(2, 20)) => Money[dollars=4, cents=10]
+new Money(0, 5).plus(new Money(0, 5)) => Money[dollars=0, cents=10]
+```
+```solution
+record Money(int dollars, int cents) {
+    Money plus(Money o) {
+        int c = cents + o.cents;
+        return new Money(
+            dollars + o.dollars + c / 100, c % 100);
+    }
+}
+```
+
+== exceptions Exceptions
+When something goes wrong, Java throws an exception. If nothing catches it, the program stops and prints a stack trace.
+
+```java main
+static int parse(String s) {
+    try {
+        return Integer.parseInt(s);
+    } catch (NumberFormatException e) {
+        System.out.println("not a number");
+        return -1;
+    } finally {
+        System.out.println("done");
+    }
+}
+---
+System.out.println(parse("42"));
+System.out.println(parse("x"));
+```
+```out
+done
+42
+not a number
+done
+-1
+```
+
+`finally` runs whatever happens, even after a `return`.
+
+### Two kinds
+
+- **Checked** exceptions (`IOException`, `InterruptedException`) are problems you should expect. The compiler makes you catch them, or declare `throws` on your method.
+- **Unchecked** ones extend `RuntimeException` (`NullPointerException`, `IllegalArgumentException`). They usually mean a bug.
+
+`Error`s such as `OutOfMemoryError` are for the JVM. Don’t catch them.
+
+### Throwing your own
+
+```java main
+static class NotEnoughMoney extends Exception {
+    final int missing;
+    NotEnoughMoney(int missing) {
+        super("missing " + missing);
+        this.missing = missing;
+    }
+}
+static int pay(int have, int cost)
+        throws NotEnoughMoney {
+    if (have < cost) {
+        throw new NotEnoughMoney(cost - have);
+    }
+    return have - cost;
+}
+---
+try {
+    pay(5, 8);
+} catch (NotEnoughMoney e) {
+    System.out.println(e.getMessage());
+}
+```
+```out
+missing 3
+```
+
+### Closing things
+
+Files, sockets and database connections must be closed. `try` with brackets does it for you, even when something throws.
+
+```java main
+record Door(String name) implements AutoCloseable {
+    public void close() {
+        System.out.println("close " + name);
+    }
+}
+---
+try (Door a = new Door("a");
+     Door b = new Door("b")) {
+    System.out.println("inside");
+}
+```
+```out
+inside
+close b
+close a
+```
+
+They’re closed in reverse order.
+
+### Habits
+
+- Catch the most specific type you can handle, and put it before general ones.
+- Never leave a `catch` empty.
+- When you wrap an exception, pass the original as the cause: `new AppException("loading", e)`.
+- Don’t use exceptions for ordinary decisions.
+
+? Which needs `throws` or a `catch`?
+- `NullPointerException`
+= `IOException`
+- `ArithmeticException`
+> It’s checked. The other two extend `RuntimeException`.
+
+! Safe divide
+Return the result as text, or `n/a` when dividing by zero.
+```start
+static String divide(int a, int b) {
+    return "" + a / b;
+}
+```
+```test
+divide(6, 3) => 2
+divide(1, 0) => n/a
+```
+```solution
+static String divide(int a, int b) {
+    try {
+        return "" + a / b;
+    } catch (ArithmeticException e) {
+        return "n/a";
+    }
+}
+```
+
+== equality equals, hashCode and sorting
+By default, `equals` is the same as `==`: only the very same object is equal. To compare by contents, override `equals`, and always `hashCode` with it.
+
+```java main
+static class Point {
+    final int x, y;
+    Point(int x, int y) { this.x = x; this.y = y; }
+
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof Point p
+            && x == p.x && y == p.y;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(x, y);
+    }
+}
+---
+Set<Point> s = new HashSet<>();
+s.add(new Point(1, 2));
+System.out.println(s.contains(new Point(1, 2)));
+```
+```out
+true
+```
+
+**Equal objects must have equal hash codes.** A `HashSet` looks in the bucket given by `hashCode` and only then calls `equals`. With `equals` alone it would look in the wrong bucket and print `false`.
+
+Records and enums do this for you.
+
+### Don’t change a key
+
+If a field used in `hashCode` changes while the object is in a `HashMap` or `HashSet`, you won’t find it again.
+
+### Natural order: Comparable
+
+```java main
+record Version(int major, int minor)
+        implements Comparable<Version> {
+    public int compareTo(Version o) {
+        return major != o.major
+            ? Integer.compare(major, o.major)
+            : Integer.compare(minor, o.minor);
+    }
+}
+---
+var list = new ArrayList<>(List.of(
+    new Version(2, 0), new Version(1, 9)));
+Collections.sort(list);
+System.out.println(list.get(0));
+```
+```out
+Version[major=1, minor=9]
+```
+
+Return a negative number, zero or a positive one. Don’t write `major - o.major`: it overflows for values far apart.
+
+### Other orders: Comparator
+
+```java main
+record Person(String name, int age) {}
+---
+var p = new ArrayList<>(List.of(
+    new Person("Cy", 30),
+    new Person("Ada", 36),
+    new Person("Bo", 30)));
+p.sort(Comparator.comparingInt(Person::age)
+    .reversed()
+    .thenComparing(Person::name));
+for (var x : p) System.out.print(x.name() + " ");
+System.out.println();
+```
+```out
+Ada Bo Cy 
+```
+
+Sorting objects is stable: equal items keep their order.
+
+? Two objects have the same `hashCode`. Are they equal?
+- Yes, always
+= Not necessarily
+> Only the other direction is guaranteed. Different objects may share a hash, which is a collision.
+
+! Sort words
+Sort by length, then alphabetically.
+```start
+static List<String> sortWords(List<String> w) {
+    return w;
+}
+```
+```test
+sortWords(List.of("pear", "fig", "apple", "kiwi")) => [fig, kiwi, pear, apple]
+sortWords(List.of()) => []
+```
+```solution
+static List<String> sortWords(List<String> w) {
+    var out = new ArrayList<>(w);
+    out.sort(Comparator.comparingInt(String::length)
+        .thenComparing(Comparator.naturalOrder()));
+    return out;
+}
+```
+
+== generics Generics
+Generics let one class or method work with many types, while the compiler still checks them.
+
+```java main
+static class Box<T> {
+    private T value;
+    void put(T v) { value = v; }
+    T get() { return value; }
+}
+static <T> T last(List<T> list) {
+    return list.get(list.size() - 1);
+}
+---
+Box<String> b = new Box<>();
+b.put("hi");
+System.out.println(b.get().length());
+System.out.println(last(List.of(1, 2, 3)) + 1);
+```
+```out
+2
+4
+```
+
+For a method, the type parameter goes before the return type: `static <T> T last(...)`.
+
+### Limits
+
+`<T extends Comparable<T>>` accepts only types that can be compared.
+
+```java main
+static <T extends Comparable<T>> T max(List<T> l) {
+    T best = l.get(0);
+    for (T x : l) {
+        if (x.compareTo(best) > 0) best = x;
+    }
+    return best;
+}
+---
+System.out.println(max(List.of("fig", "pear")));
+```
+```out
+pear
+```
+
+### Wildcards
+
+A `List<Integer>` is **not** a `List<Number>`. Otherwise you could add a `Double` to it. To accept both, use a wildcard.
+
+```java main
+static double sum(List<? extends Number> nums) {
+    double s = 0;
+    for (Number n : nums) s += n.doubleValue();
+    return s;
+}
+static void fill(List<? super Integer> out) {
+    out.add(7);
+}
+---
+System.out.println(sum(List.of(1, 2.5)));
+List<Object> any = new ArrayList<>();
+fill(any);
+System.out.println(any);
+```
+```out
+3.5
+[7]
+```
+
+Remember PECS: producer extends, consumer super. If you read items out, use `extends`. If you put items in, use `super`.
+
+### Erasure
+
+Type parameters only exist while compiling. At run time, `List<String>` and `List<Integer>` are both just `List`.
+
+```java main
+List<String> a = new ArrayList<>();
+List<Integer> b = new ArrayList<>();
+System.out.println(a.getClass() == b.getClass());
+```
+```out
+true
+```
+
+That’s why you can’t write `new T()`, `new T[10]` or `x instanceof List<String>` for an unknown object, or overload `f(List<String>)` with `f(List<Integer>)`.
+
+? Which can hold the result of `new ArrayList<Integer>()`?
+- `List<Number>`
+- `List<Object>`
+= `List<?>`
+> `List<?>` means “a list of something”. You can read `Object`s from it but not add anything.
+
+! Count matches
+Write a generic method that counts how often `x` is in the list. Handle `null`.
+```start
+static int count(List<String> list, String x) {
+    return 0;
+}
+```
+```test
+count(List.of(1, 2, 1), 1) => 2
+count(List.of("a", "b"), "c") => 0
+count(Arrays.asList("a", null), null) => 1
+```
+```solution
+static <T> int count(List<T> list, T x) {
+    int n = 0;
+    for (T item : list) {
+        if (Objects.equals(item, x)) n++;
+    }
+    return n;
+}
+```
+
+== lambdas Lambdas
+A lambda is a short way to write a method and pass it around.
+
+```java main
+Function<Integer, Integer> twice = n -> n * 2;
+BinaryOperator<Integer> add = (a, b) -> a + b;
+System.out.println(twice.apply(21));
+System.out.println(add.apply(2, 3));
+```
+```out
+42
+5
+```
+
+A lambda fits anywhere Java expects an interface with exactly one abstract method: a **functional interface**. You’ll meet these most:
+
+| Interface | Method | Shape |
+| `Function<A, B>` | `apply` | A in, B out |
+| `Predicate<A>` | `test` | A in, boolean out |
+| `Consumer<A>` | `accept` | A in, nothing out |
+| `Supplier<A>` | `get` | nothing in, A out |
+| `UnaryOperator<A>` | `apply` | A in, A out |
+| `Runnable` | `run` | nothing in or out |
+
+### Method references
+
+When a lambda only calls one method, name the method.
+
+```java main
+List<String> w = new ArrayList<>(
+    List.of("pear", "Fig", "apple"));
+w.sort(String::compareToIgnoreCase);
+w.forEach(System.out::println);
+Supplier<List<String>> make = ArrayList::new;
+System.out.println(make.get().size());
+```
+```out
+apple
+Fig
+pear
+0
+```
+
+### Using variables from outside
+
+A lambda can use local variables that never change after being set (“effectively final”).
+
+```java main error
+int count = 0;
+Runnable r = () -> count++;
+r.run();
+```
+
+Use a field, an array or an `AtomicInteger` if you really need to change something, but first ask whether a loop would be clearer.
+
+### Combining
+
+```java main
+Predicate<String> isLong = s -> s.length() > 3;
+Predicate<String> hasA = s -> s.contains("a");
+var both = isLong.and(hasA.negate());
+System.out.println(both.test("berry"));
+Function<Integer, Integer> inc = x -> x + 1;
+Function<Integer, Integer> dbl = x -> x * 2;
+System.out.println(inc.andThen(dbl).apply(5));
+System.out.println(inc.compose(dbl).apply(5));
+```
+```out
+true
+12
+11
+```
+
+? Can you assign a lambda to a variable of type `Object`?
+- Yes
+= No, Java needs a functional interface to know its type
+> `Object o = () -> 5;` doesn’t compile. Cast it to an interface, or declare the variable with one.
+
+! Apply twice
+Return a function that applies `f` two times.
+```start
+static UnaryOperator<Integer> twice(
+        UnaryOperator<Integer> f) {
+    return f;
+}
+```
+```test
+twice(x -> x + 3).apply(10) => 16
+twice(x -> x * x).apply(3) => 81
+```
+```solution
+static UnaryOperator<Integer> twice(
+        UnaryOperator<Integer> f) {
+    return x -> f.apply(f.apply(x));
+}
+```
+
+== streams Streams
+A stream describes work on a sequence of items: where they come from, what to do with each, and what to produce.
+
+```java main
+List<String> names = List.of(
+    "Ada", "Bo", "Charles", "Di");
+List<String> r = names.stream()
+    .filter(n -> n.length() > 2)
+    .map(String::toUpperCase)
+    .sorted(Comparator.reverseOrder())
+    .toList();
+System.out.println(r);
+```
+```out
+[CHARLES, ADA]
+```
+
+`filter`, `map` and `sorted` are intermediate: nothing happens yet. `toList` is terminal: it starts the work. A stream can be used only once.
+
+### Numbers
+
+`IntStream` works on ints without boxing and has `sum`, `average` and `max`.
+
+```java main
+System.out.println(
+    IntStream.rangeClosed(1, 5).sum());
+System.out.println(
+    List.of(3, 8, 5).stream()
+        .mapToInt(Integer::intValue)
+        .max().getAsInt());
+System.out.println(
+    Stream.of(1, 2, 3, 4)
+        .reduce(1, (a, b) -> a * b));
+```
+```out
+15
+8
+24
+```
+
+### Collecting
+
+```java main
+List<String> w = List.of("hi", "yo", "hey", "a");
+Map<Integer, Long> byLen = w.stream().collect(
+    Collectors.groupingBy(
+        String::length, Collectors.counting()));
+System.out.println(byLen.get(2));
+System.out.println(w.stream()
+    .collect(Collectors.joining(", ", "[", "]")));
+```
+```out
+2
+[hi, yo, hey, a]
+```
+
+Also useful: `toMap`, `partitioningBy`, `anyMatch`, `allMatch`, `distinct`, `limit`, `skip` and `flatMap`, which replaces each item with several.
+
+```java main
+var grid = List.of(List.of(1, 2), List.of(3));
+System.out.println(grid.stream()
+    .flatMap(List::stream).toList());
+```
+```out
+[1, 2, 3]
+```
+
+### Lazy
+
+Items go through one at a time, and only as many as needed.
+
+```java main
+int first = Stream.of(1, 2, 3, 4)
+    .peek(n -> System.out.print(n + " "))
+    .filter(n -> n % 2 == 0)
+    .findFirst().orElse(-1);
+System.out.println("-> " + first);
+```
+```out
+1 2 -> 2
+```
+
+### When not to
+
+A plain loop is often clearer when you need the position, several results, or to change something. Don’t modify outside variables from a stream.
+
+? What happens if you call `filter` and `map` but no terminal operation?
+- It runs in the background
+= Nothing at all
+- It throws
+> Intermediate operations only build a description of the work.
+
+! Total length
+Return the combined length of all words that start with the letter.
+```start
+static int total(List<String> words, char c) {
+    return 0;
+}
+```
+```test
+total(List.of("apple", "ant", "bee"), 'a') => 8
+total(List.of("bee"), 'a') => 0
+```
+```solution
+static int total(List<String> words, char c) {
+    return words.stream()
+        .filter(w -> w.charAt(0) == c)
+        .mapToInt(String::length)
+        .sum();
+}
+```
+
+== input Input, files and dates
+`Scanner` reads what the user types.
+
+```java main
+Scanner in = new Scanner(System.in);
+int age = in.nextInt();
+in.nextLine();
+String name = in.nextLine();
+System.out.println(name + " is " + age);
+```
+```in
+36
+Ada Lovelace
+```
+```out
+Ada Lovelace is 36
+```
+
+`nextInt` leaves the line break behind. The extra `nextLine()` skips it. Without that, `name` would be empty.
+
+`hasNext()` and `hasNextInt()` tell you whether there’s more, so you can loop until the input ends.
+
+### A lot of input
+
+`BufferedReader` is much faster, which matters in coding contests.
+
+```java main
+var in = new BufferedReader(
+    new InputStreamReader(System.in));
+int sum = 0;
+String line;
+while ((line = in.readLine()) != null) {
+    for (String p : line.split(" ")) {
+        sum += Integer.parseInt(p);
+    }
+}
+System.out.println(sum);
+```
+```in
+1 2 3
+4 5
+```
+```out
+15
+```
+
+### Files
+
+On a computer, `Files` does most jobs in one line.
+
+```java norun
+Path p = Path.of("notes.txt");
+Files.writeString(p, "tea\nmilk\n");
+List<String> lines = Files.readAllLines(p);
+try (Stream<String> s = Files.lines(p)) {
+    System.out.println(s.count());
+}
+```
+
+Close streams from `Files.lines` with `try (...)`, because they keep the file open.
+
+### Dates
+
+Use `java.time`, not the old `Date` and `Calendar`.
+
+```java main
+LocalDate d = LocalDate.of(2024, 2, 28);
+System.out.println(d.plusDays(2));
+System.out.println(d.getDayOfWeek());
+System.out.println(d.isLeapYear());
+System.out.println(Duration.ofMinutes(135));
+```
+```out
+2024-03-01
+WEDNESDAY
+true
+PT2H15M
+```
+
+These objects never change. `plusDays` returns a new one.
+
+? `in.nextInt()` is followed by `in.nextLine()`, which returns an empty string. Why?
+- The scanner is closed
+= It read the rest of the line with the number
+- The user typed nothing
+> `nextInt` stops right after the number. The line break is still waiting.
+
+! Sum a line
+Return the sum of the whole numbers in a line of text. Skip words that aren’t numbers.
+```start
+static int sumLine(String line) {
+    return 0;
+}
+```
+```test
+sumLine("3 apples and 4 pears") => 7
+sumLine("none") => 0
+sumLine("-2 5") => 3
+```
+```solution
+static int sumLine(String line) {
+    int sum = 0;
+    Scanner in = new Scanner(line);
+    while (in.hasNext()) {
+        if (in.hasNextInt()) sum += in.nextInt();
+        else in.next();
+    }
+    return sum;
+}
+```
+
+# advanced Memory, immutability, pattern matching, collections from the inside, testing.
+== memory References, boxing and garbage collection
+Primitives are stored directly in the variable. Objects live on the heap, and variables hold references to them. Each thread has its own stack for method calls and local variables.
+
+### The Integer trap
+
+```java main
+Integer a = 127, b = 127;
+Integer c = 1000, d = 1000;
+System.out.println(a == b);
+System.out.println(c == d);
+System.out.println(c.equals(d));
+```
+```out
+true
+false
+true
+```
+
+Boxing reuses objects from -128 to 127. Outside that range you get separate objects, and `==` compares references. Always use `equals` for boxed values.
+
+Unboxing `null` throws:
+
+```java main crash
+Integer count = null;
+int n = count;
+```
+```err
+NullPointerException
+```
+
+### Strings are shared
+
+```java main
+String a = "hi";
+String b = "hi";
+String c = new String("hi");
+System.out.println(a == b);
+System.out.println(a == c);
+System.out.println(a == c.intern());
+```
+```out
+true
+false
+true
+```
+
+Identical literals refer to one string in a pool. `new` always creates another object.
+
+### Garbage collection
+
+You never free memory. An object can be collected once nothing reachable refers to it. Groups of objects that only refer to each other are collected too.
+
+Most objects die young, so collectors look at the young ones often and the old ones rarely.
+
+### You can still leak
+
+If something long-lived holds references you’ve forgotten about, the objects stay:
+
+- A `static` map used as a cache that only grows
+- Listeners that are never removed
+- `ThreadLocal` values in a thread pool
+- Inner classes that keep their outer object alive
+
+Limit the size of caches, remove listeners, and make nested classes `static` unless they need the outer object.
+
+Don’t use `finalize` or `Cleaner` for closing files. Use `try (...)`.
+
+? Where does `int[] a = new int[5]` live when it’s a local variable?
+- All on the stack
+= The reference is on the stack, the array on the heap
+- All on the heap
+> The reference disappears when the method returns. The array stays until it’s collected.
+
+! Compare safely
+Return whether two boxed numbers are equal. Either can be `null`.
+```start
+static boolean same(Integer a, Integer b) {
+    return a == b;
+}
+```
+```test
+same(1000, 1000) => true
+same(null, 5) => false
+same(null, null) => true
+same(1, 2) => false
+```
+```solution
+static boolean same(Integer a, Integer b) {
+    return Objects.equals(a, b);
+}
+```
+
+== immutability Immutability
+An object that can’t change is easy to reason about, safe to share between threads, and safe as a map key.
+
+`final` on a variable only stops reassigning it. The object behind it can still change.
+
+```java main
+final List<Integer> list = new ArrayList<>();
+list.add(5);
+System.out.println(list);
+```
+```out
+[5]
+```
+
+### A recipe
+
+1. Make the class `final` (or use a record).
+2. Make all fields `private final`.
+3. No methods that change anything. Return a new object instead.
+4. Copy anything changeable on the way in and on the way out.
+
+```java main
+static final class Team {
+    private final List<String> members;
+
+    Team(List<String> members) {
+        this.members = List.copyOf(members);
+    }
+    List<String> members() { return members; }
+
+    Team with(String name) {
+        var m = new ArrayList<>(members);
+        m.add(name);
+        return new Team(m);
+    }
+}
+---
+var names = new ArrayList<>(List.of("Ada"));
+Team t = new Team(names);
+names.add("sneaky");
+Team u = t.with("Bo");
+System.out.println(t.members() + " " + u.members());
+```
+```out
+[Ada] [Ada, Bo]
+```
+
+Without `copyOf`, “sneaky” would have slipped in.
+
+### View or copy?
+
+```java main
+var src = new ArrayList<>(List.of(1, 2));
+var view = Collections.unmodifiableList(src);
+var copy = List.copyOf(src);
+src.add(3);
+System.out.println(view + " " + copy);
+```
+```out
+[1, 2, 3] [1, 2]
+```
+
+A view can’t be changed through itself, but shows changes to the original.
+
+### Optional
+
+Return `Optional` when a method may have no answer. It makes callers think about it.
+
+```java main
+static Optional<String> find(
+        List<String> l, char c) {
+    return l.stream()
+        .filter(s -> s.charAt(0) == c).findFirst();
+}
+---
+var l = List.of("ant", "bee");
+System.out.println(find(l, 'b').orElse("none"));
+System.out.println(find(l, 'x').orElse("none"));
+System.out.println(find(l, 'a')
+    .map(String::length).orElse(0));
+```
+```out
+bee
+none
+3
+```
+
+Use it for return values, not for fields or parameters. Avoid `get()` without checking first.
+
+? `final int[] a = {1, 2}; a[0] = 9;` What happens?
+- A compile error
+= It works, `a[0]` is 9
+- It throws
+> `final` protects the variable `a`, not the contents of the array.
+
+! Defensive copy
+This class lets callers change its insides. Fix it without changing the method names.
+```start
+static class Scores {
+    private final int[] values;
+    Scores(int[] values) { this.values = values; }
+    int[] values() { return values; }
+}
+```
+```test
+int[] in = {1, 2}; Scores s = new Scores(in); in[0] = 9;; s.values()[0] => 1
+s.values()[1] = 9;; s.values()[1] => 2
+```
+```solution
+static class Scores {
+    private final int[] values;
+    Scores(int[] values) {
+        this.values = values.clone();
+    }
+    int[] values() { return values.clone(); }
+}
+```
+
+== patterns Sealed types and pattern matching
+A `sealed` interface lists every type allowed to implement it. The compiler can then check that you’ve handled them all.
+
+```java main
+sealed interface Shape
+    permits Circle, Square, Rect {}
+record Circle(double r) implements Shape {}
+record Square(double s) implements Shape {}
+record Rect(double w, double h) implements Shape {}
+
+static double area(Shape s) {
+    return switch (s) {
+        case Circle c -> 3 * c.r() * c.r();
+        case Square q -> q.s() * q.s();
+        case Rect(double w, double h) -> w * h;
+    };
+}
+---
+System.out.println(area(new Circle(2)));
+System.out.println(area(new Rect(2, 5)));
+```
+```out
+12.0
+10.0
+```
+
+There’s no `default`. If someone adds a new shape, this `switch` stops compiling until it’s handled. That’s the point.
+
+`case Rect(double w, double h)` takes the record apart. It’s called a record pattern.
+
+### instanceof with a name
+
+```java main
+static String info(Object o) {
+    if (o instanceof String s && !s.isEmpty()) {
+        return "text " + s.charAt(0);
+    }
+    if (!(o instanceof Integer n)) return "other";
+    return "number " + (n + 1);
+}
+---
+System.out.println(info("hey"));
+System.out.println(info(41));
+System.out.println(info(2.5));
+```
+```out
+text h
+number 42
+other
+```
+
+No cast needed. The name is available wherever the test must have been true.
+
+### Conditions in a case
+
+```java main
+static String size(Object o) {
+    return switch (o) {
+        case null -> "nothing";
+        case Integer n when n > 100 -> "big";
+        case Integer n -> "small";
+        case String s -> "text";
+        default -> "?";
+    };
+}
+---
+System.out.println(size(500) + " " + size(5)
+    + " " + size(null));
+```
+```out
+big small nothing
+```
+
+The first match wins, so the more specific case goes first. The compiler rejects cases that can never be reached. Without `case null`, a `null` throws.
+
+Nested patterns work too: `case Line(Point(var x, _), var end)`. The underscore means “don’t care” (Java 22).
+
+? Why leave out `default` in a switch over a sealed type?
+- It’s faster
+= So the compiler tells you when a new type isn’t handled
+- `default` isn’t allowed there
+> With a `default`, a forgotten case would be swallowed silently.
+
+! Evaluate
+Work out the value of an expression made of numbers, sums and products.
+```start
+sealed interface Expr permits Num, Add, Mul {}
+record Num(int v) implements Expr {}
+record Add(Expr l, Expr r) implements Expr {}
+record Mul(Expr l, Expr r) implements Expr {}
+
+static int eval(Expr e) {
+    return 0;
+}
+```
+```test
+eval(new Num(5)) => 5
+eval(new Add(new Num(2), new Mul(new Num(3), new Num(4)))) => 14
+```
+```solution
+sealed interface Expr permits Num, Add, Mul {}
+record Num(int v) implements Expr {}
+record Add(Expr l, Expr r) implements Expr {}
+record Mul(Expr l, Expr r) implements Expr {}
+
+static int eval(Expr e) {
+    return switch (e) {
+        case Num n -> n.v();
+        case Add(Expr l, Expr r) -> eval(l) + eval(r);
+        case Mul(Expr l, Expr r) -> eval(l) * eval(r);
+    };
+}
+```
+
+== collections Collections from the inside
+Interviewers love asking how these work, because the answer explains how fast they are.
+
+### ArrayList
+
+An array that’s replaced by one about 1.5 times bigger when it’s full. Getting by position is one step. Adding at the end is one step on average. Inserting or removing in the middle moves everything after it.
+
+### LinkedList
+
+Each item is a separate node with links both ways. It sounds good for inserting, but finding the place takes as long as going through the list, and nodes are scattered in memory. `ArrayList` nearly always wins. For queues and stacks, use `ArrayDeque`.
+
+```java main
+Deque<Integer> d = new ArrayDeque<>();
+d.push(1);
+d.push(2);
+d.addLast(9);
+System.out.println(d + " " + d.pop()
+    + " " + d.pollLast());
+```
+```out
+[2, 1, 9] 2 9
+```
+
+### HashMap
+
+An array of buckets. `hashCode` picks the bucket, `equals` finds the key inside it. When the map is 75% full, the array doubles and entries are spread again. If one bucket collects many keys, it turns into a balanced tree, so the worst case is log n rather than n.
+
+### TreeMap
+
+A red-black tree, sorted by key. Everything takes log n, and you can ask about neighbours:
+
+```java main
+TreeMap<Integer, String> t = new TreeMap<>(
+    Map.of(10, "a", 20, "b", 30, "c"));
+System.out.println(t.floorKey(25));
+System.out.println(t.ceilingKey(25));
+System.out.println(t.headMap(30));
+System.out.println(t.firstEntry().getValue());
+```
+```out
+20
+30
+{10=a, 20=b}
+a
+```
+
+### PriorityQueue
+
+A binary heap. `peek` is one step, `add` and `poll` take log n. Only the head is in order: printing the queue doesn’t show it sorted.
+
+```java main
+var q = new PriorityQueue<Integer>(
+    Comparator.reverseOrder());
+q.addAll(List.of(3, 9, 4));
+System.out.println(q.poll() + " " + q.poll());
+```
+```out
+9 4
+```
+
+### Fail-fast iterators
+
+If a collection changes while you loop over it, the next step throws `ConcurrentModificationException`. It’s a best effort to catch bugs, not a guarantee. Use the iterator’s own `remove`, or `removeIf`.
+
+? You need to remove from the front often. Which one?
+- ArrayList
+= ArrayDeque
+- HashSet
+> Removing the first item of an `ArrayList` moves all the others.
+
+! Three largest
+Return the `k` largest numbers, largest first, using a `PriorityQueue` that never holds more than `k` items.
+```start
+static List<Integer> largest(
+        List<Integer> nums, int k) {
+    return nums;
+}
+```
+```test
+largest(List.of(5, 1, 9, 7), 2) => [9, 7]
+largest(List.of(3), 2) => [3]
+```
+```solution
+static List<Integer> largest(
+        List<Integer> nums, int k) {
+    var q = new PriorityQueue<Integer>();
+    for (int n : nums) {
+        q.add(n);
+        if (q.size() > k) q.poll();
+    }
+    var out = new ArrayList<Integer>();
+    while (!q.isEmpty()) out.add(0, q.poll());
+    return out;
+}
+```
+
+== testing Testing and building
+Almost every Java project tests with JUnit. A test is a method marked `@Test`.
+
+```java norun
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class CartTest {
+    @Test
+    void totalIncludesTax() {
+        var cart = new Cart();
+        cart.add("tea", 100);
+        assertEquals(120, cart.totalWithTax());
+    }
+
+    @Test
+    void rejectsNegativePrices() {
+        var cart = new Cart();
+        assertThrows(IllegalArgumentException.class,
+            () -> cart.add("tea", -1));
+    }
+}
+```
+
+A good test has three parts: set up, do one thing, check. Its name says what should be true. `@ParameterizedTest` runs one test with many inputs, and `@BeforeEach` prepares things before every test.
+
+### Make code testable
+
+Pass in what you depend on, rather than creating it inside. This is **dependency injection**, and frameworks such as Spring automate it.
+
+```java main
+interface Clock { int hour(); }
+
+static class Greeter {
+    private final Clock clock;
+    Greeter(Clock clock) { this.clock = clock; }
+    String greet() {
+        return clock.hour() < 12
+            ? "Good morning" : "Hello";
+    }
+}
+---
+System.out.println(new Greeter(() -> 9).greet());
+System.out.println(new Greeter(() -> 15).greet());
+```
+```out
+Good morning
+Hello
+```
+
+A test supplies a fake clock. Mockito creates such fakes for bigger interfaces.
+
+### What to test
+
+The normal case and the edges: empty, one, many, `null`, negative, maximum. When you fix a bug, add a test that would have caught it.
+
+### Build tools
+
+Maven (`pom.xml`) and Gradle (`build.gradle`) download libraries, compile, test and package. The result is a `.jar` file, which is a zip of `.class` files.
+
+```java norun
+// Maven:   mvn test        mvn package
+// Gradle:  ./gradlew test  ./gradlew build
+// By hand: javac Main.java && java Main
+```
+
+### Packages
+
+`package com.example.shop;` at the top of a file puts the class in a namespace, and the file goes in the folder `com/example/shop`.
+
+? Why pass the clock in rather than call `LocalTime.now()` in the method?
+- It’s faster
+= A test can choose the time
+- `now()` is deprecated
+> Otherwise the test’s result depends on when you run it.
+
+! Find the edge case
+This should return the longest word, or an empty string if there are none. Fix it.
+```start
+static String longest(List<String> words) {
+    String best = words.get(0);
+    for (String w : words) {
+        if (w.length() >= best.length()) best = w;
+    }
+    return best;
+}
+```
+On a tie, the first one wins.
+```test
+longest(List.of("a", "ccc", "ddd")) => ccc
+longest(List.of()).isEmpty() => true
+```
+```solution
+static String longest(List<String> words) {
+    String best = "";
+    for (String w : words) {
+        if (w.length() > best.length()) best = w;
+    }
+    return best;
+}
+```
+
+# expert Threads, concurrent tools, the JVM and design.
+== threads Threads and locks
+A thread runs code alongside the rest of the program.
+
+```java main
+Thread t = new Thread(() ->
+    System.out.println("in the thread"));
+t.start();
+t.join();
+System.out.println("after");
+```
+```out
+in the thread
+after
+```
+
+`start` begins the thread, and `join` waits for it to finish. Calling `run` directly runs the code in the current thread, which is a favourite trick question.
+
+### Sharing data
+
+`count++` is three steps: read, add, write. Two threads can interleave them and lose updates. `synchronized` lets one thread in at a time.
+
+```java main
+static class Counter {
+    private int n;
+    synchronized void add() { n++; }
+    synchronized int get() { return n; }
+}
+---
+Counter c = new Counter();
+Runnable work = () -> {
+    for (int i = 0; i < 1000; i++) c.add();
+};
+Thread a = new Thread(work), b = new Thread(work);
+a.start();
+b.start();
+a.join();
+b.join();
+System.out.println(c.get());
+```
+```out
+2000
+```
+
+Each object has one lock. A `synchronized` method takes the lock of `this`. A `synchronized (lock) { ... }` block takes the one you name. Reading needs the lock as well, otherwise you may see an old value.
+
+In this app, threads take turns on one core. You can learn all the tools here, but a missing lock won’t show up the way it does on a real machine.
+
+### volatile
+
+`volatile` makes every read see the latest write, and stops reordering around it. It’s right for a simple flag, such as `volatile boolean running`. It doesn’t make `count++` safe.
+
+### Happens-before
+
+Without synchronisation, one thread may never see what another wrote. These create an order you can rely on: unlocking and then locking the same lock, writing and then reading the same `volatile`, `start`, and `join`.
+
+### Deadlock
+
+Two threads each hold a lock the other needs. Always take locks in the same order, hold them briefly, and never call unknown code while holding one.
+
+### wait and notify
+
+`wait()` releases the lock and sleeps until another thread calls `notifyAll()`. Always wait in a loop that checks the condition. In new code, prefer a `BlockingQueue` or the tools in the next lesson.
+
+? What’s the difference between `t.run()` and `t.start()`?
+- None
+= `run()` executes in the current thread, `start()` in a new one
+- `start()` is for daemon threads
+> Calling `start()` twice on one thread throws `IllegalThreadStateException`.
+
+! Safe counter
+Make the class safe to use from several threads.
+```start
+static class Hits {
+    private int n;
+    void hit() { n++; }
+    int total() { return -1; }
+}
+```
+```test
+Hits h = new Hits(); h.hit(); h.hit();; h.total() => 2
+Runnable r = () -> { for (int i = 0; i < 500; i++) h.hit(); }; Thread a = new Thread(r), b = new Thread(r); a.start(); b.start(); a.join(); b.join();; h.total() => 1002
+```
+```solution
+static class Hits {
+    private int n;
+    synchronized void hit() { n++; }
+    synchronized int total() { return n; }
+}
+```
+
+== concurrent Tools for concurrency
+Don’t manage threads by hand. Give tasks to an executor.
+
+```java main
+ExecutorService pool =
+    Executors.newFixedThreadPool(2);
+Future<Integer> f = pool.submit(() -> 6 * 7);
+System.out.println(f.get());
+pool.shutdown();
+```
+```out
+42
+```
+
+`get` waits for the result. If the task threw, you get an `ExecutionException` with the real one as its cause. Forgetting `shutdown` keeps the program alive. Since Java 19 you can use the executor in `try (...)`.
+
+### Virtual threads
+
+Since Java 21, `Executors.newVirtualThreadPerTaskExecutor()` gives every task its own very cheap thread. You can have a million of them. They suit programs that wait a lot: servers, calls to other services. They don’t make calculations faster.
+
+### Atomics
+
+```java main
+AtomicInteger n = new AtomicInteger();
+n.incrementAndGet();
+n.addAndGet(5);
+System.out.println(n.compareAndSet(6, 10));
+System.out.println(n.get());
+```
+```out
+true
+10
+```
+
+They use a processor instruction rather than a lock. `LongAdder` is faster still when many threads count at once.
+
+### Collections for threads
+
+`ConcurrentHashMap` allows many readers and writers at the same time. Use its combined operations, because checking and then putting are two steps.
+
+```java main
+var m = new ConcurrentHashMap<String, Integer>();
+for (String w : "a b a".split(" ")) {
+    m.merge(w, 1, Integer::sum);
+}
+System.out.println(m.get("a"));
+```
+```out
+2
+```
+
+`CopyOnWriteArrayList` suits lists that are read constantly and rarely changed. `BlockingQueue` connects producers and consumers: `take` waits for an item and `put` waits for space.
+
+### CompletableFuture
+
+Chain steps that run when earlier ones finish.
+
+```java main
+var price = CompletableFuture
+    .supplyAsync(() -> 100);
+var rate = CompletableFuture
+    .supplyAsync(() -> 0.5);
+double r = price
+    .thenCombine(rate, (p, x) -> p * x)
+    .thenApply(x -> x + 1)
+    .exceptionally(e -> -1.0)
+    .join();
+System.out.println(r);
+```
+```out
+51.0
+```
+
+### Coordinating
+
+- `CountDownLatch`: wait until n things have happened.
+- `Semaphore`: let at most n in at once.
+- `ReentrantLock`: like `synchronized`, plus `tryLock` with a time limit. Unlock in `finally`.
+
+### Stopping politely
+
+`thread.interrupt()` asks a thread to stop. Blocking methods then throw `InterruptedException`. Either let it out, or restore the flag with `Thread.currentThread().interrupt()`. Never swallow it.
+
+? Two threads run `if (!map.containsKey(k)) map.put(k, v);` on a ConcurrentHashMap. Is it safe?
+- Yes, the map is thread-safe
+= No, another thread can get in between the two calls
+> Use `putIfAbsent` or `computeIfAbsent`, which do it in one step.
+
+! All results
+Run every task in a pool and return the sum of the results.
+```start
+static int sumAll(List<Callable<Integer>> tasks)
+        throws Exception {
+    return 0;
+}
+```
+```test
+sumAll(List.of(() -> 1, () -> 2, () -> 3)) => 6
+sumAll(List.of()) => 0
+```
+```solution
+static int sumAll(List<Callable<Integer>> tasks)
+        throws Exception {
+    var pool = Executors.newFixedThreadPool(2);
+    try {
+        var all = new ArrayList<Future<Integer>>();
+        for (var t : tasks) all.add(pool.submit(t));
+        int sum = 0;
+        for (var f : all) sum += f.get();
+        return sum;
+    } finally {
+        pool.shutdown();
+    }
+}
+```
+
+== jvm Inside the JVM
+`javac` turns source into bytecode (`.class` files). The Java Virtual Machine runs the bytecode on any system.
+
+### Interpreter, then compiler
+
+The JVM starts by interpreting. It counts which methods run often and compiles those to machine code, first quickly, then again with heavy optimisation. That’s why Java programs get faster after a warm-up, and why timing a loop with `System.nanoTime` misleads you. Use JMH for benchmarks.
+
+The compiler bets on what it has seen, for example that only one class implements an interface. If that stops being true, it throws the code away and starts again (deoptimisation).
+
+### Memory areas
+
+| Area | Holds |
+| Heap | all objects, shared by all threads |
+| Stack | one per thread: calls and local variables |
+| Metaspace | class information |
+| Code cache | compiled methods |
+
+`-Xmx2g` sets the largest heap. `StackOverflowError` comes from calls nested too deeply, `OutOfMemoryError` from a full heap.
+
+### Garbage collectors
+
+- **G1**, the default: balances pauses and throughput.
+- **ZGC**: pauses under a millisecond, even with huge heaps.
+- **Parallel**: most work done overall, with longer pauses. Good for batch jobs.
+
+If a program spends its time collecting, first find out what allocates so much. Java Flight Recorder and heap dumps show you.
+
+### Loading classes
+
+A class is loaded when it’s first used: loaded, verified, prepared, initialised. Static fields and blocks run once, in order, and the JVM makes sure only one thread does it.
+
+```java main
+static class Config {
+    static { System.out.println("loading"); }
+    static int size = 5;
+    static final int MAX = 10;
+}
+---
+System.out.println(Config.MAX);
+System.out.println("now");
+System.out.println(Config.size);
+```
+```out
+10
+now
+loading
+5
+```
+
+`MAX` is a compile-time constant, copied into the code that uses it, so reading it doesn’t load the class.
+
+That guarantee gives you a lazy, thread-safe singleton without any locks:
+
+```java main
+static class Registry {
+    private Registry() {}
+    private static class Holder {
+        static final Registry IT = new Registry();
+    }
+    static Registry get() { return Holder.IT; }
+}
+---
+System.out.println(Registry.get() == Registry.get());
+```
+```out
+true
+```
+
+? Why might a benchmark’s first second be much slower than the tenth?
+- The garbage collector starts late
+= The hot code hasn’t been compiled yet
+- The disk is slow
+> Warm up first, or use JMH, which does it for you.
+
+! Initialisation order
+Give `Thing` a static block that appends `S` to the log, an instance block that appends `I`, and a constructor that appends `C`. Before you check, predict the log after creating two objects.
+```start
+static StringBuilder log = new StringBuilder();
+
+static class Thing {
+}
+
+static String make() {
+    new Thing();
+    return log.toString();
+}
+```
+```test
+make() => SIC
+make() => SICIC
+```
+```solution
+static StringBuilder log = new StringBuilder();
+
+static class Thing {
+    static { log.append("S"); }
+    { log.append("I"); }
+    Thing() { log.append("C"); }
+}
+
+static String make() {
+    new Thing();
+    return log.toString();
+}
+```
+
+== design Design
+### Five principles
+
+- **Single responsibility**: a class has one reason to change.
+- **Open/closed**: add behaviour by adding code, not by editing what works.
+- **Liskov substitution**: a subclass must work wherever its parent does.
+- **Interface segregation**: several small interfaces beat one large one.
+- **Dependency inversion**: depend on interfaces, not on concrete classes.
+
+The initials spell SOLID. In interviews, give an example rather than the definition.
+
+The usual example of a Liskov violation is `Square extends Rectangle`. Setting the width of a square also changes its height, so code that works for rectangles breaks.
+
+### Composition over inheritance
+
+Inheritance ties you to the parent’s inner workings. Holding an object and passing calls on is more flexible.
+
+```java main
+static class CountingList<T> {
+    private final List<T> inner = new ArrayList<>();
+    private int added;
+
+    void add(T x) { added++; inner.add(x); }
+    void addAll(List<T> xs) {
+        for (T x : xs) add(x);
+    }
+    int added() { return added; }
+}
+---
+var c = new CountingList<Integer>();
+c.addAll(List.of(1, 2, 3));
+System.out.println(c.added());
+```
+```out
+3
+```
+
+Extending `ArrayList` instead would work only if you knew whether its `addAll` calls `add`. (For `HashSet` it does, and then everything is counted twice.)
+
+### Patterns you’ll meet
+
+**Strategy**: pass in the part that varies. In modern Java it’s often just a lambda.
+
+```java main
+static int total(List<Integer> prices,
+                 UnaryOperator<Integer> discount) {
+    int sum = 0;
+    for (int p : prices) sum += discount.apply(p);
+    return sum;
+}
+---
+var p = List.of(100, 200);
+System.out.println(total(p, x -> x));
+System.out.println(total(p, x -> x * 9 / 10));
+```
+```out
+300
+270
+```
+
+**Builder**: for objects with many optional settings.
+
+```java main
+record Pizza(int size, boolean cheese,
+             List<String> toppings) {
+    static Builder size(int cm) {
+        var b = new Builder();
+        b.size = cm;
+        return b;
+    }
+    static class Builder {
+        int size;
+        boolean cheese;
+        List<String> toppings = new ArrayList<>();
+        Builder cheese() {
+            cheese = true;
+            return this;
+        }
+        Builder add(String t) {
+            toppings.add(t);
+            return this;
+        }
+        Pizza build() {
+            return new Pizza(size, cheese,
+                List.copyOf(toppings));
+        }
+    }
+}
+---
+System.out.println(Pizza.size(30)
+    .cheese().add("olives").build());
+```
+```out
+Pizza[size=30, cheese=true, toppings=[olives]]
+```
+
+**Observer**: others register to be told about changes. **Factory**: a method decides which class to create. **Decorator**: wrap an object to add behaviour, as `BufferedReader` does.
+
+### Static factories
+
+`List.of`, `Integer.valueOf` and `Optional.empty` have names, can return a cached object, and can return any subtype. Constructors can’t do any of that.
+
+? Why is `Stack extends Vector` considered a mistake in the JDK?
+- It’s slow
+= It inherits methods that let you insert in the middle of a stack
+- Vector is final
+> A stack isn’t a kind of vector. Use `ArrayDeque`.
+
+! Chain of discounts
+Combine a list of price changes into one, applied in order.
+```start
+static UnaryOperator<Integer> chain(
+        List<UnaryOperator<Integer>> steps) {
+    return x -> x;
+}
+```
+```test
+chain(List.of(x -> x - 10, x -> x / 2)).apply(100) => 45
+chain(List.of()).apply(7) => 7
+```
+```solution
+static UnaryOperator<Integer> chain(
+        List<UnaryOperator<Integer>> steps) {
+    return x -> {
+        int v = x;
+        for (var s : steps) v = s.apply(v);
+        return v;
+    };
+}
+```

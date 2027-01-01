@@ -1,0 +1,2776 @@
+# beginner Printing, types, text, decisions, loops, functions and vectors. No experience needed.
+== hello Your first C++ program
+C++ programs are compiled: a compiler turns your text into machine code, then the machine code runs. Every program starts at a function called `main`.
+
+```cpp
+#include <iostream>
+
+int main() {
+    std::cout << "Hello!\n";
+}
+```
+```out
+Hello!
+```
+
+- `#include <iostream>` brings in the input and output tools.
+- `std::cout` is the screen. `<<` sends something to it.
+- `\n` is a line break. It isn’t added for you.
+- `std::` means “from the standard library”. It keeps library names apart from yours.
+
+You can chain `<<` to print several things.
+
+```cpp main
+std::cout << "2 + 3 = " << 2 + 3 << "\n";
+```
+```out
+2 + 3 = 5
+```
+
+Most later examples show only the lines that go inside `main`. Tap Edit to see the whole program.
+
+### About using namespace std
+
+You’ll see programs start with `using namespace std;`, which lets you drop the `std::`. It’s fine for quick exercises. In bigger programs it causes name clashes, so most teams avoid it, and never put it in a header.
+
+### Comments
+
+`//` starts a comment that runs to the end of the line. `/* ... */` can cover several lines.
+
+? What’s missing in `std::cout << "Hi"`?
+- Brackets
+= A semicolon
+- A return value
+> Every statement ends with a semicolon. Without it the program doesn’t compile.
+
+! Two lines
+Print `one` and `two` on separate lines.
+```start
+#include <iostream>
+
+int main() {
+    
+}
+```
+```expect
+one
+two
+```
+```solution
+#include <iostream>
+
+int main() {
+    std::cout << "one\ntwo\n";
+}
+```
+
+== variables Types and variables
+Every variable has a type, which is fixed when you create it.
+
+```cpp main
+int age = 30;
+double price = 2.5;
+char grade = 'A';
+bool ready = true;
+age = age + 1;
+std::cout << age << " " << price << " "
+          << grade << " " << ready << "\n";
+```
+```out
+31 2.5 A 1
+```
+
+A `bool` prints as 1 or 0. Send `std::boolalpha` to the stream first to get `true` and `false`.
+
+### Braces are safer
+
+You can also set a value with braces. They refuse conversions that would lose information.
+
+```cpp main error
+int x{3.7};
+```
+```err
+error: type 'double' cannot be narrowed to 'int' in initializer list
+```
+
+`int x = 3.7;` compiles and silently stores 3.
+
+### auto
+
+`auto` lets the compiler work out the type from the value. The type is still fixed.
+
+```cpp main
+auto count = 5;
+auto half = 0.5;
+std::cout << count * half << "\n";
+```
+```out
+2.5
+```
+
+### const
+
+Mark everything that doesn’t change as `const`. The compiler then stops accidental changes.
+
+```cpp main error
+const int max = 10;
+max = 11;
+```
+```err
+error: cannot assign to variable 'max' with const-qualified type 'const int'
+```
+
+### Arithmetic
+
+Dividing two ints gives an int, and drops the fraction. Make one side a `double` to keep it.
+
+```cpp main
+int total = 7, n = 2;
+std::cout << total / n << " "
+          << static_cast<double>(total) / n
+          << " " << total % n << "\n";
+```
+```out
+3 3.5 1
+```
+
+Always give local variables a value. An `int` you don’t set holds junk, and reading it is a bug.
+
+? What does `auto x = 5 / 2;` make?
+- A double, 2.5
+= An int, 2
+- An int, 3
+> `auto` copies the type of the expression, and int divided by int is an int.
+
+! Average
+Return the average of two whole numbers, keeping the fraction.
+```start
+double average(int a, int b) {
+    return (a + b) / 2;
+}
+```
+```test
+average(1, 2) => 1.5
+average(4, 6) => 5
+```
+```solution
+double average(int a, int b) {
+    return (a + b) / 2.0;
+}
+```
+
+== strings Text and input
+`std::string` holds text and grows when it needs to.
+
+```cpp main
+std::string name = "Ada";
+name += " Lovelace";
+std::cout << name << " " << name.size() << "\n";
+std::cout << name[0] << name.back() << "\n";
+```
+```out
+Ada Lovelace 12
+Ae
+```
+
+Positions start at 0. `name[i]` doesn’t check the position. `name.at(i)` does, and throws an error if it’s too big.
+
+### Useful members
+
+```cpp main
+std::string s = "hello world";
+std::cout << s.substr(6, 3) << "\n";
+std::cout << s.find("world") << "\n";
+bool none = s.find("x") == std::string::npos;
+std::cout << none << "\n";
+s.replace(0, 5, "goodbye");
+std::cout << s << "\n";
+```
+```out
+wor
+6
+1
+goodbye world
+```
+
+`substr` takes a start and a length, not a start and an end.
+
+`==` and `<` compare the text, unlike in C.
+
+### Numbers and text
+
+```cpp main
+int n = std::stoi("42") + 1;
+std::string t = std::to_string(n) + "!";
+std::cout << t << "\n";
+```
+```out
+43!
+```
+
+`"4" + 2` is a classic mistake. `"4"` in quotes is a C-style array, not a `std::string`, so this moves a pointer instead of joining.
+
+### Reading input
+
+`std::cin >>` reads one word or number and skips spaces. `std::getline` reads a whole line.
+
+```cpp main
+int age;
+std::string name;
+std::cin >> age;
+std::cin.ignore();
+std::getline(std::cin, name);
+std::cout << name << " is " << age << "\n";
+```
+```in
+36
+Ada Lovelace
+```
+```out
+Ada Lovelace is 36
+```
+
+`ignore()` skips the line break left behind by `>>`. Without it, `getline` would read an empty line.
+
+? What does `s.substr(2, 3)` return?
+- Characters 2 to 3
+= Three characters, starting at position 2
+- The first three characters
+> The second number is a length. In Python and Java it would be an end position.
+
+! Initials
+Return the first letter of each name, such as `AL`.
+```start
+std::string initials(std::string first,
+                     std::string last) {
+    return "";
+}
+```
+```test
+initials("Ada", "Lovelace") => AL
+initials("Bo", "Li") => BL
+```
+```solution
+std::string initials(std::string first,
+                     std::string last) {
+    return std::string{first[0], last[0]};
+}
+```
+
+== conditions Making decisions
+```cpp main
+int temp = 15;
+if (temp > 25) {
+    std::cout << "Hot\n";
+} else if (temp > 10) {
+    std::cout << "Mild\n";
+} else {
+    std::cout << "Cold\n";
+}
+```
+```out
+Mild
+```
+
+`&&` means and, `||` means or, `!` means not. They stop as soon as the answer is known, so `n != 0 && 10 / n > 2` is safe when `n` is 0.
+
+`=` stores and `==` compares. Mixing them up is a classic bug.
+
+Don’t chain comparisons: `1 < x < 3` compares `true` or `false` with 3. Write `1 < x && x < 3`.
+
+### A variable just for the test
+
+```cpp main
+std::string s = "key=value";
+if (auto pos = s.find('='); pos != s.npos) {
+    std::cout << s.substr(0, pos) << "\n";
+}
+```
+```out
+key
+```
+
+`pos` exists only inside the `if` and its `else`.
+
+### switch and the short form
+
+```cpp main
+int day = 7;
+switch (day) {
+    case 6:
+    case 7:
+        std::cout << "Weekend\n";
+        break;
+    default:
+        std::cout << "Weekday\n";
+}
+int n = 1;
+std::cout << n << (n == 1 ? " item" : " items")
+          << "\n";
+```
+```out
+Weekend
+1 item
+```
+
+Without `break`, a case runs on into the next one. If you want that, write `[[fallthrough]];` so readers know it’s deliberate. `switch` only works on whole numbers, characters and enums.
+
+? Which prints when `x` is 0: `if (x = 0) A; else B;`
+- A
+= B
+> `x = 0` stores 0 and gives 0, which counts as false. Compilers warn about this, so read the warnings.
+
+! Ticket price
+Under 5 is free, under 18 costs 5, from 65 costs 6, and everyone else pays 10.
+```start
+int price(int age) {
+    return 10;
+}
+```
+```test
+price(3) => 0
+price(17) => 5
+price(18) => 10
+price(65) => 6
+```
+```solution
+int price(int age) {
+    if (age < 5) return 0;
+    if (age < 18) return 5;
+    if (age >= 65) return 6;
+    return 10;
+}
+```
+
+== loops Loops
+```cpp main
+for (int i = 0; i < 3; i++) {
+    std::cout << i << " ";
+}
+int n = 100;
+while (n > 10) {
+    n /= 2;
+}
+std::cout << n << "\n";
+```
+```out
+0 1 2 6
+```
+
+`do { ... } while (test);` checks after each round, so it always runs at least once. `break` leaves the loop, `continue` goes to the next round.
+
+### Range-based for
+
+To visit every item, don’t count. Ask for the items.
+
+```cpp main
+std::string word = "abc";
+for (char c : word) {
+    std::cout << c << "-";
+}
+for (char& c : word) {
+    c = std::toupper(c);
+}
+std::cout << word << "\n";
+```
+```out
+a-b-c-ABC
+```
+
+`char c` is a copy. `char& c` is the real item, so changes stick. Use `const auto&` when items are big and you only read them.
+
+### The unsigned trap
+
+Sizes are unsigned, which means never negative. On an empty container, `size() - 1` isn’t -1. It’s a huge number.
+
+```cpp main
+std::string s;
+std::cout << (s.size() - 1 > 1000) << "\n";
+for (int i = 0; i < std::ssize(s) - 1; i++) {
+    std::cout << "never\n";
+}
+```
+```out
+1
+```
+
+`std::ssize` gives a signed size, which makes this kind of loop safe.
+
+? How often does `for (int i = 1; i <= 10; i += 3)` run?
+- 3 times
+= 4 times
+- 10 times
+> `i` is 1, 4, 7 and 10. All four pass the test.
+
+! Count vowels
+Return how many of `a e i o u` are in the word.
+```start
+int vowels(const std::string& word) {
+    return 0;
+}
+```
+```test
+vowels("education") => 5
+vowels("rhythm") => 0
+vowels("") => 0
+```
+```solution
+int vowels(const std::string& word) {
+    int n = 0;
+    for (char c : word) {
+        if (std::string("aeiou").find(c)
+            != std::string::npos) n++;
+    }
+    return n;
+}
+```
+
+== vectors Vectors
+`std::vector` is a list that grows. It’s the container to reach for first.
+
+```cpp main
+std::vector<int> v = {4, 8, 15};
+v.push_back(16);
+v[1] = 9;
+std::cout << v[0] << " " << v.back() << " "
+          << v.size() << "\n";
+for (int x : v) std::cout << x << " ";
+std::cout << "\n";
+```
+```out
+4 16 4
+4 9 15 16 
+```
+
+### Getting an item by position
+
+| Write | If the position doesn’t exist |
+| `v[i]` | undefined behaviour, no check |
+| `v.at(i)` | throws `std::out_of_range` |
+| `v.front()`, `v.back()` | undefined if the vector is empty |
+
+```cpp main crash
+std::vector<int> v = {1, 2, 3};
+std::cout << v.at(5) << "\n";
+```
+```err
+std::out_of_range
+```
+
+There are no negative positions. The last item is `v.back()` or `v[v.size() - 1]`.
+
+### Adding and removing
+
+```cpp main
+std::vector<int> v = {1, 2, 3, 4};
+v.pop_back();
+v.erase(v.begin());
+v.insert(v.begin() + 1, 9);
+for (int x : v) std::cout << x << " ";
+std::cout << v.empty() << "\n";
+```
+```out
+2 9 3 0
+```
+
+`erase` and `insert` take an iterator, a kind of pointer into the container. `v.begin() + 1` is the second item. Changing the middle moves everything after it.
+
+### Sizes and braces
+
+```cpp main
+std::vector<int> a(3, 7);
+std::vector<int> b{3, 7};
+std::cout << a.size() << " " << b.size() << "\n";
+```
+```out
+3 2
+```
+
+Round brackets: three items, each 7. Braces: a list of the two items 3 and 7.
+
+A grid is a vector of vectors: `std::vector<std::vector<int>> g(rows, std::vector<int>(cols));`
+
+? What does `v.push_back(x)` do that `v[v.size()] = x` doesn’t?
+- Nothing
+= It makes room and increases the size
+- It checks for duplicates
+> Writing one past the end is undefined behaviour. The vector doesn’t grow by itself.
+
+! Running total
+Return a vector where each item is the sum of everything up to that position.
+```start
+std::vector<int> running(std::vector<int> v) {
+    return v;
+}
+```
+```test
+running({1, 2, 3}).back() => 6
+running({5, -5, 2})[1] => 0
+running({}).size() => 0
+```
+```solution
+std::vector<int> running(std::vector<int> v) {
+    for (std::size_t i = 1; i < v.size(); i++) {
+        v[i] += v[i - 1];
+    }
+    return v;
+}
+```
+
+== functions Functions and references
+```cpp
+#include <iostream>
+
+int square(int n) {
+    return n * n;
+}
+
+int main() {
+    std::cout << square(7) << "\n";
+}
+```
+```out
+49
+```
+
+A function has to be declared before it’s used. Put `int square(int n);` at the top if you want to define it later.
+
+### Copies and references
+
+Normally a function gets its own copy. Add `&` and the parameter becomes another name for the caller’s variable.
+
+```cpp main
+void copy(int n) { n = 0; }
+void real(int& n) { n = 0; }
+---
+int a = 5, b = 5;
+copy(a);
+real(b);
+std::cout << a << " " << b << "\n";
+```
+```out
+5 0
+```
+
+How to choose:
+
+- Small things such as `int` and `double`: pass by value.
+- Bigger things you only read: `const std::string&`. No copy, and no changes allowed.
+- Things you want to change: `std::string&`.
+
+### Overloads and defaults
+
+Several functions can share a name if their parameters differ. The compiler picks the best match.
+
+```cpp main
+int area(int side) { return side * side; }
+int area(int w, int h) { return w * h; }
+std::string line(int n, char c = '-') {
+    return std::string(n, c);
+}
+---
+std::cout << area(3) << " " << area(2, 5) << "\n";
+std::cout << line(4) << line(2, '*') << "\n";
+```
+```out
+9 10
+----**
+```
+
+### A reference is an alias
+
+```cpp main
+int x = 1;
+int& r = x;
+r = 5;
+int y = 9;
+r = y;
+std::cout << x << "\n";
+```
+```out
+9
+```
+
+A reference has to refer to something from the start and can’t be pointed elsewhere. `r = y` copies 9 into `x`.
+
+Never return a reference to a local variable. It’s gone when the function ends.
+
+? Which parameter is best for a big vector you only read?
+- `std::vector<int> v`
+- `std::vector<int>& v`
+= `const std::vector<int>& v`
+> By value copies every item. A plain reference allows changes and refuses temporary values.
+
+! Swap if needed
+Make sure `a` is not larger than `b`, swapping the caller’s variables if it is.
+```start
+void order(int a, int b) {
+}
+```
+```test
+int x = 9, y = 4; order(x, y);; x => 4
+y => 9
+order(x, y);; x => 4
+```
+```solution
+void order(int& a, int& b) {
+    if (a > b) std::swap(a, b);
+}
+```
+
+# intermediate Your own types, the standard containers, algorithms and automatic cleanup.
+== classes Classes
+A class groups data with the functions that work on it. `private` parts can only be used inside the class.
+
+```cpp main
+class Account {
+public:
+    Account(std::string owner, int balance = 0)
+        : owner_(std::move(owner)),
+          balance_(balance) {}
+
+    void deposit(int amount) {
+        balance_ += amount;
+    }
+    int balance() const { return balance_; }
+
+private:
+    std::string owner_;
+    int balance_;
+};
+---
+Account a("Ada");
+a.deposit(50);
+std::cout << a.balance() << "\n";
+```
+```out
+50
+```
+
+- The function named after the class is the **constructor**. It runs when an object is made.
+- `: owner_(...), balance_(...)` is the initialiser list. It sets members directly instead of creating them empty and assigning later.
+- `const` after a member function promises not to change the object. Without it you can’t call the function on a `const` object.
+
+`struct` is the same as `class`, except that everything is public unless you say otherwise. Use it for plain data.
+
+```cpp main
+struct Point {
+    int x = 0;
+    int y = 0;
+};
+---
+Point p{3, 4};
+Point q{.y = 7};
+std::cout << p.x + p.y << " " << q.x << q.y
+          << "\n";
+```
+```out
+7 07
+```
+
+### Members are set in the order they’re declared
+
+Not in the order of the initialiser list. This matters when one depends on another, and compilers warn about it.
+
+### explicit
+
+A constructor with one parameter also works as a conversion. Mark it `explicit` to prevent surprises.
+
+```cpp main error
+struct Meters {
+    explicit Meters(double v) : value(v) {}
+    double value;
+};
+---
+Meters m = 5.0;
+```
+```err
+error: no viable conversion from 'double' to 'Meters'
+```
+
+### static
+
+A `static` member belongs to the class, not to each object.
+
+```cpp main
+struct Item {
+    static inline int made = 0;
+    Item() { made++; }
+};
+---
+Item a, b;
+std::cout << Item::made << "\n";
+```
+```out
+2
+```
+
+? A `const Account& a` is passed in. Which call compiles?
+- `a.deposit(5)`
+= `a.balance()`
+- Both
+> Only member functions marked `const` can be called on a const object.
+
+! Counter
+Write a class with `add()`, which adds one, and `value()`. It should start at 0 and stop at a limit given when it’s created.
+```start
+class Counter {
+public:
+    Counter(int limit) {}
+    void add() {}
+    int value() const { return 0; }
+};
+```
+```test
+Counter c(2); c.add();; c.value() => 1
+c.add(); c.add();; c.value() => 2
+```
+```solution
+class Counter {
+public:
+    explicit Counter(int limit) : limit_(limit) {}
+    void add() { if (n_ < limit_) n_++; }
+    int value() const { return n_; }
+
+private:
+    int limit_;
+    int n_ = 0;
+};
+```
+
+== containers Maps, sets and pairs
+`std::map` links keys to values and keeps the keys sorted. `std::unordered_map` doesn’t sort, but is usually faster.
+
+```cpp main
+std::map<std::string, int> ages;
+ages["Bo"] = 41;
+ages["Ada"] = 36;
+ages["Bo"]++;
+for (const auto& [name, age] : ages) {
+    std::cout << name << " " << age << "\n";
+}
+```
+```out
+Ada 36
+Bo 42
+```
+
+`auto& [name, age]` splits each pair into two names.
+
+### Reading can insert
+
+`ages["Cy"]` creates the entry with the value 0 if it isn’t there. To look without changing anything, use `contains`, `find` or `at`.
+
+```cpp main
+std::map<std::string, int> m;
+std::cout << m.contains("x") << m.size();
+m["x"];
+std::cout << m.contains("x") << m.size() << "\n";
+if (auto it = m.find("x"); it != m.end()) {
+    std::cout << it->second << "\n";
+}
+```
+```out
+0011
+0
+```
+
+`at` throws `std::out_of_range` for a missing key. `operator[]` can’t be used on a `const` map, because it may insert.
+
+That habit makes counting short:
+
+```cpp main
+std::map<char, int> count;
+for (char c : std::string("banana")) count[c]++;
+std::cout << count['a'] << count['b'] << "\n";
+```
+```out
+31
+```
+
+### Sets
+
+```cpp main
+std::set<int> s = {5, 1, 5, 3};
+std::cout << s.size() << " " << *s.begin()
+          << " " << s.contains(3) << "\n";
+auto [it, added] = s.insert(3);
+std::cout << added << "\n";
+```
+```out
+3 1 1
+0
+```
+
+### Which one?
+
+| Container | Good for |
+| `vector` | almost everything |
+| `unordered_map`, `unordered_set` | fast lookup by key |
+| `map`, `set` | keys in order, ranges of keys |
+| `deque` | adding and removing at both ends |
+| `priority_queue` | always taking the largest next |
+| `array` | a fixed number of items |
+
+```cpp main
+std::priority_queue<int> q;
+for (int x : {3, 9, 4}) q.push(x);
+std::cout << q.top();
+q.pop();
+std::cout << q.top() << "\n";
+```
+```out
+94
+```
+
+? What does `m["new"]` do on a `std::map<std::string, int>` without that key?
+- Throws
+= Adds it with the value 0 and returns it
+- Returns 0 without changing the map
+> That’s handy for counting and a trap when you only meant to look.
+
+! Most frequent
+Return the number that appears most often. If several tie, return the smallest.
+```start
+int mode(const std::vector<int>& v) {
+    return 0;
+}
+```
+```test
+mode({1, 2, 2, 3}) => 2
+mode({5, 4, 5, 4}) => 4
+mode({7}) => 7
+```
+```solution
+int mode(const std::vector<int>& v) {
+    std::map<int, int> count;
+    for (int x : v) count[x]++;
+    int best = 0, most = 0;
+    for (auto [x, n] : count) {
+        if (n > most) best = x, most = n;
+    }
+    return best;
+}
+```
+
+== lambdas Lambdas
+A lambda is a small function written where you need it.
+
+```cpp main
+auto twice = [](int n) { return n * 2; };
+std::cout << twice(21) << "\n";
+```
+```out
+42
+```
+
+### Capturing
+
+The square brackets say which outside variables it can use, and how.
+
+```cpp main
+int step = 2, total = 0;
+auto add = [step, &total](int n) {
+    total += n * step;
+};
+step = 100;
+add(5);
+std::cout << total << "\n";
+```
+```out
+10
+```
+
+| Capture | Meaning |
+| `[x]` | a copy, made now |
+| `[&x]` | a reference to the original |
+| `[=]`, `[&]` | everything it uses, by copy or by reference |
+| `[this]` | the members of the current object |
+| `[p = std::move(x)]` | a new variable with this value |
+
+`step` was copied when the lambda was made, so changing it later had no effect.
+
+If the lambda outlives the function, don’t capture by reference. The variables will be gone.
+
+Copies are read-only inside, unless you add `mutable`:
+
+```cpp main
+auto next = [n = 0]() mutable { return ++n; };
+next();
+next();
+std::cout << next() << "\n";
+```
+```out
+3
+```
+
+### Storing and passing them
+
+Every lambda has its own unnamed type. Use `auto` or a template to keep it, or `std::function` when you need one type that can hold different ones.
+
+```cpp main
+int apply(int x, std::function<int(int)> f) {
+    return f(x);
+}
+---
+int base = 10;
+std::cout << apply(5, [=](int x) {
+    return x + base;
+}) << "\n";
+```
+```out
+15
+```
+
+`std::function` costs a little: an indirect call and sometimes an allocation.
+
+? What prints? `int x = 1; auto f = [x] { return x; }; x = 2; std::cout << f();`
+= 1
+- 2
+> `[x]` copied the value when the lambda was created. `[&x]` would give 2.
+
+! Make an adder
+Return a lambda that adds `n` to its argument.
+```start
+std::function<int(int)> adder(int n) {
+    return [](int x) { return x; };
+}
+```
+```test
+adder(5)(10) => 15
+adder(-1)(1) => 0
+```
+```solution
+std::function<int(int)> adder(int n) {
+    return [n](int x) { return x + n; };
+}
+```
+
+== algorithms Algorithms
+The standard library has over a hundred ready-made loops. They’re tested, fast, and say what they do.
+
+```cpp main
+std::vector<int> v = {5, 2, 8, 1};
+std::ranges::sort(v);
+for (int x : v) std::cout << x << " ";
+std::ranges::sort(v, std::greater{});
+std::cout << v[0] << "\n";
+```
+```out
+1 2 5 8 8
+```
+
+Older code passes a pair of iterators instead: `std::sort(v.begin(), v.end())`. Both are everywhere, so learn to read both.
+
+### Sorting by something
+
+```cpp main
+struct Person { std::string name; int age; };
+---
+std::vector<Person> p = {{"Ada", 36}, {"Bo", 19}};
+std::ranges::sort(p, {}, &Person::age);
+std::cout << p[0].name << "\n";
+std::sort(p.begin(), p.end(),
+    [](const Person& a, const Person& b) {
+        return a.age > b.age;
+    });
+std::cout << p[0].name << "\n";
+```
+```out
+Bo
+Ada
+```
+
+A comparison must answer “does `a` come strictly before `b`?”. Never use `<=` or `>=`: that breaks the rules of sorting and is undefined behaviour.
+
+### Finding and counting
+
+```cpp main
+std::vector<int> v = {3, 8, 12, 5};
+auto it = std::ranges::find(v, 12);
+if (it != v.end()) {
+    std::cout << it - v.begin() << "\n";
+}
+std::cout << std::ranges::count_if(v,
+    [](int x) { return x > 4; }) << "\n";
+std::cout << std::ranges::max(v) << "\n";
+```
+```out
+2
+3
+12
+```
+
+“Not found” is the end iterator. Check before you use `*it`.
+
+### Adding up
+
+```cpp main
+std::vector<double> v = {0.5, 0.5, 1};
+std::cout << std::accumulate(
+    v.begin(), v.end(), 0) << " ";
+std::cout << std::accumulate(
+    v.begin(), v.end(), 0.0) << "\n";
+```
+```out
+1 2
+```
+
+The type of the starting value decides the type of the sum. With `0`, each step is cut to an int.
+
+### Removing
+
+`std::erase_if(v, test)` removes every item that matches. Before C++20 you’d write the “erase-remove idiom”: `v.erase(std::remove_if(v.begin(), v.end(), test), v.end())`.
+
+? `std::find` didn’t find the value. What does it return?
+- `-1`
+- `nullptr`
+= The end iterator you passed
+> Going through `*it` in that case is undefined behaviour.
+
+! Top three
+Return the three largest numbers, largest first. If there are fewer, return them all.
+```start
+std::vector<int> top3(std::vector<int> v) {
+    return v;
+}
+```
+```test
+top3({4, 9, 1, 7})[0] => 9
+top3({4, 9, 1, 7})[2] => 4
+top3({4, 9, 1, 7}).size() => 3
+top3({1}).size() => 1
+```
+```solution
+std::vector<int> top3(std::vector<int> v) {
+    std::ranges::sort(v, std::greater{});
+    if (v.size() > 3) v.resize(3);
+    return v;
+}
+```
+
+== raii Lifetime and destructors
+A local object is destroyed when its block ends. Its **destructor** runs at that moment, always.
+
+```cpp main
+struct Log {
+    std::string name;
+    Log(std::string n) : name(n) {
+        std::cout << "+" << name << " ";
+    }
+    ~Log() { std::cout << "-" << name << " "; }
+};
+---
+Log a("a");
+{
+    Log b("b");
+    Log c("c");
+}
+std::cout << "end ";
+```
+```out
++a +b +c -c -b end -a 
+```
+
+Objects go away in the reverse order of creation.
+
+### Resources that clean up after themselves
+
+Put the clean-up in a destructor and nobody can forget it. This works for early returns and exceptions too. The habit is called RAII, and it’s the most important idea in C++.
+
+```cpp main
+class Flag {
+public:
+    explicit Flag(bool& f) : f_(f) { f_ = true; }
+    ~Flag() { f_ = false; }
+    Flag(const Flag&) = delete;
+    Flag& operator=(const Flag&) = delete;
+private:
+    bool& f_;
+};
+
+void work(bool& busy, bool fail) {
+    Flag f(busy);
+    if (fail) throw std::runtime_error("no");
+}
+---
+bool busy = false;
+try {
+    work(busy, true);
+} catch (const std::exception& e) {
+    std::cout << e.what() << " " << busy << "\n";
+}
+```
+```out
+no 0
+```
+
+`= delete` forbids copying. A copy would run the clean-up twice.
+
+You rarely have to write one yourself. `std::vector`, `std::string`, `std::ofstream`, `std::unique_ptr` and `std::lock_guard` all work this way.
+
+### new and delete
+
+`new` creates an object that lives until you `delete` it. Everything can go wrong there: forgetting, deleting twice, using it afterwards. In modern C++ you’ll hardly ever write either. The next lesson shows what to use instead.
+
+```cpp main noisy
+int* p = new int(5);
+std::cout << *p << "\n";
+```
+```out
+5
+```
+```err
+memory check: 1 block (4 bytes) never freed
+```
+
+? In which order are locals `a`, `b`, `c` destroyed?
+- a, b, c
+= c, b, a
+- It isn’t defined
+> Last in, first out. Later objects may depend on earlier ones, so they have to go first.
+
+! On exit
+Write a class that stores a function and calls it when the object is destroyed.
+```start
+class OnExit {
+public:
+    OnExit(std::function<void()> f) {}
+};
+```
+```test
+int n = 0;
+{ OnExit e([&] { n += 5; }); n = 1; }
+;; n => 6
+```
+```solution
+class OnExit {
+public:
+    OnExit(std::function<void()> f)
+        : f_(std::move(f)) {}
+    ~OnExit() { f_(); }
+    OnExit(const OnExit&) = delete;
+    OnExit& operator=(const OnExit&) = delete;
+
+private:
+    std::function<void()> f_;
+};
+```
+
+== smart-pointers Smart pointers
+A smart pointer owns an object and deletes it at the right time.
+
+### unique_ptr: one owner
+
+```cpp main
+struct Node {
+    int value;
+    ~Node() { std::cout << "bye\n"; }
+};
+---
+auto p = std::make_unique<Node>(5);
+std::cout << p->value << "\n";
+auto q = std::move(p);
+std::cout << (p == nullptr) << "\n";
+```
+```out
+5
+1
+bye
+```
+
+You can’t copy it, because there can only be one owner. You can move it, which hands over ownership and leaves the old one empty. It’s as small and fast as a plain pointer.
+
+### shared_ptr: several owners
+
+```cpp main
+auto a = std::make_shared<int>(7);
+{
+    auto b = a;
+    std::cout << a.use_count() << "\n";
+}
+std::cout << a.use_count() << "\n";
+```
+```out
+2
+1
+```
+
+It counts its owners and deletes the object when the last one goes. Counting costs time and memory, so use `unique_ptr` unless ownership is truly shared.
+
+### weak_ptr: no ownership
+
+Two objects that own each other through `shared_ptr` never go away. Break the circle by making one side weak.
+
+```cpp main
+std::weak_ptr<int> w;
+{
+    auto p = std::make_shared<int>(3);
+    w = p;
+    if (auto s = w.lock()) std::cout << *s;
+}
+std::cout << w.expired() << "\n";
+```
+```out
+31
+```
+
+`lock()` gives you a `shared_ptr`, or an empty one if the object is gone.
+
+### Plain pointers still have a job
+
+`T*` or `T&` as a parameter means “I’ll use this, I don’t own it”. Don’t pass smart pointers around unless the function takes part in ownership.
+
+```cpp main
+int value_or(const int* p, int other) {
+    return p ? *p : other;
+}
+---
+auto p = std::make_unique<int>(4);
+std::cout << value_or(p.get(), 0)
+          << value_or(nullptr, 9) << "\n";
+```
+```out
+49
+```
+
+? A function takes `std::unique_ptr<T>` by value. What does that say?
+- It only reads the object
+= It takes ownership
+- It makes a copy of the object
+> The caller has to write `std::move(p)`, which makes the handover visible.
+
+! Linked nodes
+Return the sum of the values in a list of nodes that own each other.
+```start
+struct Node {
+    int val;
+    std::unique_ptr<Node> next;
+};
+
+int sum(const Node* n) {
+    return 0;
+}
+```
+```test
+auto b = std::make_unique<Node>(2, nullptr); auto a = std::make_unique<Node>(5, std::move(b));; sum(a.get()) => 7
+sum(nullptr) => 0
+```
+```solution
+struct Node {
+    int val;
+    std::unique_ptr<Node> next;
+};
+
+int sum(const Node* n) {
+    int total = 0;
+    for (; n; n = n->next.get()) total += n->val;
+    return total;
+}
+```
+
+== operators Operators for your types
+You can say what `+`, `==`, `<<` and friends mean for your own types.
+
+```cpp main
+struct Vec {
+    int x = 0, y = 0;
+    Vec& operator+=(const Vec& o) {
+        x += o.x;
+        y += o.y;
+        return *this;
+    }
+    bool operator==(const Vec&) const = default;
+};
+Vec operator+(Vec a, const Vec& b) {
+    return a += b;
+}
+std::ostream& operator<<(std::ostream& os,
+                         const Vec& v) {
+    return os << "(" << v.x << ", " << v.y << ")";
+}
+---
+Vec a{1, 2}, b{3, 4};
+std::cout << a + b << "\n";
+std::cout << (a == Vec{1, 2}) << "\n";
+```
+```out
+(4, 6)
+1
+```
+
+- `+=` changes the object and returns it, so it’s a member.
+- `+` takes its left side by value (a copy), changes that and returns it.
+- `<<` can’t be a member, because the left side is the stream. It returns the stream so calls can be chained.
+
+### One line for all comparisons
+
+`= default` compares the members in order. The “spaceship” operator `<=>` gives you `<`, `<=`, `>` and `>=` at once.
+
+```cpp main
+struct Version {
+    int major, minor;
+    auto operator<=>(const Version&)
+        const = default;
+};
+---
+Version a{1, 9}, b{2, 0};
+std::cout << (a < b) << (a >= b) << (a != b)
+          << "\n";
+```
+```out
+101
+```
+
+With that, `std::map<Version, ...>` and `std::ranges::sort` work too.
+
+### Indexing and calling
+
+```cpp main
+class Grid {
+public:
+    Grid(int w, int h) : w_(w), cells_(w * h) {}
+    int& operator[](int x, int y) {
+        return cells_[y * w_ + x];
+    }
+private:
+    int w_;
+    std::vector<int> cells_;
+};
+---
+Grid g(3, 2);
+g[2, 1] = 8;
+std::cout << g[2, 1] + 1 << "\n";
+```
+```out
+9
+```
+
+More than one index in `[]` needs C++23. Before that, people used `operator()`.
+
+Only overload an operator when its meaning is obvious.
+
+? Why does `operator+=` return `*this` by reference?
+- To save memory
+= So that `a += b += c` and `(a += b).x` work on the real object
+- It has to, by law of the language
+> It matches what the built-in types do, which is the best rule for every operator.
+
+! Money
+Add `+` and `==` for amounts of money. 90 cents plus 20 cents is 1 dollar 10.
+```start
+struct Money {
+    int dollars, cents;
+};
+```
+```test
+(Money{1, 90} + Money{2, 20}).dollars => 4
+(Money{1, 90} + Money{2, 20}).cents => 10
+Money{1, 5} == Money{1, 5} => true
+```
+```solution
+struct Money {
+    int dollars, cents;
+    bool operator==(const Money&) const = default;
+};
+Money operator+(Money a, Money b) {
+    int c = a.cents + b.cents;
+    return {a.dollars + b.dollars + c / 100,
+            c % 100};
+}
+```
+
+== errors Errors: exceptions, optional, expected
+### Exceptions
+
+`throw` abandons the current function and every caller, until a matching `catch`. Destructors run on the way.
+
+```cpp main
+int parse_age(const std::string& s) {
+    int n = std::stoi(s);
+    if (n < 0) {
+        throw std::invalid_argument("negative");
+    }
+    return n;
+}
+---
+for (std::string s : {"42", "-1", "abc"}) {
+    try {
+        std::cout << parse_age(s) << "\n";
+    } catch (const std::invalid_argument& e) {
+        std::cout << "bad: " << e.what() << "\n";
+    }
+}
+```
+```out
+42
+bad: negative
+bad: stoi: no conversion
+```
+
+Throw by value and catch by `const` reference. Order matters: put specific types before general ones, because the first match wins.
+
+An exception nobody catches ends the program.
+
+```cpp main crash
+throw std::runtime_error("oops");
+```
+```err
+terminate called after throwing an instance of 'std::runtime_error'
+```
+
+### noexcept
+
+`noexcept` promises that a function never throws. If it does anyway, the program ends. Destructors are `noexcept` already, and move operations should be.
+
+### optional: maybe a value
+
+When “nothing” is a normal answer, an exception is too much. Return a `std::optional`.
+
+```cpp main
+std::optional<int> index_of(
+        const std::string& s, char c) {
+    auto pos = s.find(c);
+    if (pos == s.npos) return std::nullopt;
+    return static_cast<int>(pos);
+}
+---
+if (auto i = index_of("hello", 'l')) {
+    std::cout << *i << "\n";
+}
+std::cout << index_of("hi", 'z').value_or(-1)
+          << "\n";
+```
+```out
+2
+-1
+```
+
+### expected: a value or a reason
+
+```cpp main
+std::expected<double, std::string> safe_div(
+        double a, double b) {
+    if (b == 0) {
+        return std::unexpected("zero");
+    }
+    return a / b;
+}
+---
+auto r = safe_div(1, 0);
+if (r) std::cout << *r << "\n";
+else std::cout << "error: " << r.error() << "\n";
+```
+```out
+error: zero
+```
+
+`std::expected` needs C++23. It’s the choice when failure is common and callers should deal with it on the spot.
+
+? Why catch by reference?
+- It’s faster to type
+= Catching a base type by value cuts off the rest of the object
+- Values can’t be caught
+> This is called slicing. Your `what()` message would be lost.
+
+! Safe lookup
+Return the item at position `i`, or nothing if it doesn’t exist. Negative positions don’t exist either.
+```start
+std::optional<int> get(
+        const std::vector<int>& v, int i) {
+    return v[i];
+}
+```
+```test
+get({4, 5}, 1).value_or(-1) => 5
+get({4, 5}, 2).has_value() => false
+get({4, 5}, -1).has_value() => false
+```
+```solution
+std::optional<int> get(
+        const std::vector<int>& v, int i) {
+    if (i < 0 || i >= std::ssize(v)) {
+        return std::nullopt;
+    }
+    return v[i];
+}
+```
+
+== streams Files, string streams and formatting
+Files work like `std::cin` and `std::cout`. They close themselves at the end of the block.
+
+```cpp main
+{
+    std::ofstream out("notes.txt");
+    out << "tea 3\n" << "milk 5\n";
+}
+std::ifstream in("notes.txt");
+if (!in) return 1;
+std::string name;
+int n, total = 0;
+while (in >> name >> n) total += n;
+std::cout << total << "\n";
+```
+```out
+8
+```
+
+`while (in >> x)` reads until something fails, including the end of the file. Don’t loop on `!in.eof()`: it only turns true after a read has failed, so you’d handle the last item twice.
+
+### Line by line, and splitting
+
+```cpp main
+std::istringstream text("a,b,c\nd");
+std::string line;
+while (std::getline(text, line)) {
+    std::istringstream parts(line);
+    std::string cell;
+    while (std::getline(parts, cell, ',')) {
+        std::cout << "[" << cell << "]";
+    }
+    std::cout << "\n";
+}
+```
+```out
+[a][b][c]
+[d]
+```
+
+`std::istringstream` reads from a string as if it were a file. `std::ostringstream` builds one: write to it, then call `.str()`.
+
+### Formatting with streams
+
+```cpp main
+std::cout << std::fixed << std::setprecision(2)
+          << 3.14159 << "\n";
+std::cout << std::setw(6) << 42 << "|"
+          << std::left << std::setw(6) << 42
+          << "|\n";
+std::cout << std::hex << 255 << "\n";
+```
+```out
+3.14
+    42|42    |
+ff
+```
+
+`setw` only affects the next value. The others stay until you change them.
+
+### std::format and std::print
+
+The modern way reads better. Braces mark where values go, with options after a colon.
+
+```cpp main
+std::string s = std::format(
+    "{:>6}|{:<6}|{:.2f}", 42, "ab", 3.14159);
+std::cout << s << "\n";
+```
+```out
+    42|ab    |3.14
+```
+
+`std::print("x = {}\n", x);` (C++23, from `<print>`) writes directly. The first program that uses these takes a while to compile in this app, because there’s a lot of library behind them.
+
+? Why does `std::cout << std::setw(5) << 1 << 2` print `    12`?
+- It’s a bug
+= The width applies only to the 1
+- The width applies to both together
+> Width resets after each value.
+
+! Join
+Join the words with a separator between them.
+```start
+std::string join(const std::vector<std::string>& w,
+                 const std::string& sep) {
+    return "";
+}
+```
+```test
+join({"a", "b", "c"}, "-") => a-b-c
+join({"x"}, ", ") => x
+join({}, "-").empty() => true
+```
+```solution
+std::string join(const std::vector<std::string>& w,
+                 const std::string& sep) {
+    std::string out;
+    for (std::size_t i = 0; i < w.size(); i++) {
+        if (i) out += sep;
+        out += w[i];
+    }
+    return out;
+}
+```
+
+# advanced Copying and moving, virtual functions, templates, ranges and compile-time code.
+== copy-move Copying and moving
+Copying a big object duplicates its contents. Moving takes them over, and leaves the old object empty but usable.
+
+```cpp main
+std::vector<int> a(1000, 1);
+std::vector<int> b = a;
+std::vector<int> c = std::move(a);
+std::cout << b.size() << " " << c.size() << " "
+          << a.size() << "\n";
+```
+```out
+1000 1000 0
+```
+
+`std::move` doesn’t move anything by itself. It marks the value as “you may take this”. Afterwards, only assign to the old object or let it go.
+
+### The special functions
+
+If your class manages a resource by hand, it needs five functions: destructor, copy constructor, copy assignment, move constructor, move assignment. That’s the **rule of five**.
+
+```cpp main
+class Buffer {
+public:
+    explicit Buffer(std::size_t n)
+        : n_(n), data_(new int[n]{}) {}
+    ~Buffer() { delete[] data_; }
+
+    Buffer(const Buffer& o)
+        : n_(o.n_), data_(new int[o.n_]) {
+        std::copy(o.data_, o.data_ + n_, data_);
+        std::cout << "copy ";
+    }
+    Buffer(Buffer&& o) noexcept
+        : n_(std::exchange(o.n_, 0)),
+          data_(std::exchange(o.data_, nullptr)) {
+        std::cout << "move ";
+    }
+    Buffer& operator=(Buffer o) noexcept {
+        std::swap(n_, o.n_);
+        std::swap(data_, o.data_);
+        return *this;
+    }
+    std::size_t size() const { return n_; }
+
+private:
+    std::size_t n_;
+    int* data_;
+};
+---
+Buffer a(5);
+Buffer b = a;
+Buffer c = std::move(a);
+b = c;
+std::cout << b.size() << a.size() << "\n";
+```
+```out
+copy move copy 50
+```
+
+The assignment takes its argument by value, then swaps. That one function covers both copy and move, and is safe even for `x = x`. It’s called copy-and-swap.
+
+### The rule of zero
+
+Better still: don’t manage resources by hand. Build your class from `vector`, `string` and `unique_ptr`, and the compiler writes all five correctly.
+
+### Returning is free
+
+```cpp main
+struct Big {
+    Big() { std::cout << "made "; }
+    Big(const Big&) { std::cout << "copied "; }
+    Big(Big&&) noexcept { std::cout << "moved "; }
+};
+Big make() { return Big(); }
+---
+Big b = make();
+std::cout << "\n";
+```
+```out
+made 
+```
+
+The object is built directly in its final place. Don’t write `return std::move(x);` for a local. It prevents this.
+
+### noexcept matters here
+
+When a vector grows, it moves its items only if their move constructor is `noexcept`. Otherwise it copies them, to stay safe if something throws.
+
+? What can you safely do with `v` after `f(std::move(v))`, where `f` takes it by value?
+- Read its old contents
+= Assign a new value to it
+- Nothing at all, not even destroy it
+> It’s valid, but you don’t know what’s in it.
+
+! Move the longest
+Take the longest string out of the vector without copying, leaving an empty string in its place.
+```start
+std::string take_longest(
+        std::vector<std::string>& v) {
+    return "";
+}
+```
+```test
+std::vector<std::string> v = {"a", "a much longer piece of text", "bb"}; auto s = take_longest(v);; s.size() => 27
+v[1].empty() => true
+v[2] => bb
+```
+```solution
+std::string take_longest(
+        std::vector<std::string>& v) {
+    auto it = std::ranges::max_element(
+        v, {}, &std::string::size);
+    return std::exchange(*it, "");
+}
+```
+
+== polymorphism Inheritance and virtual functions
+A derived class has everything its base has. `virtual` functions are chosen by the real type of the object, while the program runs.
+
+```cpp main
+struct Shape {
+    virtual ~Shape() = default;
+    virtual double area() const = 0;
+};
+struct Square : Shape {
+    double s;
+    explicit Square(double s) : s(s) {}
+    double area() const override { return s * s; }
+};
+struct Circle : Shape {
+    double r;
+    explicit Circle(double r) : r(r) {}
+    double area() const override {
+        return 3.14 * r * r;
+    }
+};
+---
+std::vector<std::unique_ptr<Shape>> shapes;
+shapes.push_back(std::make_unique<Square>(3));
+shapes.push_back(std::make_unique<Circle>(1));
+for (const auto& s : shapes) {
+    std::cout << s->area() << "\n";
+}
+```
+```out
+9
+3.14
+```
+
+`= 0` makes a function pure virtual and the class abstract: you can’t create a plain `Shape`.
+
+Always write `override`. If the signature doesn’t match the base exactly, it becomes an error instead of a new, unrelated function.
+
+### The virtual destructor
+
+Deleting a derived object through a base pointer needs a virtual destructor in the base. Without it, that’s undefined behaviour and the derived part isn’t cleaned up. Any class with virtual functions should have one.
+
+### Without virtual
+
+```cpp main
+struct A {
+    void f() { std::cout << "A"; }
+    virtual void g() { std::cout << "A"; }
+};
+struct B : A {
+    void f() { std::cout << "B"; }
+    void g() override { std::cout << "B"; }
+};
+---
+B b;
+A& a = b;
+a.f();
+a.g();
+std::cout << "\n";
+```
+```out
+AB
+```
+
+`f` isn’t virtual, so the type of the reference decides. `g` is, so the object decides.
+
+### Slicing
+
+Copying a derived object into a base variable keeps only the base part. Use references or pointers for polymorphism, never values.
+
+### Order of construction
+
+The base is built first and destroyed last. During a base constructor, the derived part doesn’t exist yet, so a virtual call there uses the base’s own version.
+
+### When not to inherit
+
+Inherit for “can be used as”, not to reuse code. For a closed set of types, `std::variant` is often simpler and faster:
+
+```cpp main
+using Value = std::variant<int, std::string>;
+---
+std::vector<Value> v = {5, "five"};
+for (const auto& x : v) {
+    std::visit([](const auto& y) {
+        std::cout << y << " ";
+    }, x);
+}
+std::cout << "\n";
+```
+```out
+5 five 
+```
+
+? `Base* p = new Derived; delete p;` and `~Base()` isn’t virtual. What happens?
+- Only a small leak
+= Undefined behaviour
+- It doesn’t compile
+> In practice the derived destructor is usually skipped, but nothing is guaranteed.
+
+! Animals
+Make `talk` return what each animal says, through a virtual function.
+```start
+struct Animal {
+    virtual ~Animal() = default;
+};
+struct Dog : Animal {};
+struct Cat : Animal {};
+
+std::string talk(const Animal& a) {
+    return "";
+}
+```
+```test
+talk(Dog{}) => Woof
+talk(Cat{}) => Meow
+```
+```solution
+struct Animal {
+    virtual ~Animal() = default;
+    virtual std::string sound() const = 0;
+};
+struct Dog : Animal {
+    std::string sound() const override {
+        return "Woof";
+    }
+};
+struct Cat : Animal {
+    std::string sound() const override {
+        return "Meow";
+    }
+};
+
+std::string talk(const Animal& a) {
+    return a.sound();
+}
+```
+
+== templates Templates
+A template is a pattern. The compiler writes a real function or class for each type you use it with.
+
+```cpp main
+template <typename T>
+T largest(const std::vector<T>& v) {
+    T best = v.at(0);
+    for (const T& x : v) {
+        if (best < x) best = x;
+    }
+    return best;
+}
+---
+std::vector<int> a = {3, 9, 4};
+std::vector<std::string> b = {"fig", "pear"};
+std::cout << largest(a) << " " << largest(b)
+          << "\n";
+```
+```out
+9 pear
+```
+
+You rarely name the type. The compiler deduces it from the arguments. It won’t convert while doing so: `std::max(1, 2.5)` fails, because `T` can’t be both `int` and `double`.
+
+### Class templates
+
+```cpp main
+template <typename T, std::size_t N>
+class Ring {
+public:
+    void push(T x) { data_[n_++ % N] = x; }
+    T last() const { return data_[(n_ - 1) % N]; }
+    std::size_t size() const {
+        return std::min(n_, N);
+    }
+private:
+    std::array<T, N> data_{};
+    std::size_t n_ = 0;
+};
+---
+Ring<int, 3> r;
+for (int i = 1; i <= 5; i++) r.push(i);
+std::cout << r.last() << " " << r.size() << "\n";
+```
+```out
+5 3
+```
+
+Values can be parameters too. `Ring<int, 3>` and `Ring<int, 4>` are different types.
+
+### Concepts
+
+Without limits, a wrong type gives an error deep inside the template. A concept states what’s needed, and the message gets readable.
+
+```cpp main error
+template <std::integral T>
+T half(T x) { return x / 2; }
+---
+std::cout << half(2.5);
+```
+```err
+error: no matching function for call to 'half'
+```
+
+You can write your own:
+
+```cpp main
+template <typename T>
+concept HasSize = requires(const T& x) {
+    { x.size() } -> std::convertible_to<size_t>;
+};
+
+void info(const HasSize auto& x) {
+    std::cout << x.size() << " items\n";
+}
+void info(const auto&) {
+    std::cout << "one thing\n";
+}
+---
+info(std::vector{1, 2});
+info(5);
+```
+```out
+2 items
+one thing
+```
+
+The more specific version wins when both fit.
+
+### Why templates live in headers
+
+The compiler needs the full definition to generate code for a new type, so templates go in header files, not in `.cpp` files.
+
+? How many functions does the compiler create for `largest` if you call it with `int`, `int` and `double` vectors?
+- One
+= Two
+- Three
+> One per distinct type. More types mean more machine code and longer compile times.
+
+! Contains
+Write a template that tells whether any container holds a value.
+```start
+bool contains(const std::vector<int>& c, int x) {
+    return false;
+}
+```
+```test
+contains(std::vector{1, 2, 3}, 2) => true
+contains(std::string("abc"), 'z') => false
+contains(std::set<std::string>{"a"}, "a") => true
+```
+```solution
+template <typename C, typename T>
+bool contains(const C& c, const T& x) {
+    for (const auto& item : c) {
+        if (item == x) return true;
+    }
+    return false;
+}
+```
+
+== iterators Iterators and ranges
+An iterator is a position in a container. `*it` is the item, `++it` moves on, and `end()` is one past the last item.
+
+```cpp main
+std::vector<int> v = {10, 20, 30};
+for (auto it = v.begin(); it != v.end(); ++it) {
+    *it += 1;
+}
+std::cout << *(v.begin() + 1) << " "
+          << *std::prev(v.end()) << "\n";
+```
+```out
+21 31
+```
+
+Every range-based `for` is turned into a loop like this one.
+
+### When iterators stop working
+
+Changing a container can invalidate its iterators, references and pointers. For a vector, growing moves everything to a new place.
+
+```cpp main norun
+std::vector<int> v = {1, 2, 3};
+int& first = v[0];
+v.push_back(4);
+std::cout << first;  // undefined behaviour
+```
+
+| Container | `insert` invalidates | `erase` invalidates |
+| `vector` | everything if it grows, else from there on | from there on |
+| `map`, `set`, `list` | nothing | only the erased item |
+| `unordered_map` | iterators, if it rehashes | only the erased item |
+
+To erase while looping, use what `erase` returns: the next valid position.
+
+```cpp main
+std::map<int, char> m = {{1,'a'}, {2,'b'}, {3,'c'}};
+for (auto it = m.begin(); it != m.end(); ) {
+    if (it->first % 2) it = m.erase(it);
+    else ++it;
+}
+std::cout << m.size() << "\n";
+```
+```out
+1
+```
+
+### Views
+
+Views are lazy. They describe the work and do it one item at a time, when you ask. Nothing is copied.
+
+```cpp main
+std::vector<int> v = {1, 2, 3, 4, 5, 6};
+auto r = v
+    | std::views::filter([](int x) {
+          return x % 2 == 0; })
+    | std::views::transform([](int x) {
+          return x * x; })
+    | std::views::take(2);
+for (int x : r) std::cout << x << " ";
+std::cout << "\n";
+```
+```out
+4 16 
+```
+
+Others worth knowing: `views::iota(1, 5)` counts, `views::reverse`, `views::drop`, `views::keys` and `views::values` for maps, `views::enumerate` and `views::zip` in C++23. Turn a view into a container with `std::ranges::to<std::vector>()`.
+
+A view refers to the original, so it must not outlive it.
+
+### span and string_view
+
+`std::span<int>` views any block of ints, and `std::string_view` any text, without copying. They make good read-only parameters. They don’t own anything, so never return one that points at a local.
+
+? After `v.push_back(x)`, which of your saved iterators into `v` are still valid?
+- All of them
+= None, if the vector had to grow
+- Those after the new item
+> Call `reserve` first if you need to keep them, or save positions as numbers.
+
+! Sum of squares of odds
+Add up the squares of the odd numbers.
+```start
+int odd_squares(const std::vector<int>& v) {
+    return 0;
+}
+```
+```test
+odd_squares({1, 2, 3}) => 10
+odd_squares({2, 4}) => 0
+odd_squares({-3}) => 9
+```
+```solution
+int odd_squares(const std::vector<int>& v) {
+    int sum = 0;
+    for (int x : v | std::views::filter(
+             [](int n) { return n % 2 != 0; })) {
+        sum += x * x;
+    }
+    return sum;
+}
+```
+
+== compile-time Compile-time code
+`constexpr` functions can run while the program is being compiled. The result is baked in, so it costs nothing later.
+
+```cpp main
+constexpr int fact(int n) {
+    return n <= 1 ? 1 : n * fact(n - 1);
+}
+static_assert(fact(5) == 120);
+---
+constexpr int f = fact(6);
+std::array<int, fact(3)> a{};
+std::cout << f << " " << a.size() << "\n";
+```
+```out
+720 6
+```
+
+- `constexpr` on a variable: the value must be known at compile time.
+- `constexpr` on a function: it *can* run at compile time. With ordinary arguments it runs normally.
+- `consteval`: it must run at compile time.
+- `constinit`: a global is initialised at compile time, but can change later.
+- `static_assert`: stop compiling if this is false.
+
+Undefined behaviour isn’t allowed in compile-time code, so the compiler reports it. That makes `static_assert` a fine place for small tests.
+
+### if constexpr
+
+Inside a template, `if constexpr` picks a branch while compiling. The other one is thrown away, so it doesn’t even have to make sense for that type.
+
+```cpp main
+template <typename T>
+std::string show(const T& x) {
+    if constexpr (std::is_same_v<T, bool>) {
+        return x ? "yes" : "no";
+    } else if constexpr (std::is_arithmetic_v<T>) {
+        return std::to_string(x);
+    } else {
+        return std::string(x);
+    }
+}
+---
+std::cout << show(true) << " " << show(42) << " "
+          << show("hi") << "\n";
+```
+```out
+yes 42 hi
+```
+
+With a plain `if`, `std::to_string("hi")` would have to compile too, and it doesn’t.
+
+### Type traits
+
+`<type_traits>` answers questions about types: `std::is_integral_v<T>`, `std::is_same_v<A, B>`. Others change types: `std::remove_reference_t<T>`, `std::decay_t<T>`.
+
+### enum class
+
+Prefer `enum class` to plain enums. Its names stay inside, and it doesn’t turn into an int by accident.
+
+```cpp main
+enum class Color { red, green = 5, blue };
+---
+Color c = Color::blue;
+std::cout << std::to_underlying(c) << "\n";
+```
+```out
+6
+```
+
+? Is a `constexpr` function always run at compile time?
+- Yes
+= No, only when the result is needed then
+- Only with optimisation on
+> `consteval` is the one that guarantees it.
+
+! Power at compile time
+Write a `constexpr` function for whole-number powers.
+```start
+constexpr long long power(int base, int exp) {
+    return 0;
+}
+```
+```test
+power(2, 10) => 1024
+power(7, 0) => 1
+power(-3, 3) => -27
+std::integral_constant<int, power(3, 2)>::value => 9
+```
+```solution
+constexpr long long power(int base, int exp) {
+    long long r = 1;
+    for (int i = 0; i < exp; i++) r *= base;
+    return r;
+}
+```
+
+== testing Building, testing and finding bugs
+### From source to program
+
+1. The **preprocessor** pastes in headers and replaces macros.
+2. The **compiler** turns each `.cpp` file into an object file.
+3. The **linker** joins the object files into a program.
+
+“No such file” comes from step 1, “expected ;” from step 2, and “undefined reference” or “undefined symbol” from step 3: something was declared but never defined.
+
+### Headers
+
+Put declarations in a header and definitions in a `.cpp` file.
+
+```cpp norun
+// math.h
+#pragma once
+int add(int a, int b);
+
+// math.cpp
+#include "math.h"
+int add(int a, int b) { return a + b; }
+
+// main.cpp
+#include "math.h"
+```
+
+`#pragma once` stops a header from being pasted twice into one file. Defining something in two `.cpp` files breaks the one-definition rule. Mark functions defined in headers `inline`.
+
+In the Code tab you can add files with the plus button and try this.
+
+### Warnings and sanitizers
+
+Compile with `-Wall -Wextra -Wpedantic`. While testing, add `-fsanitize=address,undefined`. This app does something similar when you leave “Check C and C++ programs” on in Settings.
+
+```cpp main crash
+std::vector<int> v = {1, 2, 3};
+int sum = 0;
+for (std::size_t i = 0; i <= v.size(); i++) {
+    sum += v[i];
+}
+std::cout << sum << "\n";
+```
+```err
+vector[] index out of bounds
+```
+
+### Tests
+
+Catch2 and GoogleTest are the usual choices. Without one, `assert` gets you a long way.
+
+```cpp main
+int clamp_to(int x, int lo, int hi) {
+    return x < lo ? lo : x > hi ? hi : x;
+}
+---
+assert(clamp_to(5, 0, 10) == 5);
+assert(clamp_to(-1, 0, 10) == 0);
+assert(clamp_to(99, 0, 10) == 10);
+std::cout << "all good\n";
+```
+```out
+all good
+```
+
+`assert` disappears when `NDEBUG` is defined, as release builds usually do. Don’t put work inside it that the program needs.
+
+### Build tools
+
+Most projects use CMake to describe the build, and vcpkg or Conan for other people’s libraries.
+
+? “undefined reference to `foo()`” means:
+- `foo` was never declared
+= `foo` was declared and called, but no compiled file defines it
+- `foo` returns nothing
+> Either the definition is missing, its signature is a little different, or its file isn’t being linked.
+
+! Fix the loop
+This should return the smallest value, but fails on some inputs. Assume the vector isn’t empty.
+```start
+int smallest(const std::vector<int>& v) {
+    int best = 0;
+    for (std::size_t i = 1; i <= v.size(); i++) {
+        if (v[i] < best) best = v[i];
+    }
+    return best;
+}
+```
+```test
+smallest({4, 2, 8}) => 2
+smallest({5}) => 5
+smallest({-1, -9}) => -9
+```
+```solution
+int smallest(const std::vector<int>& v) {
+    int best = v[0];
+    for (std::size_t i = 1; i < v.size(); i++) {
+        if (v[i] < best) best = v[i];
+    }
+    return best;
+}
+```
+
+# expert Forwarding, undefined behaviour, threads, speed and design.
+== forwarding Value categories and perfect forwarding
+An **lvalue** has a name or a place: `x`, `v[0]`. An **rvalue** is a temporary or something you marked with `std::move`. `T&` binds to lvalues, `T&&` to rvalues, and `const T&` to both.
+
+```cpp main
+void f(int&) { std::cout << "lvalue "; }
+void f(int&&) { std::cout << "rvalue "; }
+---
+int x = 1;
+f(x);
+f(x + 1);
+f(std::move(x));
+int&& r = 5;
+f(r);
+std::cout << "\n";
+```
+```out
+lvalue rvalue rvalue lvalue 
+```
+
+The last one surprises people. `r` has type `int&&`, but it has a name, so the expression `r` is an lvalue. Write `std::move(r)` to pass it on.
+
+### Forwarding references
+
+In a template, `T&&` with a deduced `T` binds to anything and remembers which it was. `std::forward<T>` passes the argument on the same way.
+
+```cpp main
+void f(const std::string&) { std::cout << "copy "; }
+void f(std::string&&) { std::cout << "take "; }
+
+template <typename T>
+void wrap(T&& x) {
+    f(std::forward<T>(x));
+}
+---
+std::string s = "hi";
+wrap(s);
+wrap(std::string("temp"));
+std::cout << "\n";
+```
+```out
+copy take 
+```
+
+This is how `make_unique` and `emplace_back` hand your arguments to a constructor without extra copies.
+
+It works through reference collapsing: for an lvalue, `T` is deduced as `std::string&`, and `& &&` collapses to `&`.
+
+### Any number of arguments
+
+```cpp main
+template <typename... Ts>
+auto sum(Ts... xs) {
+    return (xs + ... + 0);
+}
+
+template <typename... Ts>
+void show(const Ts&... xs) {
+    ((std::cout << xs << " "), ...);
+    std::cout << sizeof...(xs) << "\n";
+}
+---
+std::cout << sum(1, 2, 3) << "\n";
+show("a", 1, 2.5);
+```
+```out
+6
+a 1 2.5 3
+```
+
+`(xs + ... + 0)` is a fold expression. It puts the operator between all the arguments.
+
+### Deducing with auto
+
+`auto x = expr` copies and drops `const` and references. `auto& x` and `const auto& x` refer. `auto&& x` binds to anything. `decltype(auto)` keeps the type exactly, which matters when you return a reference.
+
+? Inside `void g(std::string&& s)`, which `f` does `f(s)` call?
+= The one taking `const std::string&`
+- The one taking `std::string&&`
+> A named rvalue reference is an lvalue. This is deliberate: you might use `s` again on the next line.
+
+! Pass it on
+Write a template that calls `f` with all the given arguments and returns the result.
+```start
+int call(int (*f)(int), int x) {
+    return 0;
+}
+```
+```test
+call([](int a, int b) { return a * b; }, 6, 7) => 42
+call([] { return 5; }) => 5
+std::string s = "ab"; call([](std::string& t) { t += "c"; }, s);; s => abc
+```
+```solution
+template <typename F, typename... Args>
+decltype(auto) call(F&& f, Args&&... args) {
+    return std::forward<F>(f)(
+        std::forward<Args>(args)...);
+}
+```
+
+== undefined Undefined behaviour and dangling
+Undefined behaviour means the standard promises nothing. Compilers assume it never happens and optimise on that basis, so a bug can show up far from its cause, or only in release builds.
+
+Common sources:
+
+- Reading or writing outside a container
+- Using an object after its lifetime ended
+- Signed integer overflow
+- Following a null pointer
+- Reading an uninitialised variable
+- Two threads touching the same data without synchronisation
+
+```cpp main noisy
+int x = std::numeric_limits<int>::max();
+x++;
+std::cout << "still here\n";
+```
+```out
+still here
+```
+```err
+signed integer overflow
+```
+
+### Dangling references
+
+Most modern C++ bugs look like this: a reference, pointer, iterator or view outlives what it refers to.
+
+```cpp main norun
+std::string_view sv = std::string("temp");
+// the string is already gone
+
+auto& first = std::vector{1, 2, 3}[0];
+// so is the vector
+
+auto f = [] {
+    int n = 5;
+    return [&n] { return n; };
+}();
+// f refers to a dead local
+```
+
+A `const T&` bound directly to a temporary keeps it alive for the scope of the reference. A reference to *part* of it, returned by a function, doesn’t.
+
+### Order of evaluation
+
+`f(a(), b())` may call `a` and `b` in either order. `i = i++ + 1` has been well-defined since C++17, but don’t write it.
+
+### Static initialisation order
+
+Globals in different `.cpp` files are initialised in an unspecified order. If one uses another, it may not exist yet. A local static avoids the problem:
+
+```cpp main
+std::vector<int>& registry() {
+    static std::vector<int> r;
+    return r;
+}
+---
+registry().push_back(3);
+std::cout << registry().size() << "\n";
+```
+```out
+1
+```
+
+It’s created on the first call, and that’s thread-safe.
+
+### Defences
+
+- Turn on sanitizers and the hardened standard library in tests.
+- Return values rather than references.
+- Keep views and references as parameters, not as members.
+- Prefer `.at()`, range-for and algorithms to hand-written indexes.
+
+? Is this safe? `const std::string& s = make_name();` where `make_name` returns a `std::string`.
+= Yes, the temporary lives as long as `s`
+- No, it dangles at once
+> Lifetime extension applies when you bind a temporary directly. It doesn’t apply if `make_name` itself returns a reference to something dead.
+
+! Spot the danger
+This function returns a reference to something that no longer exists. Fix its signature and body so it’s safe.
+```start
+std::string greet(const std::string& name) {
+    std::string s = "Hi " + name;
+    return std::string(std::string_view(s).substr(3));
+}
+```
+```test
+greet("Ada") => Hi Ada
+```
+```solution
+std::string greet(const std::string& name) {
+    return "Hi " + name;
+}
+```
+
+== concurrency Threads
+`std::jthread` runs a function in parallel and waits for it when it’s destroyed. C++ in this app can’t start threads, so try these on a computer.
+
+```cpp norun
+#include <iostream>
+#include <mutex>
+#include <thread>
+#include <vector>
+
+int main() {
+    int count = 0;
+    std::mutex m;
+    {
+        std::vector<std::jthread> ts;
+        for (int i = 0; i < 4; i++) {
+            ts.emplace_back([&] {
+                for (int k = 0; k < 1000; k++) {
+                    std::scoped_lock lock(m);
+                    count++;
+                }
+            });
+        }
+    }   // all four finish here
+    std::cout << count << "\n";   // 4000
+}
+```
+
+Without the lock this is a data race: undefined behaviour, and usually a number below 4000.
+
+### Locks are RAII too
+
+`std::scoped_lock` unlocks when it goes out of scope, whatever happens. Given several mutexes, it locks them without deadlock. Never call `lock()` and `unlock()` by hand.
+
+### Atomics
+
+For one simple value, an atomic is enough.
+
+```cpp main
+std::atomic<int> hits = 0;
+hits++;
+hits.fetch_add(4);
+int expected = 5;
+bool ok = hits.compare_exchange_strong(
+    expected, 10);
+std::cout << hits << " " << ok << "\n";
+```
+```out
+10 1
+```
+
+Compare-and-exchange says: if it’s still what I expect, store the new value. Lock-free code is built from it.
+
+The default memory order, `memory_order_seq_cst`, gives all threads one shared order. `acquire` and `release` are enough to publish data from one thread to another. `relaxed` only guarantees the single operation, which suits counters.
+
+### Waiting for a condition
+
+```cpp norun
+std::mutex m;
+std::condition_variable cv;
+std::queue<int> q;
+
+void producer() {
+    { std::scoped_lock l(m); q.push(1); }
+    cv.notify_one();
+}
+void consumer() {
+    std::unique_lock l(m);
+    cv.wait(l, [] { return !q.empty(); });
+    int x = q.front();
+    q.pop();
+}
+```
+
+Always pass the condition. A wait can end for no reason, and another thread may have been quicker.
+
+### Results from another thread
+
+```cpp norun
+std::future<int> f = std::async(
+    std::launch::async, [] { return 6 * 7; });
+std::cout << f.get() << "\n";
+```
+
+`get()` waits for the result, and rethrows if the function threw.
+
+? Two threads only read the same `std::map`. Is that safe?
+= Yes, as long as nobody changes it meanwhile
+- No
+> Reading at the same time is fine. But `m[key]` can insert, so it counts as writing. Use `find` or `at`.
+
+? What’s wrong with `std::scoped_lock(m);` on its own line?
+- Nothing
+= It creates a temporary or a new variable, and doesn’t protect the lines below
+- It locks twice
+> Without a name the lock is gone at the semicolon, or this even declares a new variable called `m`. Write `std::scoped_lock lock(m);`.
+
+== speed Speed
+Measure first, with optimisation on (`-O2`) and a profiler. Timing a debug build tells you nothing.
+
+### Memory comes first
+
+Reading from main memory is about a hundred times slower than from the cache. Data that sits together is fetched together, so a `vector` beats a `list` for nearly everything, including inserting in the middle of short sequences.
+
+### Avoid needless allocations
+
+```cpp main
+std::vector<int> v;
+int grew = 0;
+for (int i = 0; i < 1000; i++) {
+    if (v.size() == v.capacity()) grew++;
+    v.push_back(i);
+}
+std::vector<int> w;
+w.reserve(1000);
+auto* before = w.data();
+for (int i = 0; i < 1000; i++) w.push_back(i);
+std::cout << (grew > 5) << " "
+          << (w.data() == before) << "\n";
+```
+```out
+1 1
+```
+
+If you know the size, `reserve` it. Each time a vector grows, everything is moved.
+
+- Pass big things by `const&`, and text by `std::string_view`.
+- Write `const auto&` in loops over big items. A plain `auto` copies each one.
+- `emplace_back(args...)` builds the item in place.
+- Short strings (about 15 to 22 characters) are stored inside the `std::string` itself, without allocating.
+
+### Know what operations cost
+
+| | `vector` | `unordered_map` | `map` |
+| find by key | n | 1 on average | log n |
+| insert | 1 at the end | 1 on average | log n |
+| go through all | fastest | slower | slowest |
+
+For small or rarely changing data, a sorted `vector` with `std::ranges::lower_bound` often wins. C++23 packages that as `std::flat_map`.
+
+### What the compiler does
+
+It inlines small functions, unrolls and vectorises loops, and removes work whose result isn’t used. Help it by keeping hot loops simple, by avoiding virtual calls inside them, and by not sharing data through pointers that might overlap.
+
+### Layout
+
+```cpp main
+struct A { char a; double b; char c; };
+struct B { double b; char a, c; };
+---
+std::cout << sizeof(A) << " " << sizeof(B) << "\n";
+```
+```out
+24 16
+```
+
+Padding keeps each member aligned. Order members from large to small.
+
+In threaded code, keep data written by different threads on different cache lines (64 bytes apart). Otherwise the cores keep stealing the line from each other, which is called false sharing.
+
+? You insert a million numbers into a vector, then sort once. What’s the alternative, and is it faster?
+- A `std::set`, which is much faster
+= A `std::set`, which is usually slower
+> A set allocates a node per number and scatters them in memory. Both are n log n, but the vector’s constant is far smaller.
+
+! Without extra copies
+Count the words longer than `n`. Don’t copy any string.
+```start
+int longer(std::vector<std::string> words,
+           std::size_t n) {
+    int count = 0;
+    for (auto w : words) {
+        if (w.size() < n) count++;
+    }
+    return count;
+}
+```
+```test
+longer({"a", "abc", "abcd"}, 2) => 2
+longer({}, 1) => 0
+```
+```solution
+int longer(const std::vector<std::string>& words,
+           std::size_t n) {
+    int count = 0;
+    for (const auto& w : words) {
+        if (w.size() > n) count++;
+    }
+    return count;
+}
+```
+
+== design Designing with types
+Good C++ makes wrong code hard to write.
+
+### Make illegal states impossible
+
+`void send(int from, int to, int cents)` invites swapped arguments. Small types cost nothing when the program runs, and the compiler checks them.
+
+```cpp main error
+struct UserId { int value; };
+struct Cents { int value; };
+void send(UserId from, UserId to, Cents amount) {
+    (void)from; (void)to; (void)amount;
+}
+---
+send(UserId{1}, Cents{500}, UserId{2});
+```
+```err
+error: no matching function for call to 'send'
+```
+
+### Value semantics
+
+Types that copy, compare and move like `int` are the easiest to use. Aim for the rule of zero. Use pointers only for optional or polymorphic things.
+
+### Type erasure
+
+You can have runtime polymorphism without forcing users to inherit. `std::function` works this way: one type on the outside, anything that fits on the inside.
+
+```cpp main
+class Drawable {
+    struct Base {
+        virtual ~Base() = default;
+        virtual void draw() const = 0;
+    };
+    template <typename T>
+    struct Model : Base {
+        T x;
+        explicit Model(T x) : x(std::move(x)) {}
+        void draw() const override { x.draw(); }
+    };
+    std::unique_ptr<Base> p_;
+public:
+    template <typename T>
+    Drawable(T x) : p_(std::make_unique<
+        Model<T>>(std::move(x))) {}
+    void draw() const { p_->draw(); }
+};
+struct Dot {
+    void draw() const { std::cout << ". "; }
+};
+struct Line {
+    void draw() const { std::cout << "--- "; }
+};
+---
+std::vector<Drawable> v;
+v.emplace_back(Dot{});
+v.emplace_back(Line{});
+for (const auto& d : v) d.draw();
+std::cout << "\n";
+```
+```out
+. --- 
+```
+
+`Dot` and `Line` know nothing about `Drawable`.
+
+### Pimpl
+
+Keep private members in a struct that’s only defined in the `.cpp` file, and hold a `unique_ptr` to it. Changing the internals then doesn’t recompile every user, and the binary interface stays stable. The destructor has to be defined in the `.cpp` file, where the struct is complete.
+
+### Interfaces that help
+
+- Mark results that mustn’t be ignored with `[[nodiscard]]`.
+- Offer either a full success or no change at all when something throws. That’s the strong guarantee, and copy-and-swap gives it to you.
+- Make single-argument constructors `explicit`.
+- Prefer free functions when they don’t need private members.
+
+### Choosing between kinds of polymorphism
+
+| Need | Use |
+| types known while compiling, speed matters | templates and concepts |
+| a fixed list of types | `std::variant` |
+| types added later, by others | virtual functions |
+| the same, without inheritance | type erasure |
+
+? Why does a pimpl class need its destructor defined in the `.cpp` file?
+- For speed
+= `unique_ptr` needs the complete type to delete it
+- Destructors can’t be in headers
+> In the header the struct is only declared, so the compiler couldn’t generate the delete.
+
+! Strong types
+Make `area` accept only a `Width` and a `Height`, in that order, and return the product.
+```start
+int area(int w, int h) {
+    return 0;
+}
+```
+```test
+area(Width{3}, Height{4}) => 12
+!std::is_invocable_v<decltype(area), Height, Width> => true
+```
+```solution
+struct Width { int v; };
+struct Height { int v; };
+
+int area(Width w, Height h) {
+    return w.v * h.v;
+}
+```

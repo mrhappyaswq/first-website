@@ -1,0 +1,2977 @@
+# beginner Printing, types, text, decisions, loops, functions and vectors. No experience needed.
+== hello Your first Rust program
+Rust programs are compiled: a compiler checks your text, turns it into machine code, and then the machine code runs. Every program starts at `main`.
+
+```rs
+fn main() {
+    println!("Hello!");
+}
+```
+```out
+Hello!
+```
+
+`println!` prints a line. The `!` means it’s a macro rather than a function, which lets it take any number of values.
+
+### Filling in values
+
+Braces mark where values go. You can name a variable inside them, or list values after the text.
+
+```rs main
+let name = "Ada";
+println!("{name} is {}", 36);
+println!("{:.2} {:>5} {:05}", 3.14159, 42, 42);
+println!("{:?}", vec![1, 2, 3]);
+```
+```out
+Ada is 36
+3.14    42 00042
+[1, 2, 3]
+```
+
+`{}` is for people, `{:?}` is for debugging and works with lists and most other types. `{:#?}` spreads it over several lines.
+
+Most later examples show only the lines inside `main`. Tap Edit to see the whole program.
+
+### Cargo
+
+On a computer you’ll use Cargo, which builds projects and fetches libraries.
+
+```sh norun
+cargo new hello
+cd hello
+cargo run
+```
+
+Running Rust in this app needs a connection: your code is sent to the public Rust Playground. Lessons and questions work offline.
+
+? What does the `!` in `println!` mean?
+- It prints loudly
+= It’s a macro
+- It can fail
+> Macros write code for you while compiling. Ordinary functions in Rust take a fixed number of arguments.
+
+! Two lines
+Print `one` and `two` on separate lines.
+```start
+fn main() {
+    
+}
+```
+```expect
+one
+two
+```
+```solution
+fn main() {
+    println!("one");
+    println!("two");
+}
+```
+
+== variables Variables and types
+`let` creates a variable. By default it can’t be changed.
+
+```rs main error
+let x = 5;
+x = 6;
+println!("{x}");
+```
+```err
+error[E0384]: cannot assign twice to immutable variable `x`
+```
+
+Add `mut` to allow changes.
+
+```rs main
+let mut x = 5;
+x += 1;
+println!("{x}");
+```
+```out
+6
+```
+
+### Types
+
+Rust works out most types itself. You can also write them.
+
+```rs main
+let age: u32 = 30;
+let price = 2.5;
+let grade = 'A';
+let ready: bool = true;
+println!("{age} {price} {grade} {ready}");
+```
+```out
+30 2.5 A true
+```
+
+| Type | Holds |
+| `i32` | whole numbers, the default |
+| `u8`, `u32`, `u64` | whole numbers that are never negative |
+| `usize` | sizes and positions |
+| `f64` | decimals, the default |
+| `bool`, `char` | true or false, one character |
+
+The number is the size in bits. `i` allows negative values, `u` doesn’t.
+
+Rust never converts between number types by itself. Use `as`, or `into()` when nothing can be lost.
+
+```rs main
+let a: i32 = 7;
+let b: f64 = a as f64 / 2.0;
+let c: i64 = a.into();
+println!("{b} {c} {}", 3.9 as i32);
+```
+```out
+3.5 7 3
+```
+
+### Shadowing
+
+You can reuse a name with a new `let`. It’s a new variable, so the type may change.
+
+```rs main
+let input = " 42 ";
+let input: i32 = input.trim().parse().unwrap();
+println!("{}", input + 1);
+```
+```out
+43
+```
+
+### const
+
+`const MAX: u32 = 100;` is a value fixed at compile time. It needs a type, and is written in capitals.
+
+? What’s the difference between `mut` and shadowing?
+- None
+= `mut` changes the same variable, shadowing creates a new one
+- Shadowing is only for numbers
+> That’s why shadowing can change the type and `mut` can’t.
+
+! Average
+Return the average of two whole numbers, keeping the fraction.
+```start
+fn average(a: i32, b: i32) -> f64 {
+    0.0
+}
+```
+```test
+average(1, 2) => 1.5
+average(4, 6) => 5.0
+```
+```solution
+fn average(a: i32, b: i32) -> f64 {
+    (a + b) as f64 / 2.0
+}
+```
+
+== numbers Numbers and overflow
+```rs main
+println!("{} {} {}", 7 / 2, -7 / 2, 7 % 3);
+println!("{} {}", -7 % 3, (-7_i32).rem_euclid(3));
+println!("{} {}", 2_i32.pow(10), 9_f64.sqrt());
+```
+```out
+3 -3 1
+-1 2
+1024 3
+```
+
+Dividing whole numbers drops the fraction, toward zero. `%` keeps the sign of the left side. `rem_euclid` is never negative.
+
+There’s no power operator. `^` means exclusive or.
+
+### Overflow
+
+When a number gets too big for its type, Rust stops the program in debug builds. In release builds it wraps around. Say what you want instead:
+
+```rs main
+let x: u8 = 250;
+println!("{:?}", x.checked_add(10));
+println!("{}", x.wrapping_add(10));
+println!("{}", x.saturating_add(10));
+println!("{:?}", x.overflowing_add(10));
+```
+```out
+None
+4
+255
+(4, true)
+```
+
+If the compiler can see the overflow coming, it refuses to compile.
+
+### Subtracting sizes
+
+`usize` can’t go below zero, so `len - 1` panics for an empty list in a debug build. Check first, or use `saturating_sub`.
+
+```rs main crash
+let v: Vec<i32> = Vec::new();
+let last = v.len() - 1;
+println!("{last}");
+```
+```err
+attempt to subtract with overflow
+```
+
+### as can lose data
+
+```rs main
+println!("{} {}", 300_i32 as u8, -1_i32 as u32);
+println!("{}", u8::try_from(300_i32).is_err());
+```
+```out
+44 4294967295
+true
+```
+
+`as` cuts off what doesn’t fit, without warning. `try_from` tells you.
+
+Underscores make long numbers readable: `1_000_000`.
+
+? What does `let x: u8 = 255; x + 1` do in a debug build, if the compiler can’t see it coming?
+- Gives 256
+- Gives 0
+= Panics
+> In release builds it gives 0. Use `wrapping_add` if you want that on purpose.
+
+! Safe sum
+Add two `u8` values. Return `None` if the result doesn’t fit.
+```start
+fn add(a: u8, b: u8) -> Option<u8> {
+    Some(0)
+}
+```
+```test
+add(1, 2) => Some(3)
+add(200, 100) => None
+add(255, 0) => Some(255)
+```
+```solution
+fn add(a: u8, b: u8) -> Option<u8> {
+    a.checked_add(b)
+}
+```
+
+== functions Functions and expressions
+Parameters need types, and so does the return value.
+
+```rs
+fn square(n: i32) -> i32 {
+    n * n
+}
+
+fn main() {
+    println!("{}", square(7));
+}
+```
+```out
+49
+```
+
+There’s no `return` and no semicolon on the last line. The last expression of a block is its value. Adding a semicolon throws the value away, and the compiler complains:
+
+```rs error
+fn square(n: i32) -> i32 {
+    n * n;
+}
+
+fn main() {
+    println!("{}", square(7));
+}
+```
+```err
+error[E0308]: mismatched types
+```
+
+Use `return` to leave early.
+
+### Almost everything is an expression
+
+```rs main
+let n = 7;
+let kind = if n % 2 == 0 { "even" } else { "odd" };
+let area = {
+    let w = 3;
+    let h = 4;
+    w * h
+};
+println!("{kind} {area}");
+```
+```out
+odd 12
+```
+
+### Tuples
+
+A tuple groups a few values. It’s the simplest way to return more than one.
+
+```rs main
+fn min_max(a: i32, b: i32) -> (i32, i32) {
+    if a < b { (a, b) } else { (b, a) }
+}
+---
+let (lo, hi) = min_max(9, 4);
+println!("{lo} {hi}");
+let t = ("Ada", 36);
+println!("{} {}", t.0, t.1);
+```
+```out
+4 9
+Ada 36
+```
+
+A function without `->` returns `()`, the empty tuple, called unit.
+
+Functions can be defined in any order. Rust has no default arguments and no overloading.
+
+? What does `fn f() -> i32 { 5; }` do?
+- Returns 5
+= Doesn’t compile
+- Returns 0
+> The semicolon turns `5` into a statement, so the block’s value is `()`, which isn’t an `i32`.
+
+! Seconds
+Split a number of seconds into minutes and seconds.
+```start
+fn split(total: u32) -> (u32, u32) {
+    (0, 0)
+}
+```
+```test
+split(135) => (2, 15)
+split(59) => (0, 59)
+```
+```solution
+fn split(total: u32) -> (u32, u32) {
+    (total / 60, total % 60)
+}
+```
+
+== conditions if and match
+```rs main
+let temp = 15;
+if temp > 25 {
+    println!("Hot");
+} else if temp > 10 {
+    println!("Mild");
+} else {
+    println!("Cold");
+}
+```
+```out
+Mild
+```
+
+No brackets around the condition, and it must be a `bool`. `if 1` doesn’t compile.
+
+### match
+
+`match` compares a value with patterns, from top to bottom, and takes the first that fits.
+
+```rs main
+let n = 7;
+let s = match n {
+    0 => "zero",
+    1 | 2 | 3 => "small",
+    4..=9 => "medium",
+    x if x < 0 => "negative",
+    _ => "large",
+};
+println!("{s}");
+```
+```out
+medium
+```
+
+`|` means or, `4..=9` is a range that includes 9, `x if ...` adds a test, and `_` matches anything.
+
+You must cover every possibility. If you forget one, the program doesn’t compile, and the message names what’s missing.
+
+```rs main error
+let on = true;
+match on {
+    true => println!("on"),
+}
+```
+```err
+error[E0004]: non-exhaustive patterns: `false` not covered
+```
+
+### Patterns take things apart
+
+```rs main
+let p = (0, 5);
+match p {
+    (0, 0) => println!("origin"),
+    (0, y) => println!("on the y axis at {y}"),
+    (x, _) => println!("x is {x}"),
+}
+```
+```out
+on the y axis at 5
+```
+
+? Which comparison works?
+- `if x = 5`
+= `if x == 5`
+- `if (1 < x < 5)`
+> Assignment isn’t a condition, and comparisons can’t be chained. For ranges use `(1..5).contains(&x)`.
+
+! Ticket price
+Under 5 is free, under 18 costs 5, from 65 costs 6, and everyone else pays 10. Use `match`.
+```start
+fn price(age: u32) -> u32 {
+    10
+}
+```
+```test
+price(3) => 0
+price(17) => 5
+price(18) => 10
+price(65) => 6
+```
+```solution
+fn price(age: u32) -> u32 {
+    match age {
+        0..5 => 0,
+        5..18 => 5,
+        65.. => 6,
+        _ => 10,
+    }
+}
+```
+
+== loops Loops
+`for` goes through a range or a collection.
+
+```rs main
+for i in 0..3 {
+    print!("{i} ");
+}
+for i in (1..=3).rev() {
+    print!("{i} ");
+}
+println!();
+```
+```out
+0 1 2 3 2 1 
+```
+
+`0..3` stops before 3. `1..=3` includes it.
+
+```rs main
+let mut n = 27;
+let mut steps = 0;
+while n != 1 {
+    n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };
+    steps += 1;
+}
+println!("{steps}");
+```
+```out
+111
+```
+
+### loop
+
+`loop` repeats until you `break`, and `break` can carry a value out.
+
+```rs main
+let mut x = 1;
+let first = loop {
+    x *= 3;
+    if x > 50 {
+        break x;
+    }
+};
+println!("{first}");
+```
+```out
+81
+```
+
+### Labels
+
+`break` and `continue` work on the innermost loop. Name a loop to reach an outer one.
+
+```rs main
+'outer: for a in 1..10 {
+    for b in a..10 {
+        if a * b == 42 {
+            println!("{a} {b}");
+            break 'outer;
+        }
+    }
+}
+```
+```out
+6 7
+```
+
+### Position and item
+
+```rs main
+for (i, c) in "abc".chars().enumerate() {
+    print!("{i}{c} ");
+}
+println!();
+```
+```out
+0a 1b 2c 
+```
+
+? How many times does `for i in 5..5` run?
+= Never
+- Once
+- Five times
+> The end isn’t included, so the range is empty. `5..=5` would run once.
+
+! Digit sum
+Add up the digits of a number.
+```start
+fn digit_sum(n: u32) -> u32 {
+    0
+}
+```
+```test
+digit_sum(1234) => 10
+digit_sum(0) => 0
+digit_sum(9001) => 10
+```
+```solution
+fn digit_sum(mut n: u32) -> u32 {
+    let mut sum = 0;
+    while n > 0 {
+        sum += n % 10;
+        n /= 10;
+    }
+    sum
+}
+```
+
+== strings Text: String and &str
+Rust has two string types, and you’ll use both all the time.
+
+- `String` owns its text and can grow.
+- `&str` borrows some text that lives elsewhere. Text in quotes is a `&str`.
+
+```rs main
+let mut s = String::from("Hello");
+s.push_str(", World");
+s.push('!');
+let part: &str = &s[0..5];
+println!("{s} {} {part}", s.len());
+```
+```out
+Hello, World! 13 Hello
+```
+
+To get a `String`, use `String::from("x")`, `"x".to_string()` or `format!`.
+
+Take `&str` as a parameter. It accepts both: `f("text")` and `f(&my_string)`.
+
+```rs main
+fn shout(s: &str) -> String {
+    s.to_uppercase()
+}
+---
+let name = String::from("ada");
+println!("{}{}", shout(&name), shout("!"));
+```
+```out
+ADA!
+```
+
+### Useful methods
+
+```rs main
+let s = "  tea, milk,eggs ";
+let parts: Vec<&str> =
+    s.trim().split(',').map(|p| p.trim()).collect();
+println!("{:?} {}", parts, parts.join("-"));
+println!("{}", "banana".replace("an", "x"));
+println!("{:?}", "key=value".split_once('='));
+println!("{}", "abc".contains('b'));
+```
+```out
+["tea", "milk", "eggs"] tea-milk-eggs
+bxxa
+Some(("key", "value"))
+true
+```
+
+### No indexing by position
+
+`s[0]` doesn’t compile. Text is stored as UTF-8, where a character takes one to four bytes, so “character number 0” isn’t a simple lookup.
+
+```rs main
+let s = "né";
+println!("{} {}", s.len(), s.chars().count());
+println!("{:?}", s.chars().nth(1));
+println!("{}", s.chars().rev().collect::<String>());
+```
+```out
+3 2
+Some('é')
+én
+```
+
+`len` counts bytes. Use `chars()` for characters. Slicing in the middle of a character panics.
+
+### Numbers from text
+
+`"42".parse::<i32>()` gives a `Result`, because it can fail. You’ll learn to handle that soon. Until then, `.unwrap()` takes the value or stops the program.
+
+? Which parameter type is best for a function that only reads text?
+- `String`
+- `&String`
+= `&str`
+> It accepts literals, whole Strings and parts of them, without copying.
+
+! Palindrome
+Return whether a word reads the same both ways.
+```start
+fn is_palindrome(word: &str) -> bool {
+    false
+}
+```
+```test
+is_palindrome("level") => true
+is_palindrome("rust") => false
+is_palindrome("été") => true
+```
+```solution
+fn is_palindrome(word: &str) -> bool {
+    word.chars().eq(word.chars().rev())
+}
+```
+
+== vectors Vectors
+`Vec<T>` is a list that grows.
+
+```rs main
+let mut v = vec![4, 8, 15];
+v.push(16);
+v[1] = 9;
+println!("{} {} {:?}", v[0], v.len(), v.last());
+println!("{:?}", v);
+```
+```out
+4 4 Some(16)
+[4, 9, 15, 16]
+```
+
+### Getting an item
+
+| Write | If the position doesn’t exist |
+| `v[i]` | the program panics |
+| `v.get(i)` | gives `None` |
+
+```rs main
+let v = vec![10, 20, 30];
+println!("{:?} {:?}", v.get(2), v.get(9));
+if let Some(x) = v.get(1) {
+    println!("{x}");
+}
+println!("{}", v[v.len() - 1]);
+```
+```out
+Some(30) None
+20
+30
+```
+
+There are no negative positions. Indexes have to be `usize`, so an `i32` needs `as usize`.
+
+### Slices
+
+`&v[1..3]` borrows part of a vector. Its type is `&[i32]`, which is also the best type for a parameter: it accepts vectors, arrays and parts of both.
+
+```rs main
+fn sum(nums: &[i32]) -> i32 {
+    let mut s = 0;
+    for n in nums {
+        s += n;
+    }
+    s
+}
+---
+let v = vec![1, 2, 3, 4];
+println!("{} {}", sum(&v), sum(&v[1..3]));
+```
+```out
+10 5
+```
+
+### Changing
+
+```rs main
+let mut v = vec![3, 1, 2];
+v.sort();
+v.insert(0, 9);
+let last = v.pop();
+v.remove(1);
+v.retain(|x| *x != 2);
+println!("{:?} {:?}", v, last);
+for x in &mut v {
+    *x *= 10;
+}
+println!("{:?}", v);
+```
+```out
+[9] Some(3)
+[90]
+```
+
+`for x in &v` borrows the items, `for x in &mut v` lets you change them, and `for x in v` uses the vector up.
+
+Arrays have a fixed size that’s part of the type: `let a: [i32; 3] = [1, 2, 3];` or `[0; 100]` for a hundred zeros.
+
+? `let v = vec![1, 2, 3]; let x = v[5];` What happens?
+- x is 0
+- It doesn’t compile
+= It panics
+> Rust always checks. In C and C++ the same mistake reads whatever is in memory.
+
+! Second largest
+Return the second largest different number, or `None`.
+```start
+fn second(nums: &[i32]) -> Option<i32> {
+    None
+}
+```
+```test
+second(&[3, 9, 4]) => Some(4)
+second(&[5, 5]) => None
+second(&[-1, -7, -1]) => Some(-7)
+```
+```solution
+fn second(nums: &[i32]) -> Option<i32> {
+    let mut v = nums.to_vec();
+    v.sort();
+    v.dedup();
+    if v.len() < 2 {
+        return None;
+    }
+    Some(v[v.len() - 2])
+}
+```
+
+# intermediate Ownership, structs, enums, errors, maps and iterators: the heart of Rust.
+== ownership Ownership
+This is the idea that makes Rust different. Three rules:
+
+1. Every value has one owner: a variable.
+2. When the owner goes out of scope, the value is dropped and its memory freed.
+3. Ownership can move to another variable. Then the old one can’t be used any more.
+
+```rs main error
+let a = String::from("hi");
+let b = a;
+println!("{a}");
+```
+```err
+error[E0382]: borrow of moved value: `a`
+```
+
+`let b = a` moved the text to `b`. If both could use it, both would free it. So there’s no garbage collector and no manual freeing, and no bugs from either.
+
+### Copies
+
+Small values such as numbers, `bool`, `char` and `&T` are copied instead. They implement `Copy`.
+
+```rs main
+let a = 5;
+let b = a;
+println!("{a} {b}");
+```
+```out
+5 5
+```
+
+To duplicate something bigger, ask for it with `clone()`. That makes the cost visible.
+
+```rs main
+let a = vec![1, 2];
+let mut b = a.clone();
+b.push(3);
+println!("{:?} {:?}", a, b);
+```
+```out
+[1, 2] [1, 2, 3]
+```
+
+### Functions take ownership too
+
+```rs main
+fn consume(v: Vec<i32>) -> usize {
+    v.len()
+}
+---
+let v = vec![1, 2, 3];
+println!("{}", consume(v));
+// v can't be used here any more
+```
+```out
+3
+```
+
+Often you only want to let a function look at something. That’s borrowing, the next lesson.
+
+### Drop
+
+```rs main
+struct Log(&'static str);
+impl Drop for Log {
+    fn drop(&mut self) {
+        print!("-{} ", self.0);
+    }
+}
+---
+let _a = Log("a");
+{
+    let _b = Log("b");
+}
+let c = Log("c");
+drop(c);
+println!("end");
+```
+```out
+-b -c end
+-a 
+```
+
+Values are dropped at the end of their block, in reverse order. `drop(x)` does it earlier.
+
+? Which of these can still be used after `let y = x;`?
+- A `String`
+- A `Vec<i32>`
+= An `i32`
+> `i32` is `Copy`. The other two own memory on the heap, so they move.
+
+! Take and give back
+Add an exclamation mark to the text and return it, without cloning.
+```start
+fn shout(s: String) -> String {
+    String::new()
+}
+```
+```test
+shout(String::from("hey")) => "hey!"
+```
+```solution
+fn shout(mut s: String) -> String {
+    s.push('!');
+    s
+}
+```
+
+== borrowing Borrowing
+A reference lets you use a value without owning it. `&x` borrows for reading, `&mut x` borrows for changing.
+
+```rs main
+fn total(v: &Vec<i32>) -> i32 {
+    v.iter().sum()
+}
+fn add_one(v: &mut Vec<i32>) {
+    v.push(1);
+}
+---
+let mut v = vec![5, 6];
+add_one(&mut v);
+println!("{} {:?}", total(&v), v);
+```
+```out
+12 [5, 6, 1]
+```
+
+### The rule
+
+At any moment you can have **either** any number of `&` references **or** exactly one `&mut`. Never both.
+
+```rs main error
+let mut v = vec![1, 2, 3];
+let first = &v[0];
+v.push(4);
+println!("{first}");
+```
+```err
+error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immutable
+```
+
+This prevents a real bug. `push` may move the whole vector to a bigger block of memory, and `first` would point to the old one. In C++ the same code compiles and sometimes crashes.
+
+A borrow lasts until its last use, not until the end of the block. So this is fine:
+
+```rs main
+let mut v = vec![1, 2, 3];
+let first = v[0];
+v.push(4);
+println!("{first} {}", v.len());
+```
+```out
+1 4
+```
+
+Here `first` is a copy of the number, not a reference.
+
+### Two mutable borrows
+
+```rs main error
+let mut s = String::from("a");
+let x = &mut s;
+let y = &mut s;
+x.push('b');
+y.push('c');
+```
+```err
+error[E0499]: cannot borrow `s` as mutable more than once at a time
+```
+
+With this rule, data races between threads can’t compile either.
+
+### Nothing outlives its owner
+
+```rs error
+fn make() -> &String {
+    let s = String::from("hi");
+    &s
+}
+
+fn main() {
+    println!("{}", make());
+}
+```
+```err
+error[E0106]: missing lifetime specifier
+```
+
+`s` is dropped when `make` ends, so a reference to it would dangle. Return the `String` itself.
+
+### When the borrow checker says no
+
+- Finish using one borrow before starting the next.
+- Copy or clone the small piece you need.
+- Work with indexes instead of references.
+- Split the work into two steps: collect first, change after.
+
+? You hold `let r = &x;` and use `r` later. What can you do with `x` in between?
+= Read it
+- Change it
+- Move it
+> Any number of readers is fine. Changing or moving needs the reference to be finished.
+
+! Largest first
+Change the vector so the larger of its first two items comes first. Do nothing if it has fewer than two.
+```start
+fn order(v: &mut Vec<i32>) {
+}
+```
+```test
+let mut a = vec![1, 5, 3]; order(&mut a);; a => [5, 1, 3]
+let mut b = vec![7]; order(&mut b);; b => [7]
+```
+```solution
+fn order(v: &mut Vec<i32>) {
+    if v.len() >= 2 && v[0] < v[1] {
+        v.swap(0, 1);
+    }
+}
+```
+
+== structs Structs and methods
+```rs main
+#[derive(Debug, Clone, PartialEq)]
+struct Account {
+    owner: String,
+    balance: i64,
+}
+
+impl Account {
+    fn new(owner: &str) -> Self {
+        Self { owner: owner.to_string(), balance: 0 }
+    }
+    fn deposit(&mut self, amount: i64) {
+        self.balance += amount;
+    }
+    fn describe(&self) -> String {
+        format!("{}: {}", self.owner, self.balance)
+    }
+}
+---
+let mut a = Account::new("Ada");
+a.deposit(50);
+println!("{}", a.describe());
+println!("{:?}", a);
+```
+```out
+Ada: 50
+Account { owner: "Ada", balance: 50 }
+```
+
+- Functions in `impl` that take `self` are methods: `a.deposit(50)`. The others are called with `::`, as in `Account::new`. `new` is only a habit, not a keyword.
+- `&self` reads, `&mut self` changes, and `self` uses the value up.
+- `derive` writes common abilities for you: `Debug` for `{:?}`, `Clone`, `PartialEq` for `==`.
+
+If a variable has the same name as the field, write it once: `Self { owner, balance: 0 }`. To copy the rest from another value: `Account { balance: 9, ..a }`.
+
+### Other shapes
+
+```rs main
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Meters(f64);
+
+struct Marker;
+---
+let d = Meters(2.5);
+let e = d;
+println!("{} {}", d.0, d == e);
+let _m = Marker;
+```
+```out
+2.5 true
+```
+
+A tuple struct with one field is called a newtype. It keeps meters from being mixed up with feet, and costs nothing when the program runs.
+
+### Privacy
+
+Fields are private outside their module unless marked `pub`. That lets a type guarantee things about itself.
+
+? A method is declared `fn close(self)`. What happens after `f.close()`?
+- `f` can be used normally
+= `f` can’t be used any more
+- `f` is empty
+> The method took ownership. It’s a neat way to make “use after close” impossible.
+
+! Counter
+Write `new(limit)`, `add`, which never goes above the limit, and `value`.
+```start
+struct Counter;
+
+impl Counter {
+    fn new(limit: u32) -> Self { Self }
+    fn add(&mut self) {}
+    fn value(&self) -> u32 { 0 }
+}
+```
+```test
+let mut c = Counter::new(2); c.add();; c.value() => 1
+c.add(); c.add();; c.value() => 2
+```
+```solution
+struct Counter {
+    n: u32,
+    limit: u32,
+}
+
+impl Counter {
+    fn new(limit: u32) -> Self {
+        Self { n: 0, limit }
+    }
+    fn add(&mut self) {
+        self.n = (self.n + 1).min(self.limit);
+    }
+    fn value(&self) -> u32 {
+        self.n
+    }
+}
+```
+
+== enums Enums and Option
+An enum is a type with several variants, and each can carry its own data.
+
+```rs main
+enum Shape {
+    Circle(f64),
+    Rect { w: f64, h: f64 },
+    Empty,
+}
+
+fn area(s: &Shape) -> f64 {
+    match s {
+        Shape::Circle(r) => 3.0 * r * r,
+        Shape::Rect { w, h } => w * h,
+        Shape::Empty => 0.0,
+    }
+}
+---
+let all = [
+    Shape::Circle(2.0),
+    Shape::Rect { w: 2.0, h: 5.0 },
+    Shape::Empty,
+];
+for s in &all {
+    println!("{}", area(s));
+}
+```
+```out
+12
+10
+0
+```
+
+Add a variant later and every `match` that doesn’t handle it stops compiling. That turns forgotten cases into a to-do list.
+
+### No null
+
+Rust has no `null`. When a value may be missing, its type is `Option<T>`: either `Some(value)` or `None`. You can’t use the value without dealing with the other case.
+
+```rs main
+let v = vec![3, 8, 5];
+let big = v.iter().find(|x| **x > 4);
+match big {
+    Some(x) => println!("found {x}"),
+    None => println!("nothing"),
+}
+```
+```out
+found 8
+```
+
+### Shorter ways
+
+```rs main
+let a: Option<i32> = Some(4);
+let b: Option<i32> = None;
+println!("{} {}", a.unwrap_or(0), b.unwrap_or(0));
+println!("{:?} {:?}", a.map(|x| x * 2), b.or(a));
+if let Some(x) = a && x > 3 {
+    println!("big {x}");
+}
+let Some(y) = a else {
+    return;
+};
+println!("{y}");
+```
+```out
+4 0
+Some(8) Some(4)
+big 4
+4
+```
+
+`if let` handles one pattern. `let ... else` takes the value or leaves the function.
+
+`unwrap()` takes the value or panics. It’s fine in examples and tests. In real code, prefer one of the above, or `expect("why this can't be None")`.
+
+### Yes or no
+
+`matches!(s, Shape::Circle(_))` gives a `bool`.
+
+? What’s the type of `v.first()` for a `Vec<String>`?
+- `String`
+- `&String`
+= `Option<&String>`
+> The vector may be empty, and you only borrow the item.
+
+! Traffic light
+Write the enum’s `next` method: red, green, yellow, then red again.
+```start
+#[derive(Debug, PartialEq)]
+enum Light { Red, Green, Yellow }
+
+impl Light {
+    fn next(self) -> Light {
+        self
+    }
+}
+```
+```test
+Light::Red.next() => Green
+Light::Green.next() => Yellow
+Light::Yellow.next() => Red
+```
+```solution
+#[derive(Debug, PartialEq)]
+enum Light { Red, Green, Yellow }
+
+impl Light {
+    fn next(self) -> Light {
+        match self {
+            Light::Red => Light::Green,
+            Light::Green => Light::Yellow,
+            Light::Yellow => Light::Red,
+        }
+    }
+}
+```
+
+== errors Handling errors
+Functions that can fail return `Result<T, E>`: `Ok(value)` or `Err(reason)`.
+
+```rs main
+fn half(n: i32) -> Result<i32, String> {
+    if n % 2 == 0 {
+        Ok(n / 2)
+    } else {
+        Err(format!("{n} is odd"))
+    }
+}
+---
+for n in [8, 7] {
+    match half(n) {
+        Ok(x) => println!("{x}"),
+        Err(e) => println!("error: {e}"),
+    }
+}
+```
+```out
+4
+error: 7 is odd
+```
+
+### The question mark
+
+`?` takes the value out of an `Ok`. If it’s an `Err`, it returns that from the current function at once.
+
+```rs main
+fn add(a: &str, b: &str)
+        -> Result<i32, ParseIntError> {
+    let x: i32 = a.parse()?;
+    let y: i32 = b.parse()?;
+    Ok(x + y)
+}
+---
+println!("{:?}", add("2", "3"));
+println!("{}", add("2", "x").is_err());
+```
+```out
+Ok(5)
+true
+```
+
+It works with `Option` too, in functions that return an `Option`.
+
+### Your own error type
+
+```rs main
+#[derive(Debug)]
+enum AgeError {
+    NotANumber(ParseIntError),
+    TooYoung(u32),
+}
+impl From<ParseIntError> for AgeError {
+    fn from(e: ParseIntError) -> Self {
+        AgeError::NotANumber(e)
+    }
+}
+fn check(s: &str) -> Result<u32, AgeError> {
+    let n: u32 = s.parse()?;
+    if n < 18 {
+        return Err(AgeError::TooYoung(n));
+    }
+    Ok(n)
+}
+---
+println!("{:?}", check("12"));
+println!("{:?}", check("30"));
+println!("{}", matches!(check("x"),
+    Err(AgeError::NotANumber(_))));
+```
+```out
+Err(TooYoung(12))
+Ok(30)
+true
+```
+
+`?` uses `From` to convert the error on the way out. The `thiserror` library writes this boilerplate for you.
+
+In programs, as opposed to libraries, many people return `Result<T, Box<dyn std::error::Error>>` or use the `anyhow` library. Both accept any error.
+
+### panic
+
+`panic!` stops the thread. Use it for bugs, not for things that can happen: a broken rule inside your code, yes. A missing file, no.
+
+```rs main crash
+let x: Result<i32, &str> = Err("no luck");
+x.unwrap();
+```
+```err
+called `Result::unwrap()` on an `Err` value: "no luck"
+```
+
+? `let n: i32 = s.parse()?;` is in a function returning `()`. What happens?
+- It panics on bad input
+= It doesn’t compile
+- Errors are ignored
+> `?` needs somewhere to return the error to. Change the return type, or handle it with `match`.
+
+! Parse a pair
+Turn text such as `"3,4"` into a pair. Return `None` if anything is wrong with it.
+```start
+fn pair(s: &str) -> Option<(i32, i32)> {
+    None
+}
+```
+```test
+pair("3,4") => Some((3, 4))
+pair("3") => None
+pair("3,x") => None
+```
+```solution
+fn pair(s: &str) -> Option<(i32, i32)> {
+    let (a, b) = s.split_once(',')?;
+    Some((a.parse().ok()?, b.parse().ok()?))
+}
+```
+
+== maps Maps and sets
+```rs main
+let mut ages = HashMap::new();
+ages.insert("Ada", 36);
+ages.insert("Bo", 41);
+println!("{:?} {:?}", ages.get("Ada"), ages.get("Cy"));
+println!("{}", ages["Bo"]);
+println!("{}", ages.contains_key("Cy"));
+```
+```out
+Some(36) None
+41
+false
+```
+
+`get` returns an `Option`. `ages["Cy"]` would panic.
+
+### The entry API
+
+`entry` finds a place for the key, and `or_insert` fills it if it’s empty. You get a mutable reference back.
+
+```rs main
+let mut count = BTreeMap::new();
+for c in "banana".chars() {
+    *count.entry(c).or_insert(0) += 1;
+}
+println!("{:?}", count);
+let mut by_len: BTreeMap<usize, Vec<&str>> =
+    BTreeMap::new();
+for w in ["hi", "yo", "hey"] {
+    by_len.entry(w.len()).or_default().push(w);
+}
+println!("{:?}", by_len);
+```
+```out
+{'a': 3, 'b': 1, 'n': 2}
+{2: ["hi", "yo"], 3: ["hey"]}
+```
+
+`HashMap` has no order, and it differs from run to run. `BTreeMap` keeps its keys sorted.
+
+### Going through it
+
+```rs main
+let m = BTreeMap::from([("tea", 3), ("milk", 0)]);
+for (name, n) in &m {
+    println!("{name} {n}");
+}
+let total: i32 = m.values().sum();
+println!("{total}");
+```
+```out
+milk 0
+tea 3
+3
+```
+
+Write `&m`. Without it, the loop uses the map up.
+
+### Sets
+
+```rs main
+let a = HashSet::from([1, 2, 3]);
+let b = HashSet::from([2, 3, 4]);
+let mut both: Vec<_> = a.intersection(&b).collect();
+both.sort();
+println!("{:?}", both);
+let mut seen = HashSet::new();
+println!("{} {}", seen.insert(5), seen.insert(5));
+```
+```out
+[2, 3]
+true false
+```
+
+`insert` returns `false` if the value was already there.
+
+### Keys
+
+A key type needs `Eq` and `Hash` (for `HashMap`) or `Ord` (for `BTreeMap`). You can derive them. `f64` has neither, because NaN isn’t equal to itself.
+
+? What does `m.insert(k, v)` return on a HashMap?
+- Nothing
+- true if the key is new
+= The old value as an `Option`
+> Sets return a `bool`. Maps return the value they replaced.
+
+! First repeated
+Return the first letter that appears for a second time.
+```start
+fn first_repeat(s: &str) -> Option<char> {
+    None
+}
+```
+```test
+first_repeat("abcbad") => Some('b')
+first_repeat("abc") => None
+```
+```solution
+fn first_repeat(s: &str) -> Option<char> {
+    let mut seen = HashSet::new();
+    s.chars().find(|c| !seen.insert(*c))
+}
+```
+
+== iterators Closures and iterators
+A closure is a small function without a name that can use the variables around it.
+
+```rs main
+let step = 10;
+let add = |n| n + step;
+println!("{}", add(5));
+let mut count = 0;
+let mut tick = || count += 1;
+tick();
+tick();
+println!("{count}");
+```
+```out
+15
+2
+```
+
+It borrows what it uses. `move || ...` makes it take ownership instead, which you need when it outlives the function or goes to another thread.
+
+### Iterators
+
+```rs main
+let v = vec![1, 2, 3, 4, 5];
+let r: Vec<i32> = v
+    .iter()
+    .filter(|x| **x % 2 == 1)
+    .map(|x| x * x)
+    .collect();
+println!("{:?}", r);
+println!("{}", v.iter().sum::<i32>());
+println!("{:?}", v.iter().max());
+println!("{}", v.iter().any(|x| *x > 4));
+```
+```out
+[1, 9, 25]
+15
+Some(5)
+true
+```
+
+Iterators are lazy: `filter` and `map` do nothing until something like `collect`, `sum` or a `for` loop asks for items. They compile to code as fast as a hand-written loop.
+
+### Three ways to start
+
+| Method | Items | The collection |
+| `iter()` | `&T` | stays |
+| `iter_mut()` | `&mut T` | stays, and can change |
+| `into_iter()` | `T` | is used up |
+
+### Worth knowing
+
+```rs main
+let a = [1, 2, 3, 4];
+println!("{:?}", a.iter().rev().take(2)
+    .collect::<Vec<_>>());
+println!("{:?}", a.iter().zip("xyz".chars())
+    .last());
+println!("{}", a.iter().fold(1, |p, x| p * x));
+println!("{:?}", a.chunks(3).collect::<Vec<_>>());
+println!("{:?}", a.windows(2)
+    .map(|w| w[0] + w[1]).collect::<Vec<_>>());
+println!("{:?}", a.iter().position(|x| *x == 3));
+```
+```out
+[4, 3]
+Some((3, 'z'))
+24
+[[1, 2, 3], [4]]
+[3, 5, 7]
+Some(2)
+```
+
+`collect` can build many things. The type you ask for decides: a `Vec`, a `String`, a `HashMap` from pairs, or even a `Result` that stops at the first error.
+
+```rs main
+let good: Result<Vec<i32>, _> =
+    "1 2 3".split(' ').map(|s| s.parse()).collect();
+println!("{:?}", good);
+let bad: Result<Vec<i32>, ParseIntError> =
+    "1 x 3".split(' ').map(|s| s.parse()).collect();
+println!("{}", bad.is_err());
+```
+```out
+Ok([1, 2, 3])
+true
+```
+
+? What does `v.iter().map(|x| println!("{x}"));` print?
+- Every item
+= Nothing
+> The iterator is never used. The compiler warns: “iterators are lazy and do nothing unless consumed”. Use `for` or `for_each`.
+
+! Total length
+Return the combined length of all words that start with the letter.
+```start
+fn total(words: &[&str], c: char) -> usize {
+    0
+}
+```
+```test
+total(&["apple", "ant", "bee"], 'a') => 8
+total(&[], 'a') => 0
+```
+```solution
+fn total(words: &[&str], c: char) -> usize {
+    words
+        .iter()
+        .filter(|w| w.starts_with(c))
+        .map(|w| w.len())
+        .sum()
+}
+```
+
+== modules Modules, crates and tests
+A module groups code and hides what’s private.
+
+```rs
+mod bank {
+    pub struct Account {
+        balance: i64,
+    }
+    impl Account {
+        pub fn new() -> Self {
+            Self { balance: 0 }
+        }
+        pub fn deposit(&mut self, n: i64) {
+            self.balance += n;
+        }
+        pub fn balance(&self) -> i64 {
+            self.balance
+        }
+    }
+}
+
+use bank::Account;
+
+fn main() {
+    let mut a = Account::new();
+    a.deposit(5);
+    println!("{}", a.balance());
+}
+```
+```out
+5
+```
+
+Everything is private unless marked `pub`. Outside `bank`, `a.balance = 1000` doesn’t compile.
+
+`mod bank;` with a semicolon loads the module from `bank.rs`. `crate::` starts a path at the top of your project, and `super::` one level up.
+
+### Cargo.toml
+
+```text
+[package]
+name = "shop"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+```
+
+`cargo add serde` writes that last line for you. Libraries, called crates, come from crates.io. A package can have a program in `src/main.rs` and a library in `src/lib.rs`.
+
+### Tests
+
+```rs norun
+pub fn add(a: i32, b: i32) -> i32 {
+    a + b
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn adds() {
+        assert_eq!(add(2, 2), 4);
+    }
+
+    #[test]
+    #[should_panic]
+    fn panics() {
+        let v: Vec<i32> = vec![];
+        v[0];
+    }
+}
+```
+
+`cargo test` runs them. `#[cfg(test)]` leaves the module out of normal builds. Examples in documentation comments (`///`) are run as tests too.
+
+### Everyday commands
+
+| Command | Does |
+| `cargo check` | finds errors without building, fast |
+| `cargo run --release` | runs with optimisation |
+| `cargo clippy` | suggests better code |
+| `cargo fmt` | formats everything |
+
+? A struct is `pub`, but its field isn’t. Can other modules create one with `Account { balance: 5 }`?
+- Yes
+= No, they need a function such as `new`
+> All fields must be visible to build a struct directly. That’s how a type protects its rules.
+
+! Make it work
+The test calls `shop::total`. Write the module so that it compiles. It returns price times count.
+```start
+mod shop {
+    fn total(price: u32, count: u32) -> u32 {
+        0
+    }
+}
+```
+```test
+shop::total(3, 4) => 12
+```
+```solution
+mod shop {
+    pub fn total(price: u32, count: u32) -> u32 {
+        price * count
+    }
+}
+```
+
+# advanced Traits, generics, lifetimes and smart pointers.
+== traits Traits and generics
+A trait lists what a type can do. Types implement it, and functions can ask for it.
+
+```rs main
+trait Speak {
+    fn name(&self) -> String;
+    fn speak(&self) -> String {
+        format!("{} makes a sound", self.name())
+    }
+}
+struct Dog;
+struct Cat;
+impl Speak for Dog {
+    fn name(&self) -> String { "Dog".into() }
+    fn speak(&self) -> String { "Woof".into() }
+}
+impl Speak for Cat {
+    fn name(&self) -> String { "Cat".into() }
+}
+---
+println!("{}", Dog.speak());
+println!("{}", Cat.speak());
+```
+```out
+Woof
+Cat makes a sound
+```
+
+A method with a body in the trait is a default that types can replace.
+
+### Generic functions
+
+```rs main
+fn largest<T: PartialOrd + Copy>(v: &[T]) -> T {
+    let mut best = v[0];
+    for &x in v {
+        if x > best {
+            best = x;
+        }
+    }
+    best
+}
+---
+println!("{}", largest(&[3, 9, 4]));
+println!("{}", largest(&[0.5, 0.1]));
+```
+```out
+9
+0.5
+```
+
+`T: PartialOrd + Copy` is a **bound**: it says what the function needs. Without it, `>` doesn’t compile. The compiler writes a separate version for each type you use (monomorphisation), so generics cost nothing at run time.
+
+Three ways to write the same thing:
+
+```rs main
+fn a<T: Display>(x: T) -> String { x.to_string() }
+fn b(x: impl Display) -> String { x.to_string() }
+fn c<T>(x: T) -> String
+where
+    T: Display,
+{
+    x.to_string()
+}
+---
+println!("{}{}{}", a(1), b('b'), c("c"));
+```
+```out
+1bc
+```
+
+### Traits you’ll implement often
+
+```rs main
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+struct Vec2 { x: i32, y: i32 }
+
+impl Add for Vec2 {
+    type Output = Vec2;
+    fn add(self, o: Vec2) -> Vec2 {
+        Vec2 { x: self.x + o.x, y: self.y + o.y }
+    }
+}
+impl Display for Vec2 {
+    fn fmt(&self, f: &mut fmt::Formatter)
+            -> fmt::Result {
+        write!(f, "({}, {})", self.x, self.y)
+    }
+}
+---
+let a = Vec2 { x: 1, y: 2 };
+println!("{} {}", a + a, Vec2::default());
+```
+```out
+(2, 4) (0, 0)
+```
+
+Implementing `Display` gives you `to_string()` for free. Implementing `From<A> for B` gives you `a.into()`.
+
+### The orphan rule
+
+You can implement a trait for a type only if at least one of them is yours. To add `Display` to `Vec<T>`, wrap it in a newtype.
+
+? What does `impl Trait` mean as a return type?
+- Any type that implements it, chosen while running
+= One specific type, which the caller doesn’t get to know
+- A trait object
+> Every path must return the same concrete type. To mix types, return `Box<dyn Trait>`.
+
+! Describe
+Write a trait `Area` with a method `area`, implement it for both types, and make `total` add them up.
+```start
+struct Square(f64);
+struct Rect(f64, f64);
+
+fn total(a: &Square, b: &Rect) -> f64 {
+    0.0
+}
+```
+```test
+total(&Square(3.0), &Rect(2.0, 5.0)) => 19.0
+Square(2.0).area() => 4.0
+```
+```solution
+trait Area {
+    fn area(&self) -> f64;
+}
+struct Square(f64);
+struct Rect(f64, f64);
+
+impl Area for Square {
+    fn area(&self) -> f64 { self.0 * self.0 }
+}
+impl Area for Rect {
+    fn area(&self) -> f64 { self.0 * self.1 }
+}
+
+fn total(a: &impl Area, b: &impl Area) -> f64 {
+    a.area() + b.area()
+}
+```
+
+== trait-objects Trait objects
+With generics, the compiler knows the exact type. Sometimes you need a list of different types that share a trait. That’s `dyn Trait`.
+
+```rs main
+trait Shape {
+    fn area(&self) -> f64;
+}
+struct Circle(f64);
+struct Square(f64);
+impl Shape for Circle {
+    fn area(&self) -> f64 { 3.0 * self.0 * self.0 }
+}
+impl Shape for Square {
+    fn area(&self) -> f64 { self.0 * self.0 }
+}
+---
+let shapes: Vec<Box<dyn Shape>> =
+    vec![Box::new(Circle(2.0)), Box::new(Square(3.0))];
+let total: f64 = shapes.iter().map(|s| s.area()).sum();
+println!("{total}");
+```
+```out
+21
+```
+
+`Box` is needed because the types have different sizes, and a vector needs items of one size.
+
+### How it works
+
+`&dyn Shape` is two pointers: one to the data, one to a table of the type’s methods (the vtable). Each call looks the method up in the table. That’s dynamic dispatch.
+
+| | Generics | `dyn Trait` |
+| Which function runs | decided while compiling | decided while running |
+| Speed | can be inlined | one extra lookup |
+| Program size | one copy per type | one copy |
+| Mixed types in a list | no | yes |
+
+### Not every trait qualifies
+
+A trait can be used as `dyn` only if it’s *dyn compatible*. Its methods can’t be generic, and can’t return `Self`. `Clone` isn’t, for example.
+
+### Or use an enum
+
+If you know all the types in advance, an enum is usually simpler and faster, and `match` checks that you’ve handled them all. Use trait objects when others should be able to add types.
+
+### Returning closures
+
+Every closure has its own type, so a list of them, or a choice between two, needs a box too.
+
+```rs main
+fn pick(double: bool) -> Box<dyn Fn(i32) -> i32> {
+    if double {
+        Box::new(|x| x * 2)
+    } else {
+        Box::new(|x| x + 1)
+    }
+}
+---
+println!("{} {}", pick(true)(5), pick(false)(5));
+```
+```out
+10 6
+```
+
+`Fn` can be called any number of times, `FnMut` may change what it captured, and `FnOnce` may use it up, so it can be called once.
+
+? Why doesn’t `Vec<dyn Shape>` compile?
+- Traits can’t go in vectors
+= The size of `dyn Shape` isn’t known
+- It needs `mut`
+> Put each one behind a pointer: `Box<dyn Shape>`, `Rc<dyn Shape>` or `&dyn Shape`.
+
+! Run them all
+Apply each function in turn, starting with `x`.
+```start
+fn apply(fs: &[Box<dyn Fn(i32) -> i32>], x: i32) -> i32 {
+    0
+}
+```
+```test
+apply(&[Box::new(|x| x + 1), Box::new(|x| x * 10)], 4) => 50
+apply(&[], 7) => 7
+```
+```solution
+fn apply(fs: &[Box<dyn Fn(i32) -> i32>], x: i32) -> i32 {
+    fs.iter().fold(x, |v, f| f(v))
+}
+```
+
+== lifetimes Lifetimes
+Every reference has a lifetime: the part of the program where it’s valid. Usually the compiler works it out. When a function returns a reference and has several to choose from, you have to say which one it comes from.
+
+```rs error
+fn longer(a: &str, b: &str) -> &str {
+    if a.len() >= b.len() { a } else { b }
+}
+
+fn main() {
+    println!("{}", longer("hi", "hey"));
+}
+```
+```err
+error[E0106]: missing lifetime specifier
+```
+
+```rs
+fn longer<'a>(a: &'a str, b: &'a str) -> &'a str {
+    if a.len() >= b.len() { a } else { b }
+}
+
+fn main() {
+    println!("{}", longer("hi", "hey"));
+}
+```
+```out
+hey
+```
+
+`'a` is a name, read “tick a”. The signature says: the result is valid as long as both inputs are. It doesn’t change how long anything lives. It only describes it, so the compiler can check callers.
+
+```rs main error
+fn longer<'a>(a: &'a str, b: &'a str) -> &'a str {
+    if a.len() >= b.len() { a } else { b }
+}
+---
+let a = String::from("long text");
+let r;
+{
+    let b = String::from("short");
+    r = longer(&a, &b);
+}
+println!("{r}");
+```
+```err
+error[E0597]: `b` does not live long enough
+```
+
+### When you can leave them out
+
+- Each reference parameter gets its own lifetime.
+- With exactly one input reference, the output gets that one.
+- In a method with `&self`, the output gets the lifetime of `self`.
+
+If these rules settle it, you write nothing.
+
+### Structs that borrow
+
+```rs main
+struct Words<'a> {
+    text: &'a str,
+}
+impl<'a> Words<'a> {
+    fn first(&self) -> &'a str {
+        self.text.split(' ').next().unwrap_or("")
+    }
+}
+---
+let s = String::from("dry run");
+let w = Words { text: &s };
+println!("{}", w.first());
+```
+```out
+dry
+```
+
+The struct can’t outlive the text it borrows. If that gets in your way, store a `String` instead. Owning data is often the simpler design.
+
+### 'static
+
+`&'static str` lives for the whole program, like text in quotes. As a bound, `T: 'static` means “contains no short-lived references”. An owned `String` satisfies it.
+
+? What does adding `'a` do to how long a value lives?
+- Extends it
+- Shortens it
+= Nothing
+> Lifetimes describe what’s already true. To make something live longer, move its owner.
+
+! First word
+Return the first word of whichever text has more words. On a tie, use `a`.
+```start
+fn first<'a>(a: &'a str, b: &'a str) -> &'a str {
+    ""
+}
+```
+```test
+first("one two", "three") => "one"
+first("x", "y z") => "y"
+first("p", "q") => "p"
+```
+```solution
+fn first<'a>(a: &'a str, b: &'a str) -> &'a str {
+    let count = |s: &str| s.split_whitespace().count();
+    let s = if count(b) > count(a) { b } else { a };
+    s.split_whitespace().next().unwrap_or("")
+}
+```
+
+== smart-pointers Box, Rc and RefCell
+### Box: put it on the heap
+
+A type that contains itself would have infinite size. A `Box` is a pointer with a fixed size, and it owns what it points to.
+
+```rs main
+#[derive(Debug)]
+enum List {
+    Node(i32, Box<List>),
+    End,
+}
+use List::{End, Node};
+
+fn sum(l: &List) -> i32 {
+    match l {
+        Node(x, rest) => x + sum(rest),
+        End => 0,
+    }
+}
+---
+let l = Node(1, Box::new(Node(2, Box::new(End))));
+println!("{}", sum(&l));
+```
+```out
+3
+```
+
+### Rc: several owners
+
+`Rc` counts its owners. `Rc::clone` adds one without copying the data. When the count reaches zero, the value is dropped.
+
+```rs main
+let a = Rc::new(String::from("shared"));
+let b = Rc::clone(&a);
+println!("{} {}", a.len(), Rc::strong_count(&a));
+drop(b);
+println!("{}", Rc::strong_count(&a));
+```
+```out
+6 2
+1
+```
+
+`Rc` is for one thread. `Arc` is the version for several. Both only give shared, read-only access.
+
+### RefCell: check while running
+
+`RefCell` lets you change something through a shared reference. The borrowing rule still holds, but it’s checked while the program runs.
+
+```rs main
+let total = Rc::new(RefCell::new(0));
+let other = Rc::clone(&total);
+*other.borrow_mut() += 5;
+*total.borrow_mut() += 1;
+println!("{}", total.borrow());
+```
+```out
+6
+```
+
+Break the rule and it panics:
+
+```rs main crash
+let c = RefCell::new(1);
+let a = c.borrow_mut();
+let b = c.borrow_mut();
+println!("{a} {b}");
+```
+```err
+already borrowed
+```
+
+This is called interior mutability. For small `Copy` values, `Cell` does it with `get` and `set` and can’t panic.
+
+### Circles leak
+
+Two `Rc`s that point to each other never reach zero. Use `Weak` for the way back, for example from child to parent. `upgrade()` gives an `Option<Rc<T>>`.
+
+```rs main
+struct Child { parent: RefCell<Weak<String>> }
+---
+let p = Rc::new(String::from("parent"));
+let c = Child { parent: RefCell::new(Weak::new()) };
+*c.parent.borrow_mut() = Rc::downgrade(&p);
+println!("{:?}", c.parent.borrow().upgrade());
+drop(p);
+println!("{:?}", c.parent.borrow().upgrade());
+```
+```out
+Some("parent")
+None
+```
+
+### Choosing
+
+| Need | Use |
+| one owner, on the heap | `Box<T>` |
+| several owners, one thread | `Rc<T>` |
+| several owners, several threads | `Arc<T>` |
+| change through a shared reference | `RefCell<T>` or `Mutex<T>` |
+
+Reach for plain ownership and `&mut` first. `Rc<RefCell<T>>` everywhere is usually a sign of a design carried over from another language.
+
+? What does `Rc::clone(&a)` copy?
+- The data
+= Only the pointer, and it adds one to the count
+- Nothing at all
+> That’s why people write `Rc::clone(&a)` instead of `a.clone()`: to show that it’s cheap.
+
+! Tree height
+Return the number of levels in the tree.
+```start
+struct Node {
+    left: Option<Box<Node>>,
+    right: Option<Box<Node>>,
+}
+
+fn height(n: &Option<Box<Node>>) -> usize {
+    0
+}
+```
+```test
+height(&None) => 0
+let leaf = Some(Box::new(Node { left: None, right: None }));; height(&leaf) => 1
+let t = Some(Box::new(Node { left: leaf, right: None }));; height(&t) => 2
+```
+```solution
+struct Node {
+    left: Option<Box<Node>>,
+    right: Option<Box<Node>>,
+}
+
+fn height(n: &Option<Box<Node>>) -> usize {
+    match n {
+        None => 0,
+        Some(n) => {
+            1 + height(&n.left).max(height(&n.right))
+        }
+    }
+}
+```
+
+== own-iterators Iterators and conversions of your own
+Implement `next`, and you get more than seventy other methods for free.
+
+```rs main
+struct Countdown(u32);
+
+impl Iterator for Countdown {
+    type Item = u32;
+    fn next(&mut self) -> Option<u32> {
+        if self.0 == 0 {
+            return None;
+        }
+        self.0 -= 1;
+        Some(self.0 + 1)
+    }
+}
+---
+for n in Countdown(3) {
+    print!("{n} ");
+}
+let s: u32 = Countdown(4).filter(|n| n % 2 == 0).sum();
+println!("{s}");
+```
+```out
+3 2 1 6
+```
+
+`type Item` is an associated type: each implementation picks one.
+
+### Returning an iterator
+
+```rs main
+fn evens(v: &[i32]) -> impl Iterator<Item = &i32> {
+    v.iter().filter(|x| **x % 2 == 0)
+}
+---
+println!("{:?}", evens(&[1, 2, 4]).collect::<Vec<_>>());
+```
+```out
+[2, 4]
+```
+
+`std::iter::from_fn` and `successors` make one from a closure:
+
+```rs main
+let p: Vec<u32> =
+    iter::successors(Some(1), |x| Some(x * 3))
+        .take_while(|x| *x < 100)
+        .collect();
+println!("{:?}", p);
+```
+```out
+[1, 3, 9, 27, 81]
+```
+
+### Looping over your own type
+
+`for x in &deck` works if `&Deck` implements `IntoIterator`.
+
+```rs main
+struct Deck { cards: Vec<char> }
+
+impl<'a> IntoIterator for &'a Deck {
+    type Item = &'a char;
+    type IntoIter = std::slice::Iter<'a, char>;
+    fn into_iter(self) -> Self::IntoIter {
+        self.cards.iter()
+    }
+}
+---
+let d = Deck { cards: vec!['A', 'K'] };
+for c in &d {
+    print!("{c}");
+}
+println!();
+```
+```out
+AK
+```
+
+### Conversions
+
+```rs main
+#[derive(Debug)]
+struct Celsius(f64);
+impl From<f64> for Celsius {
+    fn from(v: f64) -> Self { Celsius(v) }
+}
+impl FromStr for Celsius {
+    type Err = ParseFloatError;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        Ok(Celsius(s.trim_end_matches('C').parse()?))
+    }
+}
+use std::num::ParseFloatError;
+---
+let a: Celsius = 21.5.into();
+println!("{:?} {:?}", a, "30C".parse::<Celsius>());
+```
+```out
+Celsius(21.5) Ok(Celsius(30.0))
+```
+
+Use `From` when it can’t fail, `TryFrom` or `FromStr` when it can. `AsRef<str>` as a bound accepts anything that can be viewed as a `&str`.
+
+### Deref
+
+`&String` becomes `&str` automatically because `String` implements `Deref<Target = str>`. That’s why a `String` has all the methods of `str`, and a `Box<T>` those of `T`.
+
+? You implement `From<A> for B`. What else do you get?
+- `From<B> for A`
+= `Into<B> for A`
+- `TryFrom<B> for A`
+> Always implement `From`, and let `Into` follow.
+
+! Fibonacci
+Write an iterator that yields 0, 1, 1, 2, 3, 5 and so on.
+```start
+struct Fib {
+    a: u64,
+    b: u64,
+}
+
+fn fib() -> Fib {
+    Fib { a: 0, b: 1 }
+}
+
+impl Iterator for Fib {
+    type Item = u64;
+    fn next(&mut self) -> Option<u64> {
+        None
+    }
+}
+```
+```test
+fib().take(7).collect::<Vec<_>>() => [0, 1, 1, 2, 3, 5, 8]
+fib().nth(50) => Some(12586269025)
+```
+```solution
+struct Fib {
+    a: u64,
+    b: u64,
+}
+
+fn fib() -> Fib {
+    Fib { a: 0, b: 1 }
+}
+
+impl Iterator for Fib {
+    type Item = u64;
+    fn next(&mut self) -> Option<u64> {
+        let now = self.a;
+        self.a = self.b;
+        self.b += now;
+        Some(now)
+    }
+}
+```
+
+# expert Threads, async, unsafe code, macros and performance.
+== threads Threads
+```rs main
+let v = vec![1, 2, 3];
+let h = thread::spawn(move || {
+    v.iter().sum::<i32>()
+});
+println!("{}", h.join().unwrap());
+```
+```out
+6
+```
+
+`move` hands `v` to the thread. Without it, the closure would borrow `v`, and the compiler refuses, because the thread might outlive the function. `join` waits and returns the result, or an error if the thread panicked.
+
+### Scoped threads
+
+If the threads finish before the function does, they may borrow.
+
+```rs main
+let mut data = vec![1, 2, 3, 4];
+thread::scope(|s| {
+    for part in data.chunks_mut(2) {
+        s.spawn(move || {
+            for x in part {
+                *x *= 10;
+            }
+        });
+    }
+});
+println!("{:?}", data);
+```
+```out
+[10, 20, 30, 40]
+```
+
+Each thread gets its own part, so there’s nothing to lock.
+
+### Sharing: Arc and Mutex
+
+```rs main
+let total = Arc::new(Mutex::new(0));
+let hs: Vec<_> = (0..4)
+    .map(|i| {
+        let total = Arc::clone(&total);
+        thread::spawn(move || {
+            *total.lock().unwrap() += i;
+        })
+    })
+    .collect();
+for h in hs {
+    h.join().unwrap();
+}
+println!("{}", total.lock().unwrap());
+```
+```out
+6
+```
+
+The data is *inside* the mutex, so you can’t touch it without locking. The lock is released when the guard goes out of scope. `lock()` returns a `Result`, because a mutex is “poisoned” if a thread panicked while holding it.
+
+`RwLock` allows many readers or one writer. Atomics such as `AtomicU64` are enough for simple counters.
+
+### Passing messages
+
+```rs main
+let (tx, rx) = mpsc::channel();
+for id in 0..3 {
+    let tx = tx.clone();
+    thread::spawn(move || tx.send(id * 10).unwrap());
+}
+drop(tx);
+let mut got: Vec<i32> = rx.iter().collect();
+got.sort();
+println!("{:?}", got);
+```
+```out
+[0, 10, 20]
+```
+
+The loop over `rx` ends when every sender is gone, which is why the original `tx` has to be dropped.
+
+### Send and Sync
+
+These two marker traits are how the compiler prevents data races. `Send` means a value may move to another thread. `Sync` means a shared reference to it may. `Rc` and `RefCell` don’t qualify, so this is a compile error rather than a rare crash:
+
+```rs main error
+let r = Rc::new(5);
+thread::spawn(move || println!("{r}"));
+```
+```err
+error[E0277]: `Rc<i32>` cannot be sent between threads safely
+```
+
+Rust prevents data races, not deadlocks. Take locks in a fixed order, and hold them briefly.
+
+? Why is the mutex inside an `Arc`?
+- To make it faster
+= Each thread needs its own owner of the same mutex
+- Mutex doesn’t work without it
+> With scoped threads you can simply borrow the mutex, without `Arc`.
+
+! Parallel sum
+Add up the numbers using two scoped threads, one for each half.
+```start
+fn sum(v: &[i64]) -> i64 {
+    0
+}
+```
+```test
+sum(&[1, 2, 3, 4, 5]) => 15
+sum(&[]) => 0
+```
+```solution
+fn sum(v: &[i64]) -> i64 {
+    let (a, b) = v.split_at(v.len() / 2);
+    thread::scope(|s| {
+        let x = s.spawn(|| a.iter().sum::<i64>());
+        let y = s.spawn(|| b.iter().sum::<i64>());
+        x.join().unwrap() + y.join().unwrap()
+    })
+}
+```
+
+== async Async
+Async code handles many waiting tasks on few threads. An `async fn` returns a **future**: a value that will produce a result when it’s driven to the end.
+
+```rs norun
+// needs the tokio crate
+use tokio::time::{sleep, Duration};
+
+async fn fetch(name: &str, ms: u64) -> String {
+    sleep(Duration::from_millis(ms)).await;
+    format!("{name} done")
+}
+
+#[tokio::main]
+async fn main() {
+    let (a, b) = tokio::join!(
+        fetch("a", 200), fetch("b", 100));
+    println!("{a}, {b}");   // after about 200 ms
+}
+```
+
+Futures are lazy. Calling `fetch(...)` does nothing until you `.await` it or hand it to a runtime.
+
+Rust has the syntax built in but no runtime. Tokio is the usual choice.
+
+### What a future is
+
+The compiler turns an `async fn` into a state machine with one state per `.await`. A runtime calls `poll` on it. It answers `Ready(value)` or `Pending`, and arranges to be woken later. A tiny runtime fits on a screen:
+
+```rs
+use std::future::Future;
+use std::pin::pin;
+use std::task::{Context, Poll, Waker};
+
+fn block_on<F: Future>(f: F) -> F::Output {
+    let mut f = pin!(f);
+    let mut cx = Context::from_waker(Waker::noop());
+    loop {
+        if let Poll::Ready(x) = f.as_mut().poll(&mut cx) {
+            return x;
+        }
+    }
+}
+
+async fn add(a: i32, b: i32) -> i32 {
+    a + b
+}
+
+fn main() {
+    println!("{}", block_on(async {
+        add(1, 2).await * 10
+    }));
+}
+```
+```out
+30
+```
+
+This one wastes power by asking again and again. A real runtime sleeps until the waker is called.
+
+### Pin
+
+The state machine may hold references into itself, so it must not move once it has started. `Pin` is that promise in the type system. You rarely meet it outside of writing your own futures.
+
+### Pitfalls
+
+- Don’t block: `std::thread::sleep` or heavy calculation inside async code stops other tasks. Use `spawn_blocking`.
+- Don’t hold a `std::sync::MutexGuard` across an `.await`. Close the block first, or use Tokio’s mutex.
+- Dropping a future cancels it at its last `.await`. Code after that never runs, so clean up in `Drop`.
+
+`tokio::spawn` starts an independent task. Its future must be `Send + 'static`. `select!` waits for whichever finishes first and drops the others.
+
+### Threads or async?
+
+Threads for calculations and for a handful of blocking jobs. Async for thousands of connections that mostly wait.
+
+? What happens if you write `fetch("a", 10);` without `.await`?
+- It runs in the background
+= Nothing runs, and the compiler warns
+- It blocks
+> Futures do nothing until polled. Use `tokio::spawn` to run one in the background.
+
+? Two futures each wait 100 ms. How long does `join!(a, b)` take?
+= About 100 ms
+- About 200 ms
+> Both make progress together. `a.await; b.await;` takes 200.
+
+== unsafe Unsafe Rust
+`unsafe` unlocks five abilities the compiler can’t check: following raw pointers, calling unsafe functions, accessing mutable statics, implementing unsafe traits, and reading union fields. Everything else, including borrow checking, still applies.
+
+```rs main
+let mut x = 5;
+let p = &raw mut x;
+unsafe {
+    *p += 1;
+    println!("{}", *p);
+}
+```
+```out
+6
+```
+
+Creating a raw pointer is safe. Following it isn’t, because it may be null, dangling or misaligned.
+
+### What you promise
+
+Breaking these rules is undefined behaviour, even in an `unsafe` block:
+
+- No data races, no dangling or misaligned access
+- No two `&mut` to the same thing, and no `&mut` alongside `&`
+- No invalid values, such as a `bool` that isn’t 0 or 1
+
+### Safe on the outside
+
+Keep unsafe code small and wrap it in a function that can’t be misused. The standard library’s `split_at_mut` is the classic example: two mutable parts of one slice are fine as long as they don’t overlap, but the borrow checker can’t see that.
+
+```rs main
+fn split(v: &mut [i32], mid: usize)
+        -> (&mut [i32], &mut [i32]) {
+    let len = v.len();
+    let p = v.as_mut_ptr();
+    assert!(mid <= len);
+    // SAFETY: the parts don't overlap and
+    // both lie inside the slice
+    unsafe {
+        (slice::from_raw_parts_mut(p, mid),
+         slice::from_raw_parts_mut(
+             p.add(mid), len - mid))
+    }
+}
+use std::slice;
+---
+let mut v = [1, 2, 3, 4];
+let (a, b) = split(&mut v, 2);
+a[0] = 10;
+b[0] = 30;
+println!("{:?}", v);
+```
+```out
+[10, 2, 30, 4]
+```
+
+The `assert!` is what makes it sound. Write a `SAFETY` comment for every block, and say why the rules hold.
+
+### Calling C
+
+```rs main
+unsafe extern "C" {
+    safe fn abs(x: i32) -> i32;
+}
+---
+println!("{}", abs(-5));
+```
+```out
+5
+```
+
+`extern "C"` uses C’s calling convention. Marking a function `safe` says you’ve checked that no argument can cause harm. Use `#[repr(C)]` on structs you share with C, because Rust reorders fields otherwise. `bindgen` and `cbindgen` write the declarations for you.
+
+### Check it
+
+Miri (`cargo miri test`) runs your tests in an interpreter that detects undefined behaviour. Use it for anything unsafe.
+
+? Does `unsafe { }` turn off the borrow checker?
+- Yes
+= No, it only allows five more operations
+> References follow the same rules inside. Raw pointers are what escapes them.
+
+! Unchecked
+Return the sum of a slice by walking it with a raw pointer. Keep the function safe to call.
+```start
+fn sum(v: &[i32]) -> i32 {
+    0
+}
+```
+```test
+sum(&[1, 2, 3]) => 6
+sum(&[]) => 0
+```
+```solution
+fn sum(v: &[i32]) -> i32 {
+    let p = v.as_ptr();
+    let mut s = 0;
+    for i in 0..v.len() {
+        // SAFETY: i is always inside the slice
+        s += unsafe { *p.add(i) };
+    }
+    s
+}
+```
+
+== macros Macros
+A macro writes code while the program is compiled. `macro_rules!` matches patterns in what you pass and produces code from a template.
+
+```rs
+macro_rules! square {
+    ($x:expr) => {
+        $x * $x
+    };
+}
+
+fn main() {
+    println!("{}", square!(2 + 3));
+}
+```
+```out
+25
+```
+
+Unlike a C macro, `$x` is a complete expression, so the brackets aren’t lost.
+
+It’s still evaluated twice here. Store it in a variable first if it might have side effects: `{ let v = $x; v * v }`. Names created inside a macro can’t clash with yours, which is called hygiene.
+
+### Repetition
+
+```rs
+macro_rules! map {
+    ($($k:expr => $v:expr),* $(,)?) => {{
+        let mut m =
+            std::collections::BTreeMap::new();
+        $(m.insert($k, $v);)*
+        m
+    }};
+}
+
+fn main() {
+    let m = map! { "a" => 1, "b" => 2 };
+    println!("{:?}", m);
+}
+```
+```out
+{"a": 1, "b": 2}
+```
+
+`$( ... ),*` means “any number, separated by commas”. In the template, `$( ... )*` repeats once per match.
+
+Common kinds of parameters: `expr`, `ident` for a name, `ty` for a type, `tt` for any single token.
+
+### Writing the same impl many times
+
+```rs
+trait Describe {
+    fn describe(&self) -> String;
+}
+macro_rules! describe {
+    ($($t:ty),*) => {
+        $(impl Describe for $t {
+            fn describe(&self) -> String {
+                format!("{} {}", stringify!($t), self)
+            }
+        })*
+    };
+}
+describe!(i32, bool, char);
+
+fn main() {
+    println!("{}, {}", 5.describe(), true.describe());
+}
+```
+```out
+i32 5, bool true
+```
+
+### Procedural macros
+
+`#[derive(Serialize)]`, `#[tokio::main]` and `sqlx::query!` are functions that take code and return code. They live in their own crate and usually use `syn` to read Rust and `quote` to write it. They’re powerful and slow down compiling.
+
+`cargo expand` shows what a macro turns into.
+
+### When to use one
+
+Only when a function or a generic can’t do it: a variable number of arguments, new syntax, or repeated impls. Macros are harder to read and give worse error messages.
+
+? Why is `vec!` a macro and not a function?
+- It’s faster
+= Functions can’t take any number of arguments
+- It allocates
+> It also supports the form `vec![0; 100]`, which a function signature couldn’t express.
+
+! Largest of many
+Write a macro `max!` that returns the largest of one or more expressions.
+```start
+macro_rules! max {
+    ($x:expr) => {
+        $x
+    };
+}
+```
+```test
+max!(3) => 3
+max!(3, 9, 4) => 9
+max!(1 + 1, 1) => 2
+```
+```solution
+macro_rules! max {
+    ($x:expr) => {
+        $x
+    };
+    ($x:expr, $($rest:expr),+) => {{
+        let a = $x;
+        let b = max!($($rest),+);
+        if a > b { a } else { b }
+    }};
+}
+```
+
+== speed Performance and layout
+Build with `--release` before you measure. Debug builds can be ten to a hundred times slower. Use `cargo bench` or Criterion for small pieces, and a profiler such as `perf` or `samply` for programs.
+
+### What costs nothing
+
+Iterators, generics, newtypes and `Option<&T>` compile down to what you’d write by hand.
+
+```rs main
+println!("{}", size_of::<Option<&u8>>()
+    == size_of::<&u8>());
+println!("{}", size_of::<Option<Box<i32>>>()
+    == size_of::<usize>());
+println!("{} {}", size_of::<Option<u32>>(),
+    size_of::<Option<bool>>());
+```
+```out
+true
+true
+8 1
+```
+
+References are never null, so `None` uses the null value. That’s the niche optimisation. `bool` has spare values too, and `u32` doesn’t.
+
+### What does cost
+
+- **Allocations.** Reuse buffers, give `Vec::with_capacity` the size, and take `&str` and `&[T]` as parameters.
+- **Clones** in loops. Borrow, or move the value.
+- **Bounds checks.** Usually cheap. Iterators avoid them, and a slice taken before the loop helps the optimiser.
+- **Hashing.** The default hasher resists attacks but is slow for small keys. `rustc-hash` is faster when that’s no concern.
+
+```rs main
+let mut v: Vec<i32> = Vec::with_capacity(10);
+let before = v.as_ptr();
+v.extend(0..10);
+println!("{}", before == v.as_ptr());
+```
+```out
+true
+```
+
+### Field order
+
+Rust reorders struct fields to waste less space. `#[repr(C)]` keeps your order.
+
+```rs main
+struct Free { a: u8, b: u32, c: u8 }
+#[repr(C)]
+struct Fixed { a: u8, b: u32, c: u8 }
+---
+println!("{} {}",
+    size_of::<Free>(), size_of::<Fixed>());
+```
+```out
+8 12
+```
+
+An enum is as big as its largest variant plus a tag. Box a rare, huge variant.
+
+### Borrow or own, decided later
+
+`Cow` holds a borrowed value until someone needs to change it.
+
+```rs main
+fn clean(s: &str) -> Cow<'_, str> {
+    if s.contains(' ') {
+        Cow::Owned(s.replace(' ', "_"))
+    } else {
+        Cow::Borrowed(s)
+    }
+}
+---
+for s in ["a b", "ab"] {
+    let c = clean(s);
+    println!("{c} {}", matches!(c, Cow::Owned(_)));
+}
+```
+```out
+a_b true
+ab false
+```
+
+### Release settings
+
+In `Cargo.toml`, under `[profile.release]`: `lto = true` optimises across crates, `codegen-units = 1` optimises harder, and `panic = "abort"` makes the program smaller. `rayon` turns `iter()` into `par_iter()` to use every core.
+
+? Why is `Option<Box<T>>` the same size as `Box<T>`?
+- Options are free
+= `None` is stored as the null pointer, which a Box never is
+- Boxes have spare bits
+> The compiler uses values that can’t occur. Nested enums benefit from it too.
+
+! No extra copies
+Return the longest line as a borrowed `&str`, without allocating.
+```start
+fn longest(text: &str) -> &str {
+    ""
+}
+```
+```test
+longest("a\nbbb\ncc") => "bbb"
+longest("") => ""
+```
+```solution
+fn longest(text: &str) -> &str {
+    text.lines()
+        .max_by_key(|l| l.len())
+        .unwrap_or("")
+}
+```
+
+== design Designing with types
+Rust’s type system can rule out whole groups of bugs. The motto: make invalid states impossible to write down.
+
+### Newtypes
+
+```rs main error
+struct UserId(u32);
+struct OrderId(u32);
+fn cancel(_order: OrderId) {}
+---
+let user = UserId(7);
+cancel(user);
+```
+```err
+error[E0308]: mismatched types
+```
+
+### Parse, don’t validate
+
+Check once at the edge, and return a type that proves it. Nobody has to check again.
+
+```rs main
+#[derive(Debug)]
+struct Email(String);
+impl Email {
+    fn parse(s: &str) -> Result<Email, String> {
+        let s = s.trim();
+        if s.contains('@') {
+            Ok(Email(s.to_lowercase()))
+        } else {
+            Err(format!("not an email: {s}"))
+        }
+    }
+}
+---
+println!("{:?}", Email::parse(" Ada@Example.com "));
+println!("{:?}", Email::parse("nope"));
+```
+```out
+Ok(Email("ada@example.com"))
+Err("not an email: nope")
+```
+
+Because the field is private outside the module, every `Email` has been through `parse`.
+
+### States as enums
+
+Instead of a struct with `connected: bool` and `socket: Option<Socket>`, where some combinations make no sense, write `enum Conn { Closed, Open(Socket) }`.
+
+### States as types
+
+If the states are known in the code, each can be its own type. Calling a method in the wrong state then doesn’t compile.
+
+```rs main error
+struct Draft { text: String }
+struct Published { text: String }
+impl Draft {
+    fn publish(self) -> Published {
+        Published { text: self.text }
+    }
+}
+impl Published {
+    fn read(&self) -> &str { &self.text }
+}
+---
+let d = Draft { text: "hi".into() };
+println!("{}", d.read());
+```
+```err
+error[E0599]: no method named `read` found for struct `Draft`
+```
+
+`publish` takes `self`, so the draft is gone afterwards. This is the typestate pattern.
+
+### Good interfaces
+
+- Accept what’s general (`&str`, `&[T]`, `impl Iterator`), return what’s specific.
+- Let callers decide about ownership: don’t clone behind their back, take `String` if you need to keep it.
+- Derive `Debug` on everything, and `Clone`, `PartialEq`, `Default` where they make sense.
+- Mark enums that may grow with `#[non_exhaustive]`.
+- Use `#[must_use]` on results that shouldn’t be ignored.
+- Libraries return errors. They don’t panic for things the caller can cause.
+
+### Builders
+
+Rust has no default arguments. For many options, use `Default` with struct update syntax, or a builder.
+
+```rs main
+#[derive(Debug, Default)]
+struct Config {
+    port: u16,
+    verbose: bool,
+    name: String,
+}
+---
+let c = Config { port: 80, ..Default::default() };
+println!("{:?}", c);
+```
+```out
+Config { port: 80, verbose: false, name: "" }
+```
+
+? What’s the benefit of `fn send(self)` over `fn send(&self)` for a one-time message?
+- It’s faster
+= Sending it twice doesn’t compile
+- It can’t fail
+> The value is used up by the first call.
+
+! Never empty
+Write a type for a list that always has at least one item, so `first` needs no `Option`.
+```start
+struct NonEmpty {
+    items: Vec<i32>,
+}
+
+impl NonEmpty {
+    fn new(items: Vec<i32>) -> Option<NonEmpty> {
+        None
+    }
+    fn first(&self) -> i32 {
+        0
+    }
+}
+```
+```test
+NonEmpty::new(vec![]).is_none() => true
+NonEmpty::new(vec![4, 5]).unwrap().first() => 4
+```
+```solution
+struct NonEmpty {
+    items: Vec<i32>,
+}
+
+impl NonEmpty {
+    fn new(items: Vec<i32>) -> Option<NonEmpty> {
+        if items.is_empty() {
+            return None;
+        }
+        Some(NonEmpty { items })
+    }
+    fn first(&self) -> i32 {
+        self.items[0]
+    }
+}
+```

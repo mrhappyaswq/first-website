@@ -1,0 +1,1284 @@
+== index-last-array | write | 1 | Arrays
+Print the last item of the array.
+```java main
+int[] a = {4, 8, 15, 16};
+System.out.println(___);
+```
+= a[a.length - 1]
+```out
+16
+```
+> Arrays have `length` without brackets, strings have `length()`, and collections have `size()`. Mixing them up is the most common slip at a whiteboard.
+
+== index-last-list | write | 1 | Lists
+Print the last item of the list.
+```java main
+List<Integer> list = List.of(4, 8, 15, 16);
+System.out.println(___);
+```
+= list.get(list.size() - 1)
+```out
+16
+```
+> Lists don’t support square brackets. Since Java 21 there’s also `list.getLast()`.
+
+== index-char | write | 1 | Strings
+Print the third character.
+```java main
+String s = "stack";
+System.out.println(___);
+```
+= s.charAt(2)
+~ s.substring(2, 3)
+~ s.toCharArray()[2]
+```out
+a
+```
+> `s[2]` doesn’t work in Java. `charAt` gives a `char`, not a String.
+
+== last-char | write | 1 | Strings
+Print the last character.
+```java main
+String s = "stack";
+System.out.println(___);
+```
+= s.charAt(s.length() - 1)
+~ s.substring(s.length() - 1)
+```out
+k
+```
+> For an empty string this throws `StringIndexOutOfBoundsException`, so check `isEmpty()` first.
+
+== index-grid | write | 1 | Arrays
+Get the 6 out of this grid.
+```java main
+int[][] grid = {{1, 2, 3}, {4, 5, 6}};
+System.out.println(___);
+```
+= grid[1][2]
+```out
+6
+```
+> Row first, then column. `grid.length` is the number of rows, `grid[0].length` the number of columns. Each row is an array of its own, so rows may have different lengths.
+
+== sublist | write | 1 | Lists
+Get the items 8 and 15 as a list.
+```java main
+List<Integer> list = List.of(4, 8, 15, 16);
+System.out.println(___);
+```
+= list.subList(1, 3)
+```out
+[8, 15]
+```
+> The start is included, the end isn’t. `subList` is a view: changing it changes the original. Copy it with `new ArrayList<>(...)` if you don’t want that.
+
+== map-default | write | 1 | Maps
+Look up `"kiwi"` and get 0 if it isn’t there.
+```java main
+Map<String, Integer> stock = Map.of("apple", 3);
+System.out.println(stock.___);
+```
+= getOrDefault("kiwi", 0)
+```out
+0
+```
+> `get` returns `null` for a missing key. Putting that into an `int` throws a NullPointerException.
+
+== map-count | write | 2 | Maps
+Count the letters. One statement is missing.
+```java main
+Map<Character, Integer> count = new TreeMap<>();
+for (char c : "banana".toCharArray()) {
+    ___;
+}
+System.out.println(count);
+```
+= count.merge(c, 1, Integer::sum)
+~ count.put(c, count.getOrDefault(c, 0) + 1)
+~ count.merge(c, 1, (a, b) -> a + b)
+```out
+{a=3, b=1, n=2}
+```
+> `merge` puts 1 if the key is new, and otherwise combines the old value with 1. This one line solves a surprising number of interview problems.
+
+== map-loop | write | 2 | Maps
+Go through keys and values together. What belongs after the colon?
+```java main
+Map<String, Integer> ages = new TreeMap<>();
+ages.put("Ada", 36);
+ages.put("Bo", 41);
+for (var e : ___) {
+    System.out.println(e.getKey() + " " + e.getValue());
+}
+```
+= ages.entrySet()
+```out
+Ada 36
+Bo 41
+```
+> The long form of the type is `Map.Entry<String, Integer>`. Going through `keySet()` and calling `get` each time works, but looks everything up twice. `ages.forEach((k, v) -> ...)` is another way.
+
+== sort-by-length | write | 2 | Sorting
+Sort the words by their length.
+```java main
+List<String> words =
+    new ArrayList<>(List.of("pear", "fig", "banana"));
+words.sort(___);
+System.out.println(words);
+```
+= Comparator.comparing(String::length)
+~ Comparator.comparingInt(String::length)
+~ (a, b) -> a.length() - b.length()
+~ (a, b) -> Integer.compare(a.length(), b.length())
+```out
+[fig, pear, banana]
+```
+> Add `.thenComparing(Comparator.naturalOrder())` for ties and `.reversed()` to turn it around. Subtracting inside a comparator can overflow for large numbers, so `Integer.compare` is safer.
+
+== sort-descending | write | 1 | Sorting
+Sort from largest to smallest.
+```java main
+List<Integer> nums = new ArrayList<>(List.of(3, 9, 4));
+nums.sort(___);
+System.out.println(nums);
+```
+= Comparator.reverseOrder()
+~ Collections.reverseOrder()
+~ (a, b) -> b - a
+~ (a, b) -> Integer.compare(b, a)
+```out
+[9, 4, 3]
+```
+> This needs a list of `Integer`. For an `int[]`, `Arrays.sort` only sorts upward, so sort it and read it backwards.
+
+== compare-strings | write | 1 | Strings
+Check whether the texts are equal.
+```java main
+String a = "tea";
+String b = new String("tea");
+System.out.println(___);
+```
+= a.equals(b)
+~ b.equals(a)
+~ Objects.equals(a, b)
+```out
+true
+```
+> `==` asks whether they’re the same object. Write `"tea".equals(x)` if `x` might be null.
+
+== parse-int | write | 1 | Strings
+Turn the text into a number.
+```java main
+String s = "41";
+int n = ___;
+System.out.println(n + 1);
+```
+= Integer.parseInt(s)
+~ Integer.valueOf(s)
+```out
+42
+```
+> Bad input throws `NumberFormatException`. Spaces count as bad input, so use `s.trim()`. The other way round: `String.valueOf(n)` or `"" + n`.
+
+== print-array | write | 1 | Arrays
+Print the array so that you can read it.
+```java main
+int[] a = {1, 2, 3};
+System.out.println(___);
+```
+= Arrays.toString(a)
+~ Arrays.stream(a).boxed().toList()
+```out
+[1, 2, 3]
+```
+> `println(a)` prints something like `[I@1b6d3586`: the type and a hash. Use `Arrays.deepToString` for arrays of arrays.
+
+== stream-filter | write | 2 | Streams
+Keep only the even numbers.
+```java main
+List<Integer> nums = List.of(1, 2, 3, 4);
+System.out.println(nums.stream()
+    .___
+    .toList());
+```
+= filter(n -> n % 2 == 0)
+~ filter(x -> x % 2 == 0)
+~ filter(i -> i % 2 == 0)
+```out
+[2, 4]
+```
+> `filter` keeps what the test says true to, `map` changes each item. `toList()` (since Java 16) gives a list you can’t change.
+
+== join | write | 1 | Strings
+Join the words with a dash.
+```java main
+List<String> words = List.of("dry", "run", "it");
+System.out.println(___);
+```
+= String.join("-", words)
+~ words.stream().collect(Collectors.joining("-"))
+```out
+dry-run-it
+```
+> The separator comes first. In a loop, collect text with a `StringBuilder`. `s += x` copies the whole text each time.
+
+== remove-value | write | 2 | Lists
+Remove the number 1, not the item at position 1.
+```java main
+List<Integer> list = new ArrayList<>(List.of(5, 1, 7));
+list.remove(___);
+System.out.println(list);
+```
+= Integer.valueOf(1)
+~ (Integer) 1
+~ (Object) 1
+```out
+[5, 7]
+```
+> `remove(int)` takes a position and `remove(Object)` a value. An `int` picks the first one. Here both would give the same result, which hides the mistake.
+
+== reverse-string | write | 1 | Strings
+Print the text backwards.
+```java main
+String s = "abc";
+System.out.println(___);
+```
+= new StringBuilder(s).reverse()
+~ new StringBuilder(s).reverse().toString()
+```out
+cba
+```
+> Strings can’t be changed, so the method is on `StringBuilder`. Many interviewers then ask you to do it by hand with two positions moving toward each other.
+
+== string-identity | output | 1 | Strings
+```java main
+String a = "hi";
+String b = "hi";
+String c = new String("hi");
+System.out.println(a == b);
+System.out.println(a == c);
+System.out.println(a.equals(c));
+```
+= true\nfalse\ntrue
+- true\ntrue\ntrue
+- false\nfalse\ntrue
+- true\nfalse\nfalse
+> Equal literals share one object in the string pool. `new` always creates another. `==` compares the objects, `equals` the text.
+
+== integer-cache | output | 3 | Types
+```java main
+Integer a = 127, b = 127;
+Integer c = 128, d = 128;
+System.out.println((a == b) + " " + (c == d));
+```
+= true false
+- true true
+- false false
+- !It doesn’t compile
+> Java keeps ready-made Integer objects for -128 to 127. Above that, each boxing creates a new object, and `==` compares objects. Use `equals`.
+
+== remove-position | output | 2 | Lists
+```java main
+List<Integer> list = new ArrayList<>(List.of(5, 1, 7));
+list.remove(1);
+list.remove(Integer.valueOf(5));
+System.out.println(list);
+```
+= [7]
+- [5]
+- []
+- [1]
+> `remove(1)` removes the item at position 1, which happens to be the 1. The second call removes the value 5.
+
+== plus-strings | output | 1 | Strings
+```java main
+System.out.println(1 + 2 + "3" + 4 + 5);
+```
+= 3345
+- 12345
+- 15
+- 339
+> It goes from left to right. 1 + 2 is 3, and once a string is involved, everything after it is joined as text.
+
+== plus-chars | output | 2 | Types
+```java main
+System.out.println('a' + 1);
+System.out.println((char) ('a' + 1));
+System.out.println("" + 'a' + 1);
+```
+= 98\nb\na1
+- b\nb\nb
+- a1\nb\na1
+- 98\nb\n98
+> A `char` is a number when you calculate with it. Only a String turns `+` into joining.
+
+== int-division | output | 1 | Numbers
+```java main
+System.out.println(7 / 2);
+System.out.println(7 / 2.0);
+System.out.println(-7 / 2);
+System.out.println(-7 % 3);
+```
+= 3\n3.5\n-3\n-1
+- 3.5\n3.5\n-3.5\n-1
+- 3\n3.5\n-4\n2
+- 3\n3.5\n-4\n-1
+> Whole-number division cuts toward zero, and `%` keeps the sign of the left side. For a result that’s never negative, use `Math.floorMod(-7, 3)`, which is 2.
+
+== overflow | output | 2 | Numbers
+```java main
+int x = Integer.MAX_VALUE;
+System.out.println(x + 1 < x);
+System.out.println(Math.abs(Integer.MIN_VALUE));
+```
+= true\n-2147483648
+- false\n2147483648
+- true\n2147483648
+- !ArithmeticException
+> Java ints wrap around without any warning. There’s no positive counterpart to the smallest int, so `abs` returns it unchanged. `Math.addExact` throws instead of wrapping.
+
+== finally-return | output | 3 | Errors
+```java main
+static int f() {
+    try {
+        return 1;
+    } finally {
+        return 2;
+    }
+}
+---
+System.out.println(f());
+```
+= 2
+- 1
+- !It doesn’t compile
+- 1\n2
+> `finally` always runs, and its `return` replaces the first one. It would even swallow an exception. Never return from `finally`.
+
+== finally-change | output | 3 | Errors
+```java main
+static int f() {
+    int x = 1;
+    try {
+        return x;
+    } finally {
+        x = 5;
+    }
+}
+---
+System.out.println(f());
+```
+= 1
+- 5
+- 0
+- !It doesn’t compile
+> The value to return is worked out before `finally` runs. Changing the variable afterwards has no effect. If it were a list and `finally` added something to it, you’d see that.
+
+== string-immutable | output | 1 | Strings
+```java main
+String s = "abc";
+s.toUpperCase();
+s.concat("d");
+System.out.println(s);
+```
+= abc
+- ABCd
+- abcd
+- ABC
+> Strings never change. These methods return a new one, and here nobody keeps it. Write `s = s.toUpperCase()`.
+
+== pass-list | output | 2 | Functions
+```java main
+static void f(List<Integer> list) {
+    list.add(3);
+    list = new ArrayList<>();
+    list.add(4);
+}
+---
+List<Integer> a = new ArrayList<>(List.of(1, 2));
+f(a);
+System.out.println(a);
+```
+= [1, 2, 3]
+- [4]
+- [1, 2]
+- [1, 2, 3, 4]
+> Java passes a copy of the reference. Changing the list through it is visible outside. Pointing the parameter to a new list isn’t.
+
+== array-alias | output | 1 | Arrays
+```java main
+int[] a = {1, 2, 3};
+int[] b = a;
+int[] c = a.clone();
+b[0] = 9;
+System.out.println(a[0] + " " + c[0]);
+```
+= 9 1
+- 1 1
+- 9 9
+- 1 9
+> `b = a` gives the same array a second name. `clone()` makes a new one. With nested arrays, `clone` copies only the outer one.
+
+== defaults | output | 1 | Arrays
+```java main
+int[] a = new int[1];
+String[] s = new String[1];
+boolean[] b = new boolean[1];
+System.out.println(a[0] + " " + s[0] + " " + b[0]);
+```
+= 0 null false
+- 0 "" false
+- null null null
+- !NullPointerException
+> New arrays and fields start with 0, `false` or `null`. Local variables don’t: using one before it’s set is a compile error.
+
+== field-hiding | output | 3 | Classes
+```java main
+static class A {
+    String name = "A";
+    String get() { return name; }
+}
+static class B extends A {
+    String name = "B";
+    String get() { return name; }
+}
+---
+A x = new B();
+System.out.println(x.name + " " + x.get());
+```
+= A B
+- B B
+- A A
+- B A
+> Methods are chosen by the real object, fields by the type of the variable. `B` now has two fields called `name`. Don’t reuse a parent’s field names.
+
+== constructor-override | output | 3 | Classes
+```java main
+static class A {
+    A() { show(); }
+    void show() { System.out.println("A"); }
+}
+static class B extends A {
+    int n = 5;
+    void show() { System.out.println("B " + n); }
+}
+---
+new B();
+```
+= B 0
+- B 5
+- A
+- !NullPointerException
+> The constructor of A runs first and calls B’s version of `show`. At that time `n = 5` hasn’t happened yet. Don’t call methods that can be overridden from a constructor.
+
+== init-blocks | output | 2 | Classes
+```java main
+static class T {
+    static { System.out.print("s "); }
+    { System.out.print("i "); }
+    T() { System.out.print("c "); }
+}
+---
+new T();
+new T();
+```
+= s i c i c 
+- s i c s i c 
+- i c i c s 
+- s c i c i 
+> Static blocks run once, when the class is first used. Instance blocks and field values run for every object, before the body of the constructor.
+
+== overload-null | output | 3 | Functions
+```java main
+static void f(Object o) { System.out.print("object "); }
+static void f(String s) { System.out.print("string "); }
+---
+f(null);
+Object x = "hi";
+f(x);
+```
+= string object 
+- object object 
+- string string 
+- !NullPointerException
+> The compiler picks the most specific method that fits, and `null` fits both. For `x`, only the type of the variable counts, because overloads are chosen while compiling.
+
+== overload-widen | output | 3 | Functions
+```java main
+static void f(long n) { System.out.println("long"); }
+static void f(Integer n) { System.out.println("Integer"); }
+static void f(Object n) { System.out.println("Object"); }
+---
+f(1);
+```
+= long
+- Integer
+- Object
+- !It doesn’t compile
+> Java first tries widening (int to long), then boxing (int to Integer), then methods with any number of arguments.
+
+== switch-fall | output | 1 | Conditions
+```java main
+int x = 1;
+switch (x) {
+    case 1: System.out.print("one ");
+    case 2: System.out.print("two ");
+        break;
+    default: System.out.print("other ");
+}
+```
+= one two 
+- one 
+- one two other 
+- other 
+> The old form falls through until it reaches `break`. The new form, `case 1 -> ...`, runs only one branch.
+
+== ternary-numbers | output | 3 | Types
+```java main
+Object o = true ? 1 : 2.0;
+System.out.println(o);
+```
+= 1.0
+- 1
+- 2.0
+- true
+> Both sides of `?:` have to get one type. For int and double that’s double, so the 1 becomes 1.0, although the other side isn’t used.
+
+== assign-increment | output | 2 | Operators
+```java main
+int i = 5;
+i = i++;
+System.out.println(i);
+```
+= 5
+- 6
+- 7
+- !It doesn’t compile
+> `i++` gives the old value 5 and then sets `i` to 6. After that, the assignment puts the 5 back. In C this would be undefined, but Java fixes the order.
+
+== increment-sum | output | 2 | Operators
+```java main
+int i = 1;
+int x = i++ + ++i;
+System.out.println(x + " " + i);
+```
+= 4 3
+- 3 3
+- 4 2
+- 5 3
+> Java works from left to right. `i++` gives 1 and makes `i` 2. `++i` makes it 3 and gives 3.
+
+== compound-cast | output | 3 | Types
+```java main
+byte b = 127;
+b++;
+short s = 1;
+s += 1.9;
+System.out.println(b + " " + s);
+```
+= -128 2
+- 128 2
+- -128 3
+- !It doesn’t compile
+> `++` and `+=` contain a hidden cast. 128 doesn’t fit into a byte and wraps around, and 2.9 is cut to 2. `s = s + 1.9` wouldn’t compile.
+
+== double-equal | output | 1 | Numbers
+```java main
+System.out.println(0.1 + 0.2 == 0.3);
+System.out.println(0.1 + 0.2);
+```
+= false\n0.30000000000000004
+- true\n0.3
+- false\n0.3
+- true\n0.30000000000000004
+> Most decimal fractions can’t be stored exactly in binary. Compare with a tolerance, and use `BigDecimal` for money.
+
+== divide-by-zero | output | 2 | Numbers
+```java main
+System.out.println(1.0 / 0);
+double x = 0.0 / 0;
+System.out.println(x == x);
+```
+= Infinity\nfalse
+- !ArithmeticException
+- Infinity\ntrue
+- 0.0\ntrue
+> Only whole numbers throw ArithmeticException. Doubles have Infinity and NaN (not a number), and NaN isn’t equal to anything, including itself. Use `Double.isNaN(x)`.
+
+== as-list | output | 2 | Lists
+```java main crash
+List<Integer> list = Arrays.asList(1, 2);
+list.set(0, 9);
+System.out.println(list);
+list.add(3);
+System.out.println(list);
+```
+= [9, 2]\n!then UnsupportedOperationException
+- [9, 2]\n[9, 2, 3]
+- !UnsupportedOperationException at once
+- [1, 2]\n!then UnsupportedOperationException
+> `Arrays.asList` is a view of an array: you can replace items, but not change the length. `List.of` allows neither. Wrap it in `new ArrayList<>(...)`.
+
+== modify-while-looping | output | 2 | Lists
+```java main crash
+List<Integer> list = new ArrayList<>(List.of(1, 2, 3));
+for (Integer n : list) {
+    if (n == 1) list.remove(n);
+}
+System.out.println(list);
+```
+= !ConcurrentModificationException
+- [2, 3]
+- [1, 2, 3]
+- !IndexOutOfBoundsException
+> The loop uses an iterator, which notices that the list was changed behind its back. Use `list.removeIf(n -> n == 1)`, or the iterator’s own `remove()`.
+
+== set-add | output | 1 | Sets
+```java main
+Set<String> seen = new HashSet<>();
+System.out.println(seen.add("a"));
+System.out.println(seen.add("a"));
+System.out.println(seen.size());
+```
+= true\nfalse\n1
+- true\ntrue\n2
+- true\ntrue\n1
+- !IllegalArgumentException
+> `add` tells you whether the item is new. So `if (!seen.add(x))` finds duplicates in one step.
+
+== missing-equals | output | 3 | Classes
+```java main
+static class P {
+    int x;
+    P(int x) { this.x = x; }
+}
+record Q(int x) {}
+---
+Set<Object> s = new HashSet<>();
+s.add(new P(1));
+s.add(new P(1));
+s.add(new Q(1));
+s.add(new Q(1));
+System.out.println(s.size());
+```
+= 3
+- 2
+- 4
+- 1
+> Without `equals` and `hashCode`, two objects are only equal if they’re the same object, so both P’s go in. A record writes both methods for you.
+
+== stream-lazy | output | 3 | Streams
+```java main
+Stream<Integer> s = Stream.of(1, 2, 3).filter(n -> {
+    System.out.print("f" + n + " ");
+    return n > 1;
+});
+System.out.print("start ");
+System.out.println(s.findFirst().get());
+```
+= start f1 f2 2
+- f1 f2 f3 start 2
+- start f1 f2 f3 2
+- f1 f2 start 2
+> Nothing happens until an operation asks for a result. `findFirst` stops as soon as it has one, so 3 is never looked at.
+
+== split-trailing | output | 3 | Strings
+```java main
+System.out.println("a,b,,".split(",").length);
+System.out.println(",a".split(",").length);
+```
+= 2\n2
+- 4\n2
+- 2\n1
+- 3\n2
+> `split` drops empty texts at the end, but not at the start. Use `split(",", -1)` to keep them all. And remember that it takes a regular expression: `split(".")` returns nothing at all.
+
+== substring | output | 1 | Strings
+```java main
+String s = "hello";
+System.out.println(s.substring(1, 3));
+System.out.println(s.indexOf('l') + s.indexOf("z"));
+```
+= el\n1
+- ell\n2
+- he\n1
+- el\n3
+> The start is included, the end isn’t. `indexOf` gives 2 for the first l, and -1 when nothing is found.
+
+== final-list | output | 1 | Variables
+```java main
+final List<Integer> list = new ArrayList<>();
+list.add(1);
+list.add(2);
+System.out.println(list);
+```
+= [1, 2]
+- []
+- !It doesn’t compile
+- !UnsupportedOperationException
+> `final` means the variable can’t point to another list. The list itself can still change. Use `List.copyOf(list)` for one that can’t.
+
+== record-print | output | 1 | Classes
+```java main
+record Point(int x, int y) {}
+---
+Point a = new Point(1, 2);
+Point b = new Point(1, 2);
+System.out.println(a + " " + a.equals(b) + " " + (a == b));
+```
+= Point[x=1, y=2] true false
+- Point(1, 2) true true
+- Point[x=1, y=2] false false
+- Point[x=1, y=2] true true
+> A record gives you a constructor, accessors such as `a.x()`, `equals`, `hashCode` and `toString`. `==` still compares objects.
+
+== enum-basics | output | 1 | Classes
+```java main
+enum Size { SMALL, MEDIUM, LARGE }
+---
+Size s = Size.valueOf("MEDIUM");
+System.out.println(s.ordinal() + " "
+    + (s == Size.MEDIUM) + " "
+    + s.compareTo(Size.LARGE));
+```
+= 1 true -1
+- 2 true -1
+- 1 false -1
+- 1 true 1
+> Ordinals start at 0. Each enum value exists only once, so `==` is safe. Don’t store the ordinal in a database, because it changes when someone adds a value.
+
+== erasure | output | 3 | Generics
+```java main
+List<String> a = new ArrayList<>();
+List<Integer> b = new ArrayList<>();
+System.out.println(a.getClass() == b.getClass());
+```
+= true
+- false
+- !It doesn’t compile
+> Type arguments only exist while compiling. At run time both are plain `ArrayList`s. That’s type erasure, and the reason you can’t write `new T()` or `x instanceof List<String>` in general.
+
+== optional-chain | output | 2 | Streams
+```java main
+String s = null;
+System.out.println(Optional.ofNullable(s)
+    .map(String::toUpperCase)
+    .orElse("none"));
+```
+= none
+- NONE
+- null
+- !NullPointerException
+> `map` does nothing to an empty Optional. `Optional.of(null)` would throw, which is why `ofNullable` exists.
+
+== resources-order | output | 2 | Errors
+```java main
+record R(String n) implements AutoCloseable {
+    public void close() {
+        System.out.print("-" + n + " ");
+    }
+}
+---
+try (R a = new R("a"); R b = new R("b")) {
+    System.out.print("body ");
+}
+System.out.println("end");
+```
+= body -b -a end
+- body -a -b end
+- body end -b -a
+- -a -b body end
+> Resources are closed automatically in reverse order, also when an exception is thrown, and before any `catch` block runs.
+
+== changed-key | output | 3 | Maps
+```java main
+Map<List<Integer>, String> m = new HashMap<>();
+List<Integer> key = new ArrayList<>(List.of(1));
+m.put(key, "x");
+key.add(2);
+System.out.println(m.get(key) + " " + m.size());
+```
+= null 1
+- x 1
+- null 0
+- !ConcurrentModificationException
+> Changing the list changes its hash, so the map looks in the wrong place. The entry is still there, but can’t be found. Use keys that never change.
+
+== static-counter | output | 1 | Classes
+```java main
+static class C {
+    static int all = 0;
+    int mine = 0;
+    C() { all++; mine++; }
+}
+---
+new C();
+new C();
+C c = new C();
+System.out.println(C.all + " " + c.mine);
+```
+= 3 1
+- 1 1
+- 3 3
+- 1 3
+> A static field belongs to the class and exists once. Every object has its own copy of the others.
+
+== super-order | output | 2 | Classes
+```java main
+static class A {
+    A() { this("x"); System.out.print("A "); }
+    A(String s) { System.out.print("A" + s + " "); }
+}
+static class B extends A {
+    B() { System.out.print("B "); }
+}
+---
+new B();
+```
+= Ax A B 
+- B A Ax 
+- A B 
+- A Ax B 
+> The constructor of the parent always runs first, even if you don’t write `super()`. `this(...)` calls another constructor of the same class before anything else.
+
+== labels | output | 2 | Loops
+```java main
+outer:
+for (int i = 0; i < 3; i++) {
+    for (int j = 0; j < 3; j++) {
+        if (j == 1) continue outer;
+        if (i == 2) break outer;
+        System.out.print(i + "" + j + " ");
+    }
+}
+```
+= 00 10 
+- 00 10 20 
+- 00 
+- 00 01 10 11 
+> `continue outer` goes on with the next `i`. In the round with `i == 2`, the `break` comes before the print.
+
+== char-in-switch | output | 2 | Conditions
+```java main
+String day = "sat";
+int hours = switch (day) {
+    case "sat", "sun" -> 0;
+    case "fri" -> {
+        int h = 8;
+        yield h - 2;
+    }
+    default -> 8;
+};
+System.out.println(hours);
+```
+= 0
+- 6
+- 8
+- !It doesn’t compile
+> A switch expression gives a value. Inside braces, `yield` hands it out. It has to cover every case, so a String switch needs `default`.
+
+== lambda-variable | choice | 2 | Functions
+Why doesn’t this compile?
+```java main error
+int count = 0;
+List.of(1, 2, 3).forEach(n -> count += n);
+System.out.println(count);
+```
+= A lambda can’t change a local variable around it
+- `forEach` doesn’t exist on lists
+- `count` has to be static
+> Captured local variables must be final, or at least never change. Use `stream().mapToInt(n -> n).sum()`, or an `AtomicInteger` if it has to be a side effect.
+
+== long-literal | choice | 1 | Numbers
+Why doesn’t this compile?
+```java main error
+long x = 3000000000;
+System.out.println(x);
+```
+- The number is too large for a long
+= Without an L at the end, it’s an int literal
+- It needs underscores
+> Write `3000000000L`. The same trap without an error: `long ms = 30 * 24 * 60 * 60 * 1000;` is calculated in ints and overflows first.
+
+== unreachable | choice | 2 | Errors
+What’s wrong here?
+```java main error
+static int f(int n) {
+    if (n > 0) return 1;
+    else return 0;
+    n++;
+}
+---
+System.out.println(f(1));
+```
+= The last statement can never be reached, which is an error in Java
+- `n` is a parameter and can’t be changed
+- Nothing, it prints 1
+> Java refuses statements that can never run. `if (false) { ... }` is allowed, so that you can switch parts off.
+
+== catch-order | choice | 2 | Errors
+Why doesn’t this compile?
+```java main error
+try {
+    System.out.println(Integer.parseInt("x"));
+} catch (Exception e) {
+    System.out.println("other");
+} catch (NumberFormatException e) {
+    System.out.println("number");
+}
+```
+= The second catch can never be reached
+- `parseInt` doesn’t throw anything
+- You need a finally block
+> The first catch that fits wins, and `Exception` fits everything. Put the more specific type first.
+
+== override-visibility | choice | 2 | Classes
+The parent has `public void run()`. Can the child override it with `void run()`?
+- Yes
+= No, it can’t be less visible than in the parent
+- Only if the class is final
+> Anyone holding a parent reference expects to be able to call it. An override also can’t throw new checked exceptions. It may return a more specific type.
+
+== array-or-linked | choice | 1 | Lists
+Which list is the better default, and why?
+= `ArrayList`: fast access by index, and compact in memory
+- `LinkedList`: inserting is always faster
+- They’re equally fast
+> A LinkedList has to walk to the position first, and its nodes are scattered in memory. For a queue or a stack, `ArrayDeque` beats it too.
+
+== map-kinds | choice | 2 | Maps
+You need a map that remembers the order in which keys were added. Which one?
+- `HashMap`
+- `TreeMap`
+= `LinkedHashMap`
+> `HashMap` has no order and `TreeMap` sorts by key. With one constructor argument, `LinkedHashMap` orders by last use, which gives you a small LRU cache.
+
+== hashcode-rule | choice | 2 | Classes
+Two objects are equal by `equals`. What must be true of their `hashCode`?
+= It must be the same
+- It must be different
+- Nothing
+> The other way round it’s not required: different objects may share a hash. Break the rule, and a `HashMap` won’t find your keys.
+
+== volatile | choice | 3 | Concurrency
+`volatile int n;` Two threads each run `n++` a thousand times. What’s guaranteed at the end?
+- 2000
+= Nothing exact, updates can get lost
+- It doesn’t compile
+> `volatile` makes writes visible to other threads, but `n++` is a read, an addition and a write. Use `AtomicInteger.incrementAndGet()` or `synchronized`.
+
+== start-run | choice | 2 | Concurrency
+What’s the difference between `thread.start()` and `thread.run()`?
+- None
+= `run()` just runs the code in the current thread
+- `start()` waits until it’s finished
+> Only `start` creates a new thread. Use `join` to wait for it.
+
+== assert-off | output | 2 | Errors
+```java main
+int stock = -3;
+assert stock >= 0 : "negative stock";
+System.out.println("saved " + stock);
+```
+= saved -3
+- !AssertionError: negative stock
+- !It doesn’t compile
+> Assertions are switched off unless you start Java with `java -ea`. So don’t use them to check what users type or send. Throw an exception instead.
+
+== checked | choice | 1 | Errors
+Which one does the compiler force you to handle or declare?
+- `NullPointerException`
+- `IllegalArgumentException`
+= `IOException`
+> Checked exceptions extend `Exception` but not `RuntimeException`. They’re for problems outside your control. Runtime exceptions usually mean a bug.
+
+== reuse-stream | choice | 2 | Streams
+You call `s.count()` and then `s.toList()` on the same Stream. What happens?
+- Both work
+- The second one is empty
+= The second one throws IllegalStateException
+> A stream can be used once. Keep the collection, and create a new stream each time.
+
+== compare-strings-bug | bug | 1 | Strings
+This should print `welcome`.
+```java main
+String answer = new StringBuilder("yes").toString();
+if (answer == "yes") {
+    System.out.println("welcome");
+} else {
+    System.out.println("sorry");
+}
+```
+= @2
+```out
+welcome
+```
+> Text that comes from a user, a file or a StringBuilder is a new object, so `==` is false. Use `"yes".equals(answer)`.
+```fix
+String answer = new StringBuilder("yes").toString();
+if ("yes".equals(answer)) {
+    System.out.println("welcome");
+} else {
+    System.out.println("sorry");
+}
+```
+
+== loop-end | bug | 1 | Loops
+This crashes. Tap the line to fix.
+```java main crash
+int[] a = {1, 2, 3};
+int sum = 0;
+for (int i = 0; i <= a.length; i++) {
+    sum += a[i];
+}
+System.out.println(sum);
+```
+= @3
+```out
+6
+```
+> The last position is `a.length - 1`. Use `<`, or better: `for (int n : a) sum += n;`.
+```fix
+int[] a = {1, 2, 3};
+int sum = 0;
+for (int i = 0; i < a.length; i++) {
+    sum += a[i];
+}
+System.out.println(sum);
+```
+
+== remove-skips | bug | 2 | Lists
+This should remove every 2 and print `[1, 3]`.
+```java main
+List<Integer> list = new ArrayList<>(List.of(1, 2, 2, 3));
+for (int i = 0; i < list.size(); i++) {
+    if (list.get(i) == 2) {
+        list.remove(i);
+    }
+}
+System.out.println(list);
+```
+= @4
+```out
+[1, 3]
+```
+> After removing, the next item moves into position `i`, and `i++` skips it. Use `removeIf`, or go through the list backwards.
+```fix
+List<Integer> list = new ArrayList<>(List.of(1, 2, 2, 3));
+list.removeIf(n -> n == 2);
+System.out.println(list);
+```
+
+== average-int | bug | 1 | Numbers
+This should print 1.5.
+```java main
+int[] a = {1, 2};
+int sum = 0;
+for (int n : a) sum += n;
+double average = sum / a.length;
+System.out.println(average);
+```
+= @4
+```out
+1.5
+```
+> Both sides are ints, so the fraction is gone before it becomes a double. Write `(double) sum / a.length`.
+```fix
+int[] a = {1, 2};
+int sum = 0;
+for (int n : a) sum += n;
+double average = (double) sum / a.length;
+System.out.println(average);
+```
+
+== missing-this | bug | 1 | Classes
+This should print 5.
+```java main
+static class Box {
+    int size;
+    Box(int size) {
+        size = size;
+    }
+}
+---
+System.out.println(new Box(5).size);
+```
+= @4
+```out
+5
+```
+> The parameter hides the field, so this assigns the parameter to itself. Write `this.size = size`.
+```fix
+static class Box {
+    int size;
+    Box(int size) {
+        this.size = size;
+    }
+}
+---
+System.out.println(new Box(5).size);
+```
+
+== middle-overflow | bug | 3 | Numbers
+Binary search on huge arrays once failed in Java’s own library because of this. Which line?
+```java main
+int lo = 1_500_000_000;
+int hi = 2_000_000_000;
+int mid = (lo + hi) / 2;
+System.out.println(mid);
+```
+= @3
+```out
+1750000000
+```
+> The sum is too large for an int and turns negative. Write `lo + (hi - lo) / 2` or `(lo + hi) >>> 1`.
+```fix
+int lo = 1_500_000_000;
+int hi = 2_000_000_000;
+int mid = lo + (hi - lo) / 2;
+System.out.println(mid);
+```
+
+== equals-overload | bug | 3 | Classes
+This should print `true`. Which line is almost right?
+```java main
+static class P {
+    final int x;
+    P(int x) { this.x = x; }
+    public boolean equals(P o) { return o.x == x; }
+}
+---
+List<P> list = List.of(new P(1));
+System.out.println(list.contains(new P(1)));
+```
+= @4
+```out
+true
+```
+> The parameter has to be `Object`. This is a second method called `equals`, and the list never calls it. Writing `@Override` would have shown the mistake. Add `hashCode` too.
+```fix
+static class P {
+    final int x;
+    P(int x) { this.x = x; }
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof P p && p.x == x;
+    }
+    @Override
+    public int hashCode() { return x; }
+}
+---
+List<P> list = List.of(new P(1));
+System.out.println(list.contains(new P(1)));
+```
+
+== shared-static | bug | 2 | Classes
+Each account should have its own balance. This should print 5.
+```java main
+static class Account {
+    static int balance = 0;
+    void add(int n) { balance += n; }
+}
+---
+Account a = new Account();
+Account b = new Account();
+a.add(5);
+b.add(7);
+System.out.println(a.balance);
+```
+= @2
+```out
+5
+```
+> A static field exists once for the whole class, so both accounts share it.
+```fix
+static class Account {
+    int balance = 0;
+    void add(int n) { balance += n; }
+}
+---
+Account a = new Account();
+Account b = new Account();
+a.add(5);
+b.add(7);
+System.out.println(a.balance);
+```
+
+== unboxing-null | bug | 2 | Maps
+This crashes when the key is missing. Tap the line.
+```java main crash
+Map<String, Integer> stock = new HashMap<>();
+stock.put("apple", 3);
+int kiwis = stock.get("kiwi");
+System.out.println(kiwis);
+```
+= @3
+```out
+0
+```
+> `get` returns `null`, and turning that into an `int` throws a NullPointerException, on a line without a dot that looks guilty. Use `getOrDefault("kiwi", 0)`.
+```fix
+Map<String, Integer> stock = new HashMap<>();
+stock.put("apple", 3);
+int kiwis = stock.getOrDefault("kiwi", 0);
+System.out.println(kiwis);
+```
+
+== explain-equals-hashcode | concept | 2 | Classes
+Why do you have to override `hashCode` when you override `equals`?
+> Hash collections first use the hash to pick a bucket, and only then call `equals`. If equal objects have different hashes, they land in different buckets, and the map or set won’t find them.
+>
+> Use the same fields in both, and only fields that don’t change: `Objects.hash(x, y)`. Or write a record, which does it for you.
+
+== explain-pass | concept | 2 | Functions
+Is Java pass-by-value or pass-by-reference?
+> Always by value. But for objects, the value is a reference. So a method gets a copy of the reference to the same object.
+>
+> That’s why it can change the object’s contents (`list.add(1)`), but can’t make the caller’s variable point to another object (`list = new ArrayList<>()`). A `swap(a, b)` for two variables is therefore impossible.
+
+== explain-hashmap | concept | 3 | Maps
+How does a `HashMap` work inside?
+> It’s an array of buckets. The key’s `hashCode`, with its bits mixed a little, picks the bucket. Entries in the same bucket form a linked list, and are compared with `equals`.
+>
+> When it’s three quarters full, the array doubles and the entries are spread out again. Since Java 8, a bucket with more than 8 entries turns into a tree, so the worst case is log n instead of n.
+>
+> Mention that it isn’t safe for several threads, and that `ConcurrentHashMap` is.
+
+== explain-memory | concept | 2 | Memory
+What’s on the stack, and what’s on the heap?
+> Each thread has a stack with one frame per running method, holding local variables: primitives, and references. All objects and arrays are on the heap, shared by all threads.
+>
+> Too much recursion gives a `StackOverflowError`, too many living objects an `OutOfMemoryError`.
+
+== explain-gc | concept | 3 | Memory
+How does garbage collection work, and can Java still leak memory?
+> The collector starts from roots, such as local variables and static fields, and follows all references. What it can’t reach is removed. Most objects die young, so new ones live in a separate area that’s cleaned often and quickly.
+>
+> You can still leak by keeping references you don’t need: static collections that only grow, listeners that are never removed, caches without a limit, `ThreadLocal`s in thread pools.
+
+== explain-interface-abstract | concept | 1 | Classes
+When do you use an interface, and when an abstract class?
+> An interface says what something can do. A class can implement several. It has no fields per object, but may have default methods.
+>
+> An abstract class is a half-finished class, with fields, constructors and shared code. A class can extend only one.
+>
+> Start with an interface. Choose an abstract class if closely related classes share state.
+
+== explain-immutable-string | concept | 2 | Strings
+Why are strings immutable?
+> So they can be shared. Literals can sit in one pool, strings are safe as map keys because their hash never changes, several threads can use them without locks, and a file name can’t be swapped after a security check.
+>
+> The price is that building text in a loop with `+=` creates many copies. Use `StringBuilder`.
+
+== explain-synchronized | concept | 3 | Concurrency
+What does `synchronized` do, and what are the alternatives?
+> It makes sure only one thread at a time runs code that locks the same object, and that each sees what the previous one wrote. An instance method locks `this`, a static one the class.
+>
+> Alternatives: `ReentrantLock` with timeouts and conditions, atomics for single values, concurrent collections, or immutable objects, which need no lock at all. Deadlocks happen when two threads take two locks in a different order.
+
+== explain-final | concept | 1 | Variables
+What does `final` mean in its three places?
+> On a variable: it’s assigned exactly once. The object behind it can still change. On a method: it can’t be overridden. On a class: it can’t be extended, as with `String`.
+>
+> Don’t confuse it with `finally` (the block that always runs).

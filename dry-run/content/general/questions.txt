@@ -1,0 +1,652 @@
+== count-triangle | output | 1 | Complexity
+```py
+count = 0
+for i in range(4):
+    for j in range(i):
+        count += 1
+print(count)
+```
+= 6
+- 16
+- 10
+- 4
+> The inner loop runs 0, 1, 2 and 3 times. In general that’s n(n - 1) / 2, which still counts as O(n²).
+
+== cost-nested | choice | 1 | Complexity
+How does the time grow with n?
+```py norun
+for i in range(n):
+    for j in range(i, n):
+        check(i, j)
+```
+- O(n)
+- O(n log n)
+= O(n²)
+> n + (n - 1) + ... + 1 is about n² / 2. Constant factors are dropped.
+
+== cost-halving | choice | 1 | Complexity
+How does the time grow with n?
+```py norun
+while n > 1:
+    n = n // 2
+```
+= O(log n)
+- O(n)
+- O(√n)
+> You can halve a million only 20 times. Anything that cuts the problem by a fixed fraction each step is logarithmic.
+
+== cost-loop-log | choice | 2 | Complexity
+How does the time grow with n?
+```py norun
+for i in range(n):
+    j = 1
+    while j < n:
+        j *= 2
+```
+- O(n)
+= O(n log n)
+- O(n²)
+> The inner loop doubles each time, so it takes log n steps, and it runs n times.
+
+== cost-doubling | choice | 3 | Complexity
+This looks like n log n. What is it really?
+```py norun
+i = 1
+while i < n:
+    for j in range(i):
+        work()
+    i *= 2
+```
+= O(n)
+- O(n log n)
+- O(n²)
+> The inner loop takes 1, 2, 4, 8 and so on up to n. All of them together are less than 2n. It’s the same reason why adding to a growing array is cheap on average.
+
+== cost-one-after-another | choice | 1 | Complexity
+One loop over a list of a items, then one over a list of b items. What’s the time?
+- O(a · b)
+= O(a + b)
+- O(n²)
+> After one another means adding, inside one another means multiplying. And two different inputs need two different letters.
+
+== cost-in-list | choice | 1 | Complexity
+`a` and `b` are lists with n items. What does this cost, and how would you fix it?
+```py norun
+common = [x for x in a if x in b]
+```
+- O(n), nothing to fix
+= O(n²), turn `b` into a set first
+- O(n log n), sort `a` first
+> `x in b` searches the whole list each time. In a set it takes constant time on average, which makes it O(n).
+
+== cost-fibonacci | choice | 2 | Complexity
+How does this grow?
+```py norun
+def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+```
+- O(n)
+- O(n²)
+= O(2ⁿ)
+> Each call makes two more. More exactly it’s about 1.6ⁿ. Remembering results makes it O(n). The memory is O(n) in both cases, for the open calls.
+
+== cost-text-building | choice | 2 | Complexity
+In Java, you add n characters to a String one at a time with `+=`. What does that cost?
+- O(n)
+- O(n log n)
+= O(n²)
+> Each step copies everything so far: 1 + 2 + ... + n. Use a `StringBuilder`. CPython often avoids the copy behind the scenes, but don’t rely on it. Use `"".join(parts)`.
+
+== cost-append | choice | 2 | Complexity
+A full array list doubles its size and copies everything. What do n appends cost in total?
+= O(n)
+- O(n log n)
+- O(n²)
+> The copies take 1 + 2 + 4 + ... + n, less than 2n. Spread out, each append is O(1) *amortised*, although a single one can take O(n).
+
+== pick-seen | choice | 1 | Data structures
+You read millions of user names and want to know at once whether you’ve seen one before.
+- A sorted list
+= A hash set
+- A queue
+> Looking up and adding take constant time on average. A sorted list finds things in log n, but inserting is slow.
+
+== pick-order | choice | 1 | Data structures
+Print jobs are handled in the order they arrive.
+- A stack
+= A queue
+- A heap
+> First in, first out. With priorities, it would be a heap.
+
+== pick-top | choice | 2 | Data structures
+Find the 10 largest of a billion numbers that don’t fit into memory.
+- Sort them all
+- A hash map
+= A min-heap with 10 items
+> Keep the 10 best so far. The smallest of them is on top, so you know at once whether a new number is good enough. It takes O(n log 10) time and almost no memory.
+
+== pick-prefix | choice | 2 | Data structures
+Suggest words while someone types the first letters.
+- A hash map of all words
+= A trie
+- A stack
+> A trie is a tree with one letter per step, so all words with the same start sit below one node. A sorted list with binary search works too.
+
+== pick-range | choice | 2 | Data structures
+Events keep arriving, and you need all those between 3 and 5 o’clock.
+- A hash map by time
+- An unsorted list
+= A balanced search tree
+> It stays sorted while you add, finds the start in log n and then walks along. That’s `std::map` in C++, `TreeMap` in Java, `BTreeMap` in Rust, and an index in a database.
+
+== pick-lru | choice | 3 | Data structures
+Build a cache that throws out the least recently used entry, with everything in constant time.
+- A heap by time of use
+= A hash map plus a doubly linked list
+- Two stacks
+> The map finds the entry, and the list keeps the order of use. Moving an entry to the front only changes a few pointers. This one gets asked a lot, so write it once yourself.
+
+== pick-graph | choice | 2 | Data structures
+A social network with a million people and about 200 friends each. How do you store who knows whom?
+- As a table of a million by a million
+= As a list of friends for each person
+- As one long list of pairs
+> The table would have a trillion cells, nearly all empty. It only pays off for dense graphs, or when you constantly ask “are these two connected?”.
+
+== sorted-into-tree | choice | 2 | Data structures
+You insert 1, 2, 3, ..., n into a plain binary search tree. What do you get?
+- A perfectly balanced tree
+= A chain, where searching takes O(n)
+- An error
+> Each number goes to the right of the last one. Red-black and AVL trees rearrange themselves to stay shallow.
+
+== two-stacks | choice | 2 | Data structures
+How do you build a queue out of two stacks?
+- It can’t be done
+= Push onto one, pop from the other, and pour over when the second is empty
+- Sort after each push
+> Pouring reverses the order, so the oldest ends up on top. Each item is moved at most once, so it’s constant time on average.
+
+== heap-parent | write | 3 | Data structures
+A heap is stored in an array, starting at index 0. Fill in the index of the parent of item `i`.
+```py
+heap = [1, 3, 2, 7, 4]
+i = 4
+print(heap[___])
+```
+= (i - 1) // 2
+~ (i-1)//2
+```out
+3
+```
+> The children of `i` are at `2i + 1` and `2i + 2`. No pointers are needed, because the tree has no gaps.
+
+== stack-trace | output | 1 | Data structures
+```py
+s = []
+for c in "ab-c--d":
+    if c == "-":
+        s.pop()
+    else:
+        s.append(c)
+print("".join(s))
+```
+= d
+- abd
+- ad
+- !IndexError
+> Write down the stack after each step: a, ab, a, ac, a, empty, d. It works like a backspace key.
+
+== queue-trace | output | 2 | Data structures
+```py
+from collections import deque
+q = deque([1, 2, 3, 4])
+while len(q) > 1:
+    q.append(q.popleft())
+    q.popleft()
+print(q[0])
+```
+= 1
+- 2
+- 3
+- 4
+> One goes to the back, the next one leaves. 2 leaves, then 4, then 3. This is the old puzzle of soldiers in a circle.
+
+== search-trace | output | 2 | Searching
+```py
+a = [1, 3, 5, 7, 9, 11, 13]
+lo, hi = 0, 6
+while lo <= hi:
+    mid = (lo + hi) // 2
+    print(a[mid], end=" ")
+    if a[mid] == 11:
+        break
+    if a[mid] < 11:
+        lo = mid + 1
+    else:
+        hi = mid - 1
+print()
+```
+= 7 11 
+- 1 3 5 7 9 11 
+- 7 9 11 
+- 7 13 11 
+> The middle of 0 and 6 is 3, where the 7 is. Then `lo` is 4, and the middle of 4 and 6 is 5.
+
+== search-unsorted | choice | 1 | Searching
+What happens if you run a binary search on a list that isn’t sorted?
+- It raises an error
+- It gets slower
+= It may miss something that’s there
+> It throws away half of the list based on an order that doesn’t exist. Nothing warns you.
+
+== bubble-pass | output | 2 | Sorting
+```py
+a = [4, 1, 3, 2]
+for i in range(len(a) - 1):
+    if a[i] > a[i + 1]:
+        a[i], a[i + 1] = a[i + 1], a[i]
+print(a)
+```
+= [1, 3, 2, 4]
+- [1, 2, 3, 4]
+- [1, 4, 3, 2]
+- [1, 4, 2, 3]
+> One pass of bubble sort carries the largest item to the end. The rest is only partly sorted.
+
+== partition | output | 3 | Sorting
+This is the heart of quicksort.
+```py
+a = [5, 1, 8, 2, 4]
+p, i = a[-1], 0
+for j in range(len(a) - 1):
+    if a[j] < p:
+        a[i], a[j] = a[j], a[i]
+        i += 1
+a[i], a[-1] = a[-1], a[i]
+print(a, i)
+```
+= [1, 2, 4, 5, 8] 2
+- [1, 2, 4, 8, 5] 2
+- [1, 2, 5, 8, 4] 2
+- [4, 1, 2, 5, 8] 3
+> Everything before `i` is smaller than the pivot 4. At the end the pivot goes between the two parts, where it stays for good. That the rest is sorted too is luck here.
+
+== stable-sort | choice | 2 | Sorting
+What does it mean that a sort is stable?
+- It always takes the same time
+= Equal items keep their order
+- It doesn’t use extra memory
+> That lets you sort by name first, then by city, and get the names in order within each city. Merge sort is stable, and quicksort and heapsort usually aren’t.
+
+== sort-ages | choice | 2 | Sorting
+What’s the fastest way to sort the ages of a million people?
+- Quicksort
+- Merge sort
+= Count how often each age occurs
+> There are only about 120 different values. One pass counts them, another writes them out: O(n). Counting sort beats n log n because it never compares two items.
+
+== quicksort-worst | choice | 2 | Sorting
+When is quicksort slow?
+= When the pivot is always the smallest or largest item
+- When there are an odd number of items
+- When the list is random
+> Then each step only removes one item, which gives n². It happens with sorted input and the first item as the pivot. Choose the pivot at random, or the middle one of three.
+
+== pattern-window | choice | 2 | Patterns
+Find the longest stretch of a text with at most two different letters.
+- Sort the letters
+= Sliding window
+- Binary search
+> Grow the window to the right. Whenever it has three different letters, shrink it from the left. Each end only moves forward, so it’s O(n).
+
+== pattern-steps | choice | 1 | Patterns
+How many moves does a knight need from one square to another?
+= Breadth-first search
+- Depth-first search
+- Dynamic programming
+> Squares are nodes and moves are edges, all with the same cost. Breadth first reaches everything in the fewest steps.
+
+== pattern-courses | choice | 2 | Patterns
+Some courses require others. In which order can you take them all?
+- Sliding window
+= Topological sort
+- Two pointers
+> Keep taking a course with nothing left to wait for. If you get stuck, there’s a circle, and no order exists.
+
+== pattern-ways | choice | 2 | Patterns
+In how many ways can you pay 5 euros with coins?
+- Greedy, largest coins first
+= Dynamic programming
+- Binary search
+> “How many ways” with choices that lead to smaller amounts is the typical sign. Greedy finds one way, not all.
+
+== pattern-queens | choice | 2 | Patterns
+Place eight queens on a chessboard so that none attacks another.
+- Breadth-first search
+- Sorting
+= Backtracking
+> Place one per row, and take it back as soon as there’s no free square in the next. Cutting off early is what makes it fast enough.
+
+== pattern-sums | choice | 2 | Patterns
+A list never changes, and you get thousands of questions such as “what’s the sum from position 10 to 500?”.
+- Add them up each time
+= Work out running totals once
+- Sort the list
+> With `p[i]` as the sum of the first `i` items, each answer is `p[end] - p[start]`. If the list does change, look up Fenwick trees.
+
+== pattern-groups | choice | 3 | Patterns
+Connections between computers are added one by one. In between, you’re asked whether two of them are connected.
+- A new search for each question
+= Union-find
+- A hash map of pairs
+> Each group has a representative. Joining two groups links the representatives, and asking means comparing them. With two small tricks, both take practically constant time.
+
+== greedy-coins | choice | 3 | Patterns
+With coins of 1, 3 and 4, you have to pay 6 with as few coins as possible. What does “always take the largest” give?
+- 2 coins, the best answer
+= 3 coins, and 2 would be possible
+- It never finishes
+> Greedy takes 4 + 1 + 1, but 3 + 3 is better. Greedy needs a reason why it works. If you can’t give one, use dynamic programming.
+
+== prefix-sum | write | 2 | Patterns
+`p` holds running totals. Use it to get the sum of `a[1]`, `a[2]` and `a[3]`.
+```py
+a = [3, 1, 4, 1, 5]
+p = [0]
+for n in a:
+    p.append(p[-1] + n)
+print(___)
+```
+= p[4] - p[1]
+```out
+6
+```
+> `p[i]` is the sum of the first `i` items. Everything up to `a[3]` is `p[4]`, and `p[1]` takes away what comes before `a[1]`. The leading 0 avoids a special case.
+
+== lonely-number | output | 2 | Bits
+```py
+x = 0
+for n in [4, 1, 4, 2, 1]:
+    x ^= n
+print(x)
+```
+= 2
+- 12
+- 0
+- 4
+> Exclusive or of a number with itself is 0, and the order doesn’t matter. So all pairs cancel out, and the single number is left. It needs no extra memory, which is why interviewers love it.
+
+== xor-swap | output | 2 | Bits
+```py
+a, b = 5, 3
+a ^= b
+b ^= a
+a ^= b
+print(a, b)
+```
+= 3 5
+- 5 3
+- 6 5
+- 3 3
+> In binary: a = 101 ^ 011 = 110, b = 011 ^ 110 = 101, a = 110 ^ 101 = 011. A party trick. In real code, swap with a temporary variable, or `a, b = b, a`.
+
+== power-of-two | write | 2 | Bits
+Check whether `n` is a power of two, with bits only.
+```py
+for n in (8, 12):
+    print(n > 0 and ___)
+```
+= n & (n - 1) == 0
+~ (n & (n - 1)) == 0
+~ not n & (n - 1)
+~ n & n - 1 == 0
+```out
+True
+False
+```
+> A power of two has a single 1 bit. Subtracting 1 turns it into 0 and everything below into 1, so nothing overlaps. In C, C++ and Java, the brackets around `n & (n - 1)` are required.
+
+== sql-left-join | choice | 1 | Databases
+You list all customers with their orders. Customers without an order should appear too. Which join?
+- INNER JOIN
+= LEFT JOIN from customers to orders
+- CROSS JOIN
+> An inner join only keeps rows with a match on both sides. A left join keeps all rows from the left table, and fills the other columns with NULL.
+
+== sql-having | choice | 2 | Databases
+What’s the difference between `WHERE` and `HAVING`?
+- None
+= `WHERE` filters rows before grouping, `HAVING` filters groups afterwards
+- `HAVING` is faster
+> So “customers with more than 5 orders” needs `GROUP BY customer HAVING COUNT(*) > 5`.
+
+== sql-null | choice | 3 | Databases
+What does `SELECT * FROM users WHERE email = NULL` return?
+- All users without an email
+= Nothing
+- An error
+> NULL means “unknown”, and comparing with unknown is never true. Write `email IS NULL`. For the same reason, `NOT IN (...)` finds nothing if the list contains a NULL.
+
+== sql-injection | choice | 2 | Security
+What’s wrong with this?
+```py norun
+db.execute(f"SELECT * FROM users WHERE name = '{name}'")
+```
+- f-strings are slow
+= Someone can type SQL as their name
+- `SELECT *` isn’t allowed
+> With `' OR '1'='1` as the name, the query returns everyone. Pass values separately: `db.execute("... WHERE name = ?", (name,))`. Then they’re never read as SQL.
+
+== store-passwords | choice | 1 | Security
+How do you store passwords?
+- Encrypted, with a key on the server
+- As an SHA-256 hash
+= As a salted hash from a slow function such as Argon2 or bcrypt
+> Nobody should be able to get them back, you included. The salt makes equal passwords look different, and the slowness makes guessing expensive. SHA-256 is far too fast.
+
+== xss | choice | 2 | Security
+A comment with `<script>` in it runs in every visitor’s browser. What’s that called, and what helps?
+- SQL injection, and escaping quotes
+= Cross-site scripting, and escaping text when you put it into the page
+- Denial of service, and a faster server
+> Most frameworks escape by default. Trouble starts with `innerHTML` and similar shortcuts. A content security policy is a second line of defence.
+
+== status-codes | choice | 1 | Web
+You’re signed in, but not allowed to see this page. Which status code fits?
+- 401
+= 403
+- 500
+> 401 means “I don’t know who you are”. 404 is for something that doesn’t exist, and codes from 500 up for mistakes on the server. Some sites answer 404 on purpose, so as not to reveal that the page exists.
+
+== safe-to-repeat | choice | 2 | Web
+The connection drops and the browser sends the request again. Which one is safe to repeat?
+- POST, because it creates something
+= PUT, because doing it twice has the same result
+- None
+> That property is called idempotent. GET, PUT and DELETE have it by definition. For payments with POST, the client sends a unique key, and the server ignores a second request with the same one.
+
+== prevent-deadlock | choice | 2 | Concurrency
+Two threads each hold one lock and wait for the other’s. What prevents this?
+- More threads
+= Always taking the locks in the same order
+- Faster locks
+> Then there can’t be a circle of waiting. Other ways: a timeout, or a single lock for both things.
+
+== git-undo | choice | 2 | Tools
+You pushed a bad commit to a branch that others use. How do you undo it?
+- `git reset --hard` and a forced push
+= `git revert`
+- Delete the branch
+> `revert` adds a new commit that undoes the old one, so nobody’s history breaks. Rewriting history is fine as long as only you have it.
+
+== singleton | choice | 2 | Design
+Why do many people avoid the singleton pattern?
+- It uses too much memory
+= It’s a global variable in disguise, and makes testing hard
+- It only works in Java
+> Anything can change it from anywhere, and a test can’t easily use its own version. Create the object once at the start and pass it to whoever needs it.
+
+== scale-reads | choice | 2 | System design
+Your database is busy because of reading, not writing. What helps first?
+- Splitting the data over several databases
+= A cache, and copies that only answer reads
+- A message queue
+> Splitting (sharding) is for too much data or too many writes, and makes everything harder. A queue helps with slow or sudden work.
+
+== clock-angle | choice | 2 | Puzzles
+What’s the angle between the hands of a clock at 3:15?
+- 0 degrees
+= 7.5 degrees
+- 15 degrees
+> The minute hand points at 90 degrees. The hour hand moves on by 30 degrees an hour, so after a quarter it’s at 97.5.
+
+== heavy-ball | choice | 3 | Puzzles
+One of eight balls is slightly heavier. How often do you need to use a balance scale?
+- 3 times
+= 2 times
+- 4 times
+> Weigh 3 against 3. If they’re equal, compare the other two. If not, take the heavier three and weigh one against one. Each weighing has three outcomes, so two can tell up to nine balls apart.
+
+== handshakes | choice | 1 | Puzzles
+Ten people all shake hands with each other once. How many handshakes?
+- 100
+- 90
+= 45
+> Each of the 10 greets 9 others, and every handshake was counted twice: 10 · 9 / 2. It’s the same count as a loop over all pairs.
+
+== trailing-zeros | choice | 3 | Puzzles
+How many zeros are at the end of 25 factorial?
+- 5
+= 6
+- 2
+> Each zero needs a 2 and a 5, and there are plenty of 2s. 5, 10, 15 and 20 bring one 5 each, and 25 brings two. In code: add up `n // 5`, `n // 25` and so on.
+
+== explain-url | concept | 2 | Web
+What happens when you type an address into the browser and press Enter?
+> 1. The browser looks up the name with DNS and gets an IP address, unless it’s cached.
+> 2. It opens a connection (TCP, or QUIC) and agrees on encryption with TLS.
+> 3. It sends an HTTP request. A load balancer passes it to a server, which may ask a cache and a database.
+> 4. The HTML comes back. The browser reads it, fetches styles, scripts and images, and draws the page.
+>
+> Go deep where you know most. The question is meant to find out what that is.
+
+== explain-tcp-udp | concept | 1 | Web
+What’s the difference between TCP and UDP?
+> TCP sets up a connection and makes sure everything arrives, once and in order. It slows down when the network is busy. Web pages, mail and databases use it.
+>
+> UDP just sends packets, without checking. That’s faster, and right when late data is useless, as in calls and games. HTTP/3 builds its own reliability on top of UDP.
+
+== explain-https | concept | 2 | Web
+What does HTTPS protect you from?
+> From others reading or changing what’s sent, and from talking to the wrong server. The server proves who it is with a certificate signed by an authority. Both sides agree on a key, and everything after that is encrypted with it.
+>
+> It doesn’t say that the site is honest, and others can still see which server you’re connected to.
+
+== explain-process-thread | concept | 1 | Operating systems
+What’s the difference between a process and a thread?
+> A process is a running program with its own memory. Threads run inside a process and share its memory, each with its own stack.
+>
+> Threads are cheaper to start and share data easily, which also makes mistakes easy. Processes are separate, so one can crash without taking the others down. That’s why browsers use one per site.
+
+== explain-race | concept | 2 | Concurrency
+What is a race condition? Give an example.
+> The result depends on which thread happens to be faster. Example: two threads do `count = count + 1`. Both read 5, and both write 6. One update is lost.
+>
+> Fixes: a lock around the whole read-and-write, an atomic operation, or not sharing the data at all. Such bugs are hard to find because they only show now and then. Tools such as ThreadSanitizer help.
+
+== explain-index | concept | 2 | Databases
+What does a database index do, and why not put one on every column?
+> It’s a sorted structure, usually a B-tree, that leads to rows by the value of a column. Finding something takes a few steps and not a look at every row.
+>
+> Every index takes space and has to be updated with each write. Add one for columns you search, join or sort by. For an index on (a, b), the order matters: it helps with `a`, and with `a` and `b`, but not with `b` alone.
+
+== explain-acid | concept | 2 | Databases
+What does ACID stand for?
+> **Atomic**: a transaction happens completely or not at all. **Consistent**: the rules of the database hold before and after. **Isolated**: transactions running at the same time don’t disturb each other. **Durable**: what’s confirmed survives a crash.
+>
+> The classic example is a transfer: taking from one account and adding to the other must not be separated.
+
+== explain-n-plus-one | concept | 3 | Databases
+What’s the N+1 query problem?
+> You load 100 posts with one query, and then the author of each post with one more: 101 queries where 1 or 2 would do. It often hides inside an ORM, where `post.author` looks harmless.
+>
+> Fix it with a join, or by loading all authors at once (`WHERE id IN (...)`). You find it by counting the queries per page.
+
+== explain-merge-rebase | concept | 2 | Tools
+When do you merge, and when do you rebase?
+> A merge joins two branches with an extra commit and keeps history as it happened. A rebase replays your commits on top of the other branch, which gives a straight line but new commits.
+>
+> Common practice: rebase your own branch to bring it up to date before others have it, and merge into the main branch. Never rebase what others already use.
+
+== explain-test-kinds | concept | 1 | Testing
+What’s the difference between unit, integration and end-to-end tests?
+> Unit tests check one small piece alone, in milliseconds. Integration tests check that pieces work together, for example with a real database. End-to-end tests use the whole system the way a person would.
+>
+> The higher the level, the more it tells you, and the slower and more fragile it is. So have many of the first kind and few of the last.
+
+== explain-flaky | concept | 2 | Testing
+A test fails about once in ten runs. What do you do?
+> Don’t just run it again. Common causes are timing (a fixed wait), tests that share data or depend on their order, real dates and random numbers, and real races in the code.
+>
+> Repeat it in a loop until you can trigger it, look at what differs, and fix the cause. Until then, take it out of the way visibly, with a ticket, so people keep trusting the other tests.
+
+== explain-solid | concept | 2 | Design
+What are the SOLID principles?
+> **Single responsibility**: a class has one reason to change. **Open/closed**: you can extend it without rewriting it. **Liskov**: a subclass can stand in for its parent without surprises. **Interface segregation**: several small interfaces beat one large one. **Dependency inversion**: depend on an interface, not on a particular class.
+>
+> Don’t just recite them. Give one example from your own code, and say that they’re guides and not laws.
+
+== explain-composition | concept | 2 | Design
+Why do people say “prefer composition over inheritance”?
+> Inheritance ties a class to all the details of its parent, and you only get one parent. If a `Car` *has* an engine rather than *is* an engine, you can replace the engine, test it alone and combine parts freely.
+>
+> Inheritance still fits when there’s a real “is a” relation and the parent was designed for it.
+
+== explain-cap | concept | 3 | System design
+What does the CAP theorem say?
+> Data is stored on several machines, and the network between them breaks. Then you can’t have both: every read sees the latest write (consistency), and every request gets an answer (availability).
+>
+> So systems choose. A bank refuses for a moment. A shopping cart accepts and sorts it out later. When the network works, the trade is a different one: waiting for all copies, or answering faster.
+
+== explain-cache | concept | 3 | System design
+You add a cache in front of a database. What can go wrong?
+> **Old data**: delete the entry when the data changes, and give it a time limit in case that fails. **Stampede**: a popular entry expires and a thousand requests hit the database at once. Let one reload it while the others wait or get the old one. **Cold start**: after a restart the cache is empty. **Memory**: decide what gets thrown out, usually the least recently used.
+>
+> Also ask whether you need it. An index may be enough.
+
+== explain-rate-limit | concept | 3 | System design
+How would you limit each user to 100 requests a minute?
+> A token bucket works well: each user has a bucket with room for 100 tokens, refilled steadily. A request takes one, and with an empty bucket it gets status 429 and a hint when to try again. Short bursts are fine, and you only store a number and a time per user.
+>
+> With several servers, keep the buckets in a shared store such as Redis and update them atomically. Say what happens if the store is down: usually let requests through.
+
+== explain-shortener | concept | 3 | System design
+Sketch a link shortener.
+> **Needs**: create a short link, redirect quickly, far more reads than writes.
+>
+> **Key**: count upwards and write the number with letters and digits (base 62). 7 characters give 3.5 trillion links. Or use random keys and check for clashes.
+>
+> **Store**: key to address, so any key-value store will do. Put a cache in front, because a few links get most of the traffic.
+>
+> **Redirect**: 302 if you want to count clicks, 301 if browsers may remember it. Mention abuse, expiry and counting through a queue.
+
+== explain-mistake | concept | 1 | About you
+Tell me about a mistake you made.
+> Pick a real one with consequences, not a hidden boast. Say what happened in two sentences, what your part was, what you did at once, and what you changed so it doesn’t happen again.
+>
+> The last part matters most. Don’t blame others, and don’t pick something that shows you can’t do this job.
+
+== explain-disagreement | concept | 1 | About you
+Tell me about a time you disagreed with a colleague.
+> Describe the other view fairly, so that it sounds reasonable. Then say how you found out more: a measurement, a small trial, asking a user. End with the decision and how you worked together afterwards.
+>
+> A story where you were wrong, or where you went along with a decision you didn’t like, works just as well.
+
+== explain-stuck | concept | 1 | About you
+You’re stuck in the middle of the coding interview. What do you do?
+> Say so, and think out loud: “I know I need the previous item here, and I don’t have it.” Go through a small example by hand. Solve a simpler version. Ask what work is being repeated, and what you could remember.
+>
+> If you get a hint, use it and say how it changes your plan. Writing the slow solution is far better than writing nothing.

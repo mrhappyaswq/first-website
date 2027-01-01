@@ -1,0 +1,1300 @@
+== index-last | write | 1 | Arrays
+Print the last item, without counting the items yourself.
+```c main
+int a[] = {4, 8, 15, 16};
+printf("%d\n", ___);
+```
+= a[sizeof a / sizeof a[0] - 1]
+~ a[sizeof(a) / sizeof(a[0]) - 1]
+~ a[sizeof a / sizeof *a - 1]
+~ a[(sizeof a / sizeof a[0]) - 1]
+```out
+16
+```
+> Arrays don’t know their length. `sizeof a` is the size in bytes, so divide by the size of one item. This only works where the array itself is in scope, not on a pointer.
+
+== index-pointer | write | 1 | Pointers
+Print the third item through `p`, without square brackets.
+```c main
+int a[] = {4, 8, 15, 16};
+int *p = a;
+printf("%d\n", ___);
+```
+= *(p + 2)
+~ *(2 + p)
+~ *(a + 2)
+```out
+15
+```
+> `p[2]` is defined as `*(p + 2)`. Adding 2 to a pointer moves it by two items, not two bytes. The brackets matter: `*p + 2` is 6.
+
+== index-grid | write | 1 | Arrays
+Get the 6 out of this grid.
+```c main
+int grid[2][3] = {{1, 2, 3}, {4, 5, 6}};
+printf("%d\n", ___);
+```
+= grid[1][2]
+~ *(grid[1] + 2)
+```out
+6
+```
+> Row first, then column. `grid[1, 2]` compiles too, which makes it a nasty slip: the comma operator throws the 1 away, so it means `grid[2]`.
+
+== last-char | write | 1 | Strings
+Print the last character of the text.
+```c main
+const char *s = "stack";
+printf("%c\n", ___);
+```
+= s[strlen(s) - 1]
+~ *(s + strlen(s) - 1)
+```out
+k
+```
+> `strlen` counts the characters before the closing zero, so the last one is at `strlen(s) - 1`. For an empty string that would read before the start, so check first.
+
+== struct-arrow | write | 1 | Structs
+Print `y` through the pointer.
+```c main
+struct Point { int x, y; };
+---
+struct Point a = {3, 7};
+struct Point *p = &a;
+printf("%d\n", ___);
+```
+= p->y
+~ (*p).y
+```out
+7
+```
+> `p->y` is short for `(*p).y`. Without the brackets, `*p.y` means `*(p.y)`, because the dot binds tighter than the star.
+
+== malloc-ints | write | 2 | Memory
+Ask for room for `n` ints.
+```c main
+int n = 3;
+int *a = ___;
+for (int i = 0; i < n; i++) a[i] = i * i;
+printf("%d\n", a[2]);
+free(a);
+```
+= malloc(n * sizeof *a)
+~ malloc(n * sizeof(int))
+~ malloc(sizeof(int) * n)
+~ malloc(sizeof *a * n)
+~ malloc(n * sizeof(*a))
+~ calloc(n, sizeof *a)
+~ calloc(n, sizeof(int))
+```out
+4
+```
+> `malloc` takes bytes. `sizeof *a` stays right if the type of `a` changes. In real code, check the result for `NULL`. `calloc(n, size)` also sets everything to zero and catches overflow in the multiplication.
+
+== function-pointer | write | 2 | Pointers
+Declare `p`, a pointer to a function such as `add`.
+```c main
+int add(int a, int b) { return a + b; }
+---
+___ = add;
+printf("%d\n", p(2, 3));
+```
+= int (*p)(int, int)
+~ int (*p)(int a, int b)
+```out
+5
+```
+> The brackets around `*p` are needed. `int *p(int, int)` would declare a function that returns an `int *`.
+
+== compare-strings | write | 1 | Strings
+Check whether the two texts are equal.
+```c main
+char a[] = "tea", b[] = "tea";
+if (___) puts("same");
+```
+= strcmp(a, b) == 0
+~ !strcmp(a, b)
+~ 0 == strcmp(a, b)
+```out
+same
+```
+> `a == b` compares addresses, and these are two different arrays. `strcmp` gives 0 for equal, and a negative or positive number for before or after.
+
+== test-bit | write | 2 | Bits
+Print 1 if bit 3 of `x` is set, otherwise 0. Bits are counted from 0.
+```c main
+unsigned x = 0xA;
+printf("%d\n", ___);
+```
+= (x >> 3) & 1
+~ x >> 3 & 1
+~ (x & (1 << 3)) != 0
+~ (x & (1u << 3)) != 0
+~ !!(x & (1 << 3))
+~ (x & 8) != 0
+```out
+1
+```
+> `0xA` is 1010 in binary. Shift the bit you want to the right end and mask the rest. `x & (1 << 3)` alone gives 8, which is true but not 1.
+
+== set-clear-bit | write | 2 | Bits
+Turn off bit 1 and leave the others alone.
+```c main
+unsigned x = 7;
+x ___;
+printf("%u\n", x);
+```
+= &= ~(1u << 1)
+~ &= ~(1 << 1)
+~ &= ~2u
+~ &= ~2
+~ ^= 2
+~ ^= (1u << 1)
+~ = x & ~(1u << 1)
+~ = x & ~(1 << 1)
+```out
+5
+```
+> `1u << 1` is 010, `~` flips it to 101 with ones everywhere else, and `&=` keeps only those bits. `|=` sets a bit, `^=` flips it, so that would turn bit 1 on if it was off.
+
+== call-swap | write | 1 | Pointers
+Call `swap` so that the two variables change places.
+```c main
+void swap(int *a, int *b) {
+    int t = *a;
+    *a = *b;
+    *b = t;
+}
+---
+int x = 1, y = 2;
+___;
+printf("%d %d\n", x, y);
+```
+= swap(&x, &y)
+~ swap(&y, &x)
+```out
+2 1
+```
+> C passes copies. To let a function change your variable, give it the address.
+
+== insert-front | write | 2 | Lists
+Put the new node `n` in front of the list. One statement is missing.
+```c main
+struct Node { int val; struct Node *next; };
+---
+struct Node b = {2, NULL}, n = {1, NULL};
+struct Node *head = &b;
+___;
+head = &n;
+for (struct Node *p = head; p; p = p->next)
+    printf("%d ", p->val);
+```
+= n.next = head
+~ n.next = &b
+~ (&n)->next = head
+```out
+1 2 
+```
+> First let the new node point to the old front, then move `head`. In the other order you lose the rest of the list.
+
+== sizeof-parameter | output | 2 | Arrays
+```c main
+void f(int a[10]) {
+    printf("%d\n", sizeof a == sizeof(int *));
+}
+---
+int a[10];
+f(a);
+printf("%d\n", sizeof a == sizeof(int *));
+```
+= 1\n0
+- 0\n0
+- 1\n1
+- 0\n1
+> An array parameter is really a pointer. The 10 is ignored. In `main`, `a` is a real array of 40 bytes. That’s why functions need the length as a second argument.
+
+== post-pre | output | 1 | Operators
+```c main
+int i = 5;
+int a = i++;
+int b = ++i;
+printf("%d %d %d\n", a, b, i);
+```
+= 5 7 7
+- 5 6 7
+- 6 7 7
+- 5 7 6
+> `i++` gives the old value, then adds one. `++i` adds one first and gives the new value.
+
+== char-arith | output | 1 | Types
+```c main
+char c = 'A' + 2;
+printf("%c %d\n", c, c);
+```
+= C 67
+- A2 67
+- C 65
+- 67 C
+> A `char` is a small number. 'A' is 65, so this is 67, and the format decides whether you see a letter or a number.
+
+== int-division | output | 1 | Numbers
+```c main
+double d = 7 / 2;
+printf("%.1f\n", d);
+```
+= 3.0
+- 3.5
+- 4.0
+- 3
+> Both sides are ints, so the division drops the fraction. Converting to double happens too late. Write `7 / 2.0`.
+
+== negative-division | output | 2 | Numbers
+```c main
+printf("%d %d\n", -7 / 2, -7 % 2);
+```
+= -3 -1
+- -4 1
+- -3 1
+- -4 -1
+> C rounds toward zero, and `%` takes the sign of the left side, so that `(a / b) * b + a % b` is `a`. Python rounds down instead and gives -4 and 1. That’s why `x % 2 == 1` misses negative odd numbers.
+
+== signed-unsigned | output | 2 | Types
+```c main
+int a = -1;
+unsigned b = 1;
+printf("%s\n", a < b ? "less" : "not less");
+```
+= not less
+- less
+- !It doesn’t compile
+> When `int` meets `unsigned`, the int is converted. -1 becomes the largest unsigned number. The same thing happens with `strlen(s) > -1`.
+
+== uchar-wrap | output | 1 | Types
+```c main
+unsigned char c = 250;
+c += 10;
+printf("%d\n", c);
+```
+= 4
+- 260
+- 250
+- -6
+> An unsigned char holds 0 to 255 and wraps around: 260 - 256 is 4. For unsigned types that’s guaranteed. For signed ints, overflow is undefined behaviour.
+
+== switch-fall | output | 1 | Conditions
+```c main
+int x = 1;
+switch (x) {
+case 1:
+    printf("one ");
+case 2:
+    printf("two ");
+    break;
+default:
+    printf("other ");
+}
+printf("\n");
+```
+= one two 
+- one 
+- one two other 
+- two 
+> Without `break`, execution falls through into the next case. Since C23 you can write `[[fallthrough]];` to show that you meant it.
+
+== assign-in-if | output | 1 | Conditions
+```c main
+int x = 0;
+if (x = 5)
+    printf("yes %d\n", x);
+else
+    printf("no %d\n", x);
+```
+= yes 5
+- no 0
+- no 5
+- yes 0
+> One `=` assigns, and the value of the assignment is 5, which counts as true. Turn on warnings (`-Wall`) and the compiler points it out.
+
+== sizeof-strlen | output | 1 | Strings
+```c main
+char s[] = "hello";
+printf("%zu %zu\n", sizeof s, strlen(s));
+```
+= 6 5
+- 5 5
+- 6 6
+- 5 6
+> The array also holds the closing zero. `strlen` doesn’t count it. If `s` were a `char *`, `sizeof s` would be the size of a pointer.
+
+== embedded-zero | output | 2 | Strings
+```c main
+char s[] = "ab\0cd";
+printf("%zu %zu %s\n", sizeof s, strlen(s), s);
+```
+= 6 2 ab
+- 6 5 abcd
+- 5 2 ab
+- 7 5 ab
+> The array holds a, b, zero, c, d and the closing zero. String functions stop at the first zero.
+
+== pointer-difference | output | 2 | Pointers
+```c main
+int a[] = {10, 20, 30, 50};
+int *p = a + 1, *q = &a[3];
+printf("%d %d %d\n", *p, *q - *p, (int)(q - p));
+```
+= 20 30 2
+- 20 30 8
+- 10 40 3
+- 20 2 30
+> Subtracting pointers gives the number of items between them, not bytes. It’s only defined inside the same array.
+
+== deref-increment | output | 3 | Pointers
+```c main
+int a[] = {1, 5, 9};
+int *p = a;
+printf("%d ", *p++);
+printf("%d ", (*p)++);
+printf("%d ", ++*p);
+printf("%d\n", *p);
+```
+= 1 5 7 7
+- 1 5 9 9
+- 2 5 7 7
+- 1 5 6 7
+> `*p++` reads the 1, then moves the pointer. `(*p)++` reads the 5, then changes it to 6. `++*p` makes it 7 and gives 7. The pointer moved only once.
+
+== strange-index | output | 2 | Arrays
+```c main
+int a[] = {3, 6, 9};
+printf("%d %d\n", 2[a], *(a + 1));
+```
+= 9 6
+- 6 6
+- !It doesn’t compile
+- 9 3
+> `x[y]` means `*(x + y)`, and addition works both ways round, so `2[a]` is `a[2]`. Legal, and only ever seen in interviews.
+
+== static-local | output | 1 | Functions
+```c main
+int next(void) {
+    static int n = 0;
+    return ++n;
+}
+---
+next();
+next();
+printf("%d\n", next());
+```
+= 3
+- 1
+- 0
+- 2
+> A static local variable is set up once and keeps its value between calls. It lives as long as the program, but only this function can see it.
+
+== macro-square | output | 2 | Preprocessor
+```c main
+#define SQ(x) x * x
+---
+printf("%d\n", SQ(2 + 3));
+```
+= 11
+- 25
+- 13
+- !It doesn’t compile
+> Macros paste text: `2 + 3 * 2 + 3`. Put brackets around every parameter and around the whole thing: `((x) * (x))`. Better still, write a function.
+
+== macro-twice | output | 3 | Preprocessor
+```c main
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+---
+int i = 5;
+int m = MAX(i++, 3);
+printf("%d %d\n", m, i);
+```
+= 6 7
+- 5 6
+- 6 6
+- 5 7
+> The argument is pasted in twice, so `i++` runs twice: once for the comparison, once for the result. Brackets can’t fix that. A `static inline` function can.
+
+== comma-operator | output | 2 | Operators
+```c main
+int x = (1, 2, 3);
+int y = 0;
+y = 4, 5;
+printf("%d %d\n", x, y);
+```
+= 3 4
+- 1 4
+- 3 5
+- !It doesn’t compile
+> The comma operator evaluates both sides and keeps the right one. It binds weaker than `=`, so the second line is `(y = 4), 5`.
+
+== precedence-and | output | 2 | Operators
+```c main
+int x = 6;
+if (x & 1 == 0)
+    puts("even");
+else
+    puts("odd");
+```
+= odd
+- even
+- !It doesn’t compile
+> `==` binds tighter than `&`. So it’s `x & (1 == 0)`, which is `6 & 0`. Write `(x & 1) == 0`.
+
+== short-circuit | output | 2 | Operators
+```c main
+int a = 0, b = 0;
+if (a++ && b++) puts("x");
+if (a++ || b++) puts("y");
+printf("%d %d\n", a, b);
+```
+= y\n2 0
+- 2 2
+- y\n2 1
+- x\ny\n2 2
+> `&&` stops if the left side is false, `||` stops if it’s true. The first test sees 0 and never reaches `b++`. The second sees 1 and doesn’t either.
+
+== union-bytes | output | 3 | Memory
+On a little-endian machine, which nearly all are:
+```c main
+union { unsigned n; unsigned char b[4]; } u;
+u.n = 0x01020304;
+printf("%x %x\n", u.b[0], u.b[3]);
+```
+= 4 1
+- 1 4
+- 3 0
+- 1020304 0
+> Little-endian machines store the lowest byte first. The members of a union share the same memory, so this is a common way to find out. Network protocols use big-endian, which is why `htonl` exists.
+
+== struct-padding | output | 3 | Structs
+```c main
+struct A { char c; int n; char d; };
+struct B { int n; char c; char d; };
+---
+printf("%zu %zu\n", sizeof(struct A),
+       sizeof(struct B));
+```
+= 12 8
+- 6 6
+- 8 8
+- 12 6
+> An int has to start at a multiple of 4. A needs three unused bytes after `c`, and three at the end so that the next one in an array lines up. Ordering members from large to small saves space.
+
+== struct-copy | output | 1 | Structs
+```c main
+struct S { int x; int a[2]; };
+---
+struct S p = {1, {2, 3}};
+struct S q = p;
+q.x = 9;
+q.a[0] = 9;
+printf("%d %d\n", p.x, p.a[0]);
+```
+= 1 2
+- 9 9
+- 1 9
+- !It doesn’t compile
+> Assigning a struct copies everything in it, including arrays. If a member is a pointer, only the pointer is copied, and both structs point to the same thing.
+
+== array-rest | output | 1 | Arrays
+```c main
+int a[5] = {1, 2};
+printf("%d %d\n", a[1], a[4]);
+```
+= 2 0
+- 1 0
+- 2 2
+- !2, then whatever was in memory
+> If you give at least one value, the rest become zero. Without any (`int a[5];`), a local array holds garbage.
+
+== designated | output | 3 | Arrays
+```c main
+int a[] = {[3] = 7, 8, [1] = 5};
+printf("%zu %d %d\n",
+       sizeof a / sizeof a[0], a[4], a[0]);
+```
+= 5 8 0
+- 3 5 7
+- 4 8 0
+- 5 5 7
+> `[3] = 7` sets position 3, and the next value goes to position 4. The highest position decides the length, and everything you didn’t mention is 0.
+
+== printf-nested | output | 3 | Input and output
+```c main
+printf("%d\n", printf("%d", printf("42")));
+```
+= 4221
+- 42
+- 4242
+- 1242
+> `printf` returns the number of characters it wrote. The innermost runs first and prints 42, returning 2. The next prints 2, returning 1. The last prints 1.
+
+== octal | output | 2 | Numbers
+```c main
+int n = 010;
+printf("%d %x\n", n, 255);
+```
+= 8 ff
+- 10 ff
+- 10 255
+- 2 ff
+> A leading zero means octal, base 8. People run into this when they line up numbers with zeros. `0x` is hexadecimal, and `0b` is binary since C23.
+
+== float-equal | output | 2 | Numbers
+```c main
+float f = 0.1f;
+printf("%s\n", f == 0.1 ? "equal" : "different");
+```
+= different
+- equal
+- !It doesn’t compile
+> 0.1 can’t be stored exactly, and the float is rounded more coarsely than the double. Compare with a tolerance: `fabs(a - b) < 1e-6`.
+
+== empty-loop | output | 1 | Loops
+```c main
+int i;
+for (i = 0; i < 3; i++);
+    printf("%d ", i);
+printf("\n");
+```
+= 3 
+- 0 1 2 
+- 0 1 2 3 
+- 2 
+> The semicolon right after the brackets is the whole loop body. The printf isn’t part of the loop, whatever the indentation suggests.
+
+== do-while | output | 1 | Loops
+```c main
+int n = 10;
+do {
+    printf("%d ", n);
+    n++;
+} while (n < 10);
+printf("\n");
+```
+= 10 
+- 10 11 
+- !Nothing
+> `do` runs the body first and checks afterwards, so it always runs at least once.
+
+== dangling-else | output | 2 | Conditions
+```c main
+int a = 0, b = 1;
+if (a)
+    if (b)
+        puts("both");
+else
+    puts("else");
+puts("end");
+```
+= end
+- else\nend
+- both\nend
+> An `else` belongs to the nearest `if` without one, so it’s part of `if (b)`. Nothing runs, because `a` is 0. Use braces.
+
+== shadow | output | 1 | Scope
+```c main
+int x = 1;
+---
+int x = 2;
+{
+    int x = 3;
+    x++;
+}
+printf("%d\n", x);
+```
+= 2
+- 1
+- 4
+- 3
+> Each block can have its own `x`, which hides the outer ones. The inner one is gone after the closing brace.
+
+== by-value | output | 1 | Functions
+```c main
+void change(int n) { n = 9; }
+void set(int *n) { *n = 9; }
+---
+int a = 1, b = 1;
+change(a);
+set(&b);
+printf("%d %d\n", a, b);
+```
+= 1 9
+- 9 9
+- 1 1
+- 9 1
+> Arguments are copied. `change` sets its own copy, `set` follows the address to the original.
+
+== repoint | output | 3 | Pointers
+```c main
+int x = 1, y = 2;
+void f(int *p) {
+    p = &y;
+    *p = 9;
+}
+---
+f(&x);
+printf("%d %d\n", x, y);
+```
+= 1 9
+- 9 2
+- 9 9
+- 1 2
+> The pointer itself is a copy too. `p = &y` only changes where the copy points, so the 9 goes into `y`. To change the caller’s pointer, pass a pointer to it: `int **p`.
+
+== array-argument | output | 1 | Arrays
+```c main
+void zero(int a[], int n) {
+    for (int i = 0; i < n; i++) a[i] = 0;
+    n = 0;
+}
+---
+int a[] = {1, 2, 3}, n = 3;
+zero(a, n);
+printf("%d %d\n", a[0], n);
+```
+= 0 3
+- 1 3
+- 0 0
+- 1 0
+> Passing an array passes the address of its first item, so the function changes the original. `n` is an ordinary copy.
+
+== pointer-to-pointer | output | 2 | Pointers
+```c main
+int x = 1, y = 2;
+int *p = &x;
+int **pp = &p;
+*pp = &y;
+**pp = 5;
+printf("%d %d %d\n", x, y, *p);
+```
+= 1 5 5
+- 5 2 5
+- 1 5 1
+- 5 5 5
+> `*pp` is `p` itself, so the fourth line makes `p` point to `y`. `**pp` is then `y`.
+
+== shifts | output | 1 | Bits
+```c main
+printf("%d %d %d\n", 1 << 4, 20 >> 2, 5 ^ 1);
+```
+= 16 5 4
+- 16 5 5
+- 4 10 5
+- 8 5 4
+> Shifting left by 4 multiplies by 16, shifting right by 2 divides by 4. `^` is exclusive or: 101 ^ 001 is 100. It isn’t a power.
+
+== lowest-bit | output | 3 | Bits
+```c main
+unsigned x = 12;
+printf("%u %u\n", x & (x - 1), x & -x);
+```
+= 8 4
+- 4 8
+- 0 12
+- 11 1
+> 12 is 1100. `x & (x - 1)` clears the lowest set bit, leaving 1000. `x & -x` keeps only that bit, 0100. A number is a power of two if `x & (x - 1)` is 0, and `x` isn’t.
+
+== enum-values | output | 1 | Types
+```c main
+enum { A, B = 5, C, D = 2, E };
+printf("%d %d %d\n", A, C, E);
+```
+= 0 6 3
+- 0 1 4
+- 1 6 3
+- 0 6 4
+> Counting starts at 0, and each name without a value is one more than the name before it.
+
+== missing-comma | output | 2 | Strings
+```c main
+const char *s[] = {"one", "two" "three", "four"};
+printf("%zu %s\n", sizeof s / sizeof s[0], s[1]);
+```
+= 3 twothree
+- 4 two
+- 3 two
+- !It doesn’t compile
+> Strings next to each other are joined by the compiler. That’s handy for long texts, and a silent bug when you forget a comma.
+
+== sizeof-no-run | output | 3 | Operators
+```c main
+int i = 3;
+int n = sizeof(i++) == sizeof(int);
+printf("%d %d\n", i, n);
+```
+= 3 1
+- 4 1
+- 4 0
+- 3 0
+> `sizeof` only looks at the type. What’s inside isn’t run, so `i` stays 3.
+
+== char-constant | output | 3 | Types
+```c main
+printf("%d %d\n", sizeof 'a' == sizeof(int),
+       sizeof(char) == 1);
+```
+= 1 1
+- 0 1
+- 1 0
+- 0 0
+> In C, `'a'` is an `int`. In C++ it’s a `char`, and the first number would be 0. `sizeof(char)` is 1 by definition.
+
+== recursion-order | output | 2 | Functions
+```c main
+void f(int n) {
+    if (n == 0) return;
+    printf("%d ", n);
+    f(n - 1);
+    printf("%d ", n);
+}
+---
+f(3);
+printf("\n");
+```
+= 3 2 1 1 2 3 
+- 3 2 1 
+- 3 2 1 3 2 1 
+- 3 3 2 2 1 1 
+> Each call prints on the way in, waits for the smaller call, and prints again on the way out. The last one to start finishes first.
+
+== walk-string | output | 2 | Strings
+```c main
+const char *s = "hello";
+while (*s) s++;
+printf("%c%c\n", s[-1], s[-5]);
+```
+= oh
+- !It prints garbage
+- ho
+- lh
+> The loop stops at the closing zero. Negative indexes are fine in C as long as they stay inside the array: `s[-1]` is `*(s - 1)`.
+
+== not-and-complement | output | 2 | Operators
+```c main
+int x = 5;
+printf("%d %d %d\n", !x, !!x, ~x);
+```
+= 0 1 -6
+- 0 5 -5
+- -5 5 -6
+- 0 1 -5
+> `!` turns anything that isn’t 0 into 0, so `!!` gives exactly 0 or 1. `~` flips every bit, and `~x` is always `-x - 1`.
+
+== truncation | output | 1 | Numbers
+```c main
+printf("%d %d\n", (int)3.99, (int)-3.99);
+```
+= 3 -3
+- 4 -4
+- 3 -4
+- 4 -3
+> Converting to int cuts off the fraction, toward zero. Use `round` or `lround` for the nearest whole number.
+
+== digit-value | output | 1 | Strings
+```c main
+char d = '7';
+printf("%d %d\n", d - '0', d == 7);
+```
+= 7 0
+- 7 1
+- 55 0
+- 0 0
+> The character '7' has the code 55. The digits follow each other, so subtracting '0' (48) gives the number.
+
+== const-pointers | choice | 2 | Pointers
+Which line stops this from compiling?
+```c main error
+int x = 1, y = 2;
+const int *p = &x;
+int *const q = &x;
+p = &y;
+*q = 5;
+*p = 5;
+```
+= `*p = 5;`
+- `p = &y;`
+- `*q = 5;`
+> Read from right to left. `p` is a pointer to a const int: you can move it, but not change the value through it. `q` is a const pointer to an int: you can change the value, but not move it.
+
+== modify-literal | choice | 2 | Strings
+What does this do?
+```c main norun
+char *s = "hello";
+s[0] = 'J';
+puts(s);
+```
+= It’s undefined behaviour, and often crashes
+- Prints `Jello`
+- Prints `hello`
+- It doesn’t compile
+> String literals usually sit in read-only memory. Write `const char *s` so the compiler catches it, or `char s[] = "hello"` to get your own copy.
+
+== uninitialised | choice | 1 | Memory
+What does this print?
+```c main norun
+int x;
+printf("%d\n", x);
+```
+= There’s no right answer: `x` was never set
+- 0
+- It doesn’t compile
+> Local variables start with whatever is in that memory. Reading one is undefined behaviour. Globals and statics do start at 0.
+
+== signed-overflow | choice | 2 | Numbers
+`int x = INT_MAX;` What is `x + 1`?
+= Undefined behaviour
+- INT_MIN, guaranteed
+- INT_MAX
+- A compile error
+> It often happens to wrap around, but the compiler may assume it never occurs, and can remove checks such as `if (x + 1 < x)`. Test before adding: `if (x == INT_MAX)`. Unsigned numbers are allowed to wrap.
+
+== double-increment | choice | 3 | Operators
+What’s in `i` afterwards?
+```c main norun
+int i = 1;
+i = i++ + ++i;
+```
+= There’s no right answer, it’s undefined
+- 3
+- 4
+- 5
+> `i` is changed more than once without anything fixing the order. Say that in the interview, and add that you’d split the line. A number would be the wrong answer.
+
+== literal-or-array | choice | 2 | Strings
+What’s the difference between `char *s = "hi";` and `char s[] = "hi";`?
+- None
+= The first points to a constant text, the second is a copy you can change
+- The second has no closing zero
+> The array has 3 bytes of its own: h, i and zero. With the pointer, only the address is stored in the variable.
+
+== read-declaration | choice | 3 | Pointers
+What is `f` in `int *(*f[3])(void);`?
+- A function returning an array of 3 pointers
+- A pointer to an array of 3 ints
+= An array of 3 pointers to functions that return `int *`
+> Start at the name, go right, then left: `f` is an array of 3, of pointers, to functions taking nothing, returning a pointer to int. In real code, use a `typedef`.
+
+== malloc-calloc | choice | 1 | Memory
+What does `calloc(10, 4)` do that `malloc(40)` doesn’t?
+= It sets the memory to zero
+- It takes the memory from the stack
+- It frees the memory by itself
+> It also checks that multiplying the two numbers doesn’t overflow. `malloc` leaves whatever was there before.
+
+== static-file | choice | 2 | Scope
+What does `static` mean on a function or a global variable?
+- It never changes
+= It’s only visible in this file
+- It’s created anew for each call
+> That keeps names from clashing between files, and lets the compiler optimise more. On a local variable, `static` means something else: it keeps its value between calls.
+
+== header-guard | choice | 1 | Preprocessor
+Why do headers start with `#ifndef NAME_H` and `#define NAME_H`?
+- To make compiling faster
+= So that including the header twice does no harm
+- So that other files can’t include it
+> Without a guard, a struct would be defined twice, which is an error. Most compilers also accept `#pragma once`.
+
+== volatile | choice | 3 | Memory
+What does `volatile` tell the compiler?
+- The variable can’t be changed
+- Access is safe between threads
+= The value may change from outside, so every read and write must really happen
+> It’s meant for hardware registers and for flags set in signal handlers. It doesn’t make anything atomic. Use `_Atomic` or a mutex for threads.
+
+== no-decay | choice | 3 | Arrays
+Where does an array **not** turn into a pointer?
+- When it’s passed to a function
+- In `a + 1`
+= In `sizeof a` and `&a`
+> Almost everywhere else, `a` becomes the address of its first item. `&a` is the same address with a different type, pointer to the whole array, so `&a + 1` jumps past all of it.
+
+== gets | choice | 1 | Input and output
+Why was `gets` removed from C?
+- It was too slow
+= It can’t know how big your buffer is
+- It only worked on Unix
+> A long line simply overwrote whatever came after the buffer, a classic security hole. Use `fgets(buf, sizeof buf, stdin)`.
+
+== loop-end | bug | 1 | Arrays
+This writes outside the array. Tap the line.
+```c main
+int a[5];
+int i;
+for (i = 0; i <= 5; i++) {
+    a[i] = i;
+}
+printf("%d\n", a[4]);
+```
+= @3
+```out
+4
+```
+> The positions are 0 to 4. With `<=`, the loop also writes `a[5]`, over whatever comes next in memory.
+```fix
+int a[5];
+int i;
+for (i = 0; i < 5; i++) {
+    a[i] = i;
+}
+printf("%d\n", a[4]);
+```
+
+== copy-room | bug | 2 | Strings
+One byte is missing. Where?
+```c main silent
+const char *name = "Ada";
+char *copy = malloc(strlen(name));
+strcpy(copy, name);
+printf("%s\n", copy);
+free(copy);
+```
+= @2
+```out
+Ada
+```
+> `strlen` doesn’t count the closing zero, but `strcpy` copies it. Ask for `strlen(name) + 1`.
+```fix
+const char *name = "Ada";
+char *copy = malloc(strlen(name) + 1);
+strcpy(copy, name);
+printf("%s\n", copy);
+free(copy);
+```
+
+== return-local | bug | 2 | Memory
+Tap the line that returns something that no longer exists.
+```c main silent
+int *make(int value) {
+    int n = value;
+    return &n;
+}
+---
+int *p = make(42);
+printf("%d\n", *p);
+```
+= @3
+```out
+42
+```
+> `n` is gone when the function returns, so the pointer dangles. It may even seem to work until something else uses that part of the stack. Return the value, take a pointer to fill in, or use `malloc`.
+```fix
+int *make(int value) {
+    int *n = malloc(sizeof *n);
+    *n = value;
+    return n;
+}
+---
+int *p = make(42);
+printf("%d\n", *p);
+free(p);
+```
+
+== use-after-free | bug | 2 | Memory
+The lines are in the wrong order. Tap the one that comes too early.
+```c main silent
+int *p = malloc(sizeof *p);
+*p = 5;
+free(p);
+printf("%d\n", *p);
+```
+= @3
+```out
+5
+```
+> After `free`, the memory may belong to someone else. Reading it is undefined behaviour, even if the old value is often still there. Free last, and set the pointer to `NULL` if it lives on.
+```fix
+int *p = malloc(sizeof *p);
+*p = 5;
+printf("%d\n", *p);
+free(p);
+```
+
+== scanf-address | bug | 1 | Input and output
+The user types 21, and this should print 42.
+```c main
+int n = 0;
+scanf("%d", n);
+printf("%d\n", n * 2);
+```
+```in
+21
+```
+= @2
+```out
+42
+```
+> `scanf` needs to know where to store the number: `&n`. Strings are the exception, because an array already is an address. Also check that it returns 1, or bad input goes unnoticed.
+```fix
+int n = 0;
+scanf("%d", &n);
+printf("%d\n", n * 2);
+```
+
+== assign-test | bug | 1 | Conditions
+This should print `wait`.
+```c main
+int ready = 0;
+if (ready = 1) {
+    puts("go");
+} else {
+    puts("wait");
+}
+```
+= @2
+```out
+wait
+```
+> `=` assigns 1, and 1 is true. Use `==`, or simply `if (ready)`.
+```fix
+int ready = 0;
+if (ready == 1) {
+    puts("go");
+} else {
+    puts("wait");
+}
+```
+
+== string-equal | bug | 1 | Strings
+This should print `ok`.
+```c main
+char s[] = "yes";
+if (s == "yes")
+    puts("ok");
+else
+    puts("no");
+```
+= @2
+```out
+ok
+```
+> That compares two addresses. Compare the characters with `strcmp(s, "yes") == 0`.
+```fix
+char s[] = "yes";
+if (strcmp(s, "yes") == 0)
+    puts("ok");
+else
+    puts("no");
+```
+
+== sizeof-in-function | bug | 3 | Arrays
+This should add up all four numbers and print 10.
+```c main
+int sum(int *a) {
+    int s = 0;
+    int n = sizeof a / sizeof a[0];
+    for (int i = 0; i < n; i++)
+        s += a[i];
+    return s;
+}
+---
+int a[] = {1, 2, 3, 4};
+printf("%d\n", sum(a));
+```
+= @3
+```out
+10
+```
+> Inside the function, `a` is a pointer, so this divides the size of a pointer by the size of an int. That’s 1 or 2, depending on the machine. Pass the length in.
+```fix
+int sum(int *a, int n) {
+    int s = 0;
+    for (int i = 0; i < n; i++)
+        s += a[i];
+    return s;
+}
+---
+int a[] = {1, 2, 3, 4};
+printf("%d\n", sum(a, 4));
+```
+
+== unsigned-countdown | bug | 3 | Loops
+This never stops. Tap the line that’s wrong.
+```c main norun
+int a[] = {1, 2, 3};
+size_t i;
+for (i = 2; i >= 0; i--) {
+    printf("%d ", a[i]);
+}
+```
+= @3
+```out
+3 2 1 
+```
+> `size_t` is unsigned, so it’s always at least 0. After 0 comes the largest possible number. Count down like this: `for (i = 3; i-- > 0;)`.
+```fix
+int a[] = {1, 2, 3};
+size_t i;
+for (i = 3; i-- > 0;) {
+    printf("%d ", a[i]);
+}
+```
+
+== free-list | bug | 3 | Lists
+This frees a linked list, but reads memory it has already given back. Where?
+```c main silent
+struct Node { int val; struct Node *next; };
+void free_all(struct Node *p) {
+    while (p) {
+        free(p);
+        p = p->next;
+    }
+}
+---
+struct Node *n = malloc(sizeof *n);
+n->next = NULL;
+free_all(n);
+puts("done");
+```
+= @5
+```out
+done
+```
+> Save `next` before you free the node. This one often works by luck in a small test and crashes in production.
+```fix
+struct Node { int val; struct Node *next; };
+void free_all(struct Node *p) {
+    while (p) {
+        struct Node *next = p->next;
+        free(p);
+        p = next;
+    }
+}
+---
+struct Node *n = malloc(sizeof *n);
+n->next = NULL;
+free_all(n);
+puts("done");
+```
+
+== realloc-lost | bug | 3 | Memory
+This works until memory runs out. Then it loses the old data. Which line?
+```c main silent
+int *a = malloc(2 * sizeof *a);
+a[0] = 7;
+a = realloc(a, 4 * sizeof *a);
+if (!a) return 1;
+printf("%d\n", a[0]);
+free(a);
+```
+= @3
+```out
+7
+```
+> If `realloc` fails, it returns `NULL` and leaves the old block alone. Assigning straight to `a` throws away the only pointer to it. Use a second variable.
+```fix
+int *a = malloc(2 * sizeof *a);
+a[0] = 7;
+int *b = realloc(a, 4 * sizeof *b);
+if (!b) {
+    free(a);
+    return 1;
+}
+a = b;
+printf("%d\n", a[0]);
+free(a);
+```
+
+== early-return | bug | 2 | Memory
+This function leaks memory for some inputs. Tap the line where that happens.
+```c main
+int first_digit(const char *s) {
+    char *copy = malloc(strlen(s) + 1);
+    strcpy(copy, s);
+    if (copy[0] < '0' || copy[0] > '9')
+        return -1;
+    int d = copy[0] - '0';
+    free(copy);
+    return d;
+}
+---
+printf("%d\n", first_digit("x1"));
+```
+= @5
+```out
+-1
+```
+> The early return skips `free`. Free before every return, or jump to one clean-up place at the end with `goto`, which is common in C for exactly this.
+```fix
+int first_digit(const char *s) {
+    char *copy = malloc(strlen(s) + 1);
+    strcpy(copy, s);
+    int d = -1;
+    if (copy[0] >= '0' && copy[0] <= '9')
+        d = copy[0] - '0';
+    free(copy);
+    return d;
+}
+---
+printf("%d\n", first_digit("x1"));
+```
+
+== getchar-type | bug | 3 | Input and output
+On some machines this loop never ends. Which line is to blame?
+```c main silent
+int n = 0;
+char c;
+while ((c = getchar()) != EOF)
+    n++;
+printf("%d\n", n);
+```
+```in
+abc
+```
+= @2
+```out
+4
+```
+> `getchar` returns an `int`, so that it can give every possible character and also `EOF`, which is -1. Where `char` is unsigned, it can never equal -1. Where it’s signed, the byte 255 looks like the end.
+```fix
+int n = 0;
+int c;
+while ((c = getchar()) != EOF)
+    n++;
+printf("%d\n", n);
+```
+
+== explain-stack-heap | concept | 1 | Memory
+What’s the difference between the stack and the heap?
+> The stack holds local variables and return addresses. Memory there is taken and given back automatically as functions start and end. It’s very fast and small, a few megabytes.
+>
+> The heap is for data whose size you only know while running, or that has to outlive the function. You ask for it with `malloc` and have to `free` it. It’s larger and slower, and forgetting to free it is a leak.
+>
+> A good addition: very deep recursion or a huge local array overflows the stack.
+
+== explain-ub | concept | 2 | Memory
+What is undefined behaviour? Give three examples.
+> Something the C standard puts no requirement on. The program may crash, print nonsense or seem to work, and the compiler may assume it never happens when it optimises.
+>
+> Examples: reading outside an array, using memory after `free`, signed integer overflow, following a null pointer, reading a variable that was never set, or changing one variable twice in an expression.
+>
+> Tools that find it: `-fsanitize=address,undefined`, Valgrind, and the compiler’s warnings.
+
+== explain-pointer-array | concept | 2 | Pointers
+Are arrays and pointers the same thing in C?
+> No. An array is a block of items. A pointer is a variable that holds an address. What confuses people is that an array turns into a pointer to its first item in most expressions, and always when it’s passed to a function.
+>
+> The differences show in `sizeof` (whole array against pointer), in `&a` (pointer to the whole array), and in assignment: `p = a` works, `a = p` doesn’t.
+
+== explain-build | concept | 2 | Preprocessor
+What happens between `main.c` and a program you can run?
+> Four steps. The **preprocessor** handles `#include`, `#define` and `#if`, and produces plain C. The **compiler** turns that into assembly for one file at a time. The **assembler** makes an object file. The **linker** joins the object files and libraries and fills in the addresses.
+>
+> So “undeclared identifier” comes from the compiler (a missing header), and “undefined reference” from the linker (a missing file or library).
+
+== explain-strncpy | concept | 3 | Strings
+Why isn’t `strncpy` a safe version of `strcpy`?
+> If the source is as long as the limit or longer, `strncpy` doesn’t write a closing zero. The next function that reads the text runs past the end. If the source is shorter, it fills all the rest with zeros, which can be slow.
+>
+> `snprintf(dst, size, "%s", src)` always closes the text, and its return value tells you whether anything was cut off.
+
+== explain-memory-bugs | concept | 2 | Memory
+Name the common memory bugs in C and how you’d find them.
+> **Leak**: memory is never freed. **Dangling pointer**: used after it was freed, or after its function returned. **Double free**: freed twice. **Overflow**: written past the end. **Uninitialised read**: used before it was set.
+>
+> Compile with `-fsanitize=address,undefined`, which stops at the exact line, or run under Valgrind. To prevent them, decide who owns each block, free it in one place, and keep sizes next to pointers.

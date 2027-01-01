@@ -1,0 +1,1256 @@
+== index-last | write | 1 | Vectors
+Print the last item, whatever the length.
+```rs main
+let v = vec![4, 8, 15, 16];
+println!("{}", ___);
+```
+= v[v.len() - 1]
+~ v.last().unwrap()
+~ *v.last().unwrap()
+~ v.iter().last().unwrap()
+~ v.iter().next_back().unwrap()
+```out
+16
+```
+> There are no negative indexes. `v.last()` gives an `Option`, because the vector may be empty. With `v[v.len() - 1]`, an empty vector panics, even before the lookup: 0 - 1 doesn’t fit into a `usize`.
+
+== index-safe | write | 1 | Vectors
+Ask for the item at position 9 in a way that can’t panic.
+```rs main
+let v = vec![4, 8, 15, 16];
+println!("{:?}", ___);
+```
+= v.get(9)
+```out
+None
+```
+> `get` returns `Option<&T>`. Chain it with `copied()` and `unwrap_or(0)` for a default value.
+
+== index-grid | write | 1 | Vectors
+Get the 6 out of this grid.
+```rs main
+let grid = vec![vec![1, 2, 3], vec![4, 5, 6]];
+println!("{}", ___);
+```
+= grid[1][2]
+```out
+6
+```
+> Row first, then column. Without the risk of a panic: `grid.get(1).and_then(|row| row.get(2))`.
+
+== slice-middle | write | 1 | Vectors
+Borrow the items 8 and 15.
+```rs main
+let v = vec![4, 8, 15, 16];
+let part: &[i32] = ___;
+println!("{:?}", part);
+```
+= &v[1..3]
+~ &v[1..=2]
+~ v.get(1..3).unwrap()
+```out
+[8, 15]
+```
+> `1..3` stops before 3. `v[1..3]` alone has no known size, so you always take a reference to it.
+
+== slice-last-two | write | 2 | Vectors
+Borrow the last two items.
+```rs main
+let v = vec![4, 8, 15, 16];
+println!("{:?}", ___);
+```
+= &v[v.len() - 2..]
+~ &v[2..]
+~ v.last_chunk::<2>().unwrap()
+```out
+[15, 16]
+```
+> Leaving out the end means “up to the end”. It panics if there are fewer than two items.
+
+== nth-char | write | 2 | Strings
+Print the third character.
+```rs main
+let s = "héllo";
+println!("{}", ___);
+```
+= s.chars().nth(2).unwrap()
+```out
+l
+```
+> `s[2]` doesn’t compile. Text is UTF-8, where a character can take several bytes, so finding the third one means walking through the text.
+
+== last-char | write | 2 | Strings
+Print the last character.
+```rs main
+let s = "stack";
+println!("{}", ___);
+```
+= s.chars().last().unwrap()
+~ s.chars().next_back().unwrap()
+~ s.chars().rev().next().unwrap()
+~ &s[s.len() - 1..]
+```out
+k
+```
+> `chars().next_back()` starts from the end, so it’s faster for long texts.
+
+== make-string | write | 1 | Strings
+Turn the literal into a `String`.
+```rs main
+let mut s: String = ___;
+s.push('!');
+println!("{s}");
+```
+= "hi".to_string()
+~ String::from("hi")
+~ "hi".into()
+~ "hi".to_owned()
+~ format!("hi")
+```out
+hi!
+```
+> A literal is a `&str`, which can’t grow. All of these copy it into memory of its own.
+
+== reverse-string | write | 2 | Strings
+Print the text backwards.
+```rs main
+let s = "abc";
+println!("{}", ___);
+```
+= s.chars().rev().collect::<String>()
+~ String::from_iter(s.chars().rev())
+```out
+cba
+```
+> `collect` needs to know what to build. The part in `::<>` is called a turbofish. You can also give the type in a `let`.
+
+== map-default | write | 2 | Maps
+Look up `"kiwi"` and get 0 if it isn’t there.
+```rs main
+let stock = HashMap::from([("apple", 3)]);
+println!("{}", stock.___);
+```
+= get("kiwi").unwrap_or(&0)
+~ get("kiwi").copied().unwrap_or(0)
+~ get("kiwi").copied().unwrap_or_default()
+~ get("kiwi").map_or(0, |n| *n)
+```out
+0
+```
+> `get` gives a reference inside an Option, so the default has to be a reference too, unless you use `copied()`. `stock["kiwi"]` would panic.
+
+== map-count | write | 2 | Maps
+Count the letters. One statement is missing.
+```rs main
+let mut count: BTreeMap<char, i32> = BTreeMap::new();
+for c in "banana".chars() {
+    ___;
+}
+println!("{:?}", count);
+```
+= *count.entry(c).or_insert(0) += 1
+~ *count.entry(c).or_default() += 1
+~ count.entry(c).and_modify(|n| *n += 1).or_insert(1)
+```out
+{'a': 3, 'b': 1, 'n': 2}
+```
+> `or_insert` returns a mutable reference to the value, so you need the star to change it. This one line is worth knowing by heart.
+
+== sort-descending | write | 2 | Sorting
+Sort from largest to smallest.
+```rs main
+let mut v = vec![3, 9, 4];
+v.sort_by(___);
+println!("{:?}", v);
+```
+= |a, b| b.cmp(a)
+~ |x, y| y.cmp(x)
+~ |a, b| a.cmp(b).reverse()
+```out
+[9, 4, 3]
+```
+> `cmp` gives Less, Equal or Greater. Other ways: `v.sort_by_key(|n| std::cmp::Reverse(*n))`, or `v.sort()` followed by `v.reverse()`.
+
+== sort-by-length | write | 2 | Sorting
+Sort the words by length.
+```rs main
+let mut words = vec!["pear", "fig", "banana"];
+words.sort_by_key(___);
+println!("{:?}", words);
+```
+= |w| w.len()
+~ |s| s.len()
+~ |x| x.len()
+```out
+["fig", "pear", "banana"]
+```
+> `sort` and its relatives keep equal items in order. `sort_unstable_by_key` may not, but is usually faster and needs no extra memory.
+
+== filter-even | write | 2 | Iterators
+Keep only the even numbers.
+```rs main
+let v = vec![1, 2, 3, 4];
+let even: Vec<&i32> = v.iter().___.collect();
+println!("{:?}", even);
+```
+= filter(|n| *n % 2 == 0)
+~ filter(|n| **n % 2 == 0)
+~ filter(|&n| n % 2 == 0)
+~ filter(|&&n| n % 2 == 0)
+~ filter(|x| *x % 2 == 0)
+~ filter(|x| **x % 2 == 0)
+```out
+[2, 4]
+```
+> `iter()` gives `&i32`, and `filter` hands the closure a reference to that, so it sees `&&i32`. That’s why there are so many stars.
+
+== enumerate | write | 1 | Loops
+Fill in the calls that give position and item together.
+```rs main
+let names = ["Ada", "Bo"];
+for (i, name) in ___ {
+    println!("{i} {name}");
+}
+```
+= names.iter().enumerate()
+~ names.into_iter().enumerate()
+~ (0..).zip(names)
+```out
+0 Ada
+1 Bo
+```
+> Counting starts at 0. This is better than `for i in 0..names.len()`, because nothing can go out of bounds.
+
+== sum-range | write | 1 | Iterators
+Add up the numbers from 1 to 10, including 10.
+```rs main
+let total: i32 = ___;
+println!("{total}");
+```
+= (1..=10).sum()
+~ (1..11).sum()
+~ (1..=10).sum::<i32>()
+~ (1..=10).fold(0, |a, b| a + b)
+```out
+55
+```
+> `..=` includes the end. `sum` can’t guess its result type, so you have to state it somewhere.
+
+== parse-default | write | 2 | Errors
+Turn the text into a number, or 0 if that fails.
+```rs main
+let s = "x";
+let n: i32 = s.___;
+println!("{n}");
+```
+= parse().unwrap_or(0)
+~ parse().unwrap_or_default()
+~ parse::<i32>().unwrap_or(0)
+```out
+0
+```
+> `parse` returns a `Result`. `unwrap()` would stop the program here. If working out the default is expensive, use `unwrap_or_else(|_| ...)`.
+
+== question-mark | write | 2 | Errors
+Pass the error on to the caller. What’s missing after `parse()`?
+```rs main
+fn double(s: &str) -> Result<i32, ParseIntError> {
+    let n: i32 = s.parse()___;
+    Ok(n * 2)
+}
+---
+println!("{:?} {}", double("4"), double("x").is_err());
+```
+= ?
+```out
+Ok(8) true
+```
+> `?` takes the value out of an `Ok`, or returns the `Err` from the function right away, converting it with `From` if needed.
+
+== lend-mutably | write | 1 | Borrowing
+Call the function so that it can change `v`.
+```rs main
+fn add_one(v: &mut Vec<i32>) {
+    v.push(1);
+}
+---
+let mut v = vec![5];
+add_one(___);
+println!("{:?}", v);
+```
+= &mut v
+```out
+[5, 1]
+```
+> You have to say `&mut` at the call as well, so that anyone reading it sees that `v` may change.
+
+== if-let | write | 1 | Enums
+Take the value out if there is one.
+```rs main
+let v = vec![7, 8];
+if let ___ = v.first() {
+    println!("{x}");
+}
+```
+= Some(x)
+~ Some(&x)
+```out
+7
+```
+> `if let` runs the block only if the pattern fits. `let Some(x) = v.first() else { return };` keeps `x` for the rest of the function.
+
+== thread-move | write | 2 | Threads
+One word is missing for this to compile.
+```rs main
+let v = vec![1, 2, 3];
+let h = thread::spawn(___ || v.len());
+println!("{}", h.join().unwrap());
+```
+= move
+```out
+3
+```
+> The thread might run longer than this function, so it can’t borrow `v`. `move` gives it ownership.
+
+== copy-number | output | 1 | Ownership
+```rs main
+let a = 5;
+let mut b = a;
+b += 1;
+println!("{a} {b}");
+```
+= 5 6
+- 6 6
+- !It doesn’t compile, a was moved
+- 5 5
+> Numbers implement `Copy`, so `b` is a copy and `a` stays usable. A `String` would have been moved.
+
+== shadow-block | output | 1 | Variables
+```rs main
+let x = 1;
+{
+    let x = 2;
+    print!("{x} ");
+}
+let x = x + 10;
+println!("{x}");
+```
+= 2 11
+- 2 12
+- 2 1
+- !It doesn’t compile, x isn’t mut
+> The inner `x` is a separate variable and ends with the block. The last `let` makes a new `x` from the outer one, so no `mut` is needed.
+
+== unit-value | output | 2 | Basics
+```rs main
+let a = { 2 + 3 };
+let b = { 2 + 3; };
+println!("{:?} {:?}", a, b);
+```
+= 5 ()
+- 5 5
+- 5 None
+- !It doesn’t compile
+> The last expression of a block is its value. A semicolon turns it into a statement, and the block gives `()`, the empty tuple.
+
+== int-division | output | 1 | Numbers
+```rs main
+let n = -7_i32;
+println!("{} {} {}", n / 2, n % 3, n.rem_euclid(3));
+```
+= -3 -1 2
+- -4 2 2
+- -3.5 -1 2
+- -3 2 2
+> Division cuts toward zero, and `%` takes the sign of the left side. `rem_euclid` is never negative, which is what you want for clocks and indexes.
+
+== as-casts | output | 3 | Numbers
+```rs main
+println!("{} {} {} {}", 300_i32 as u8, -1_i32 as u8,
+    3.99 as i32, -5.0 as u8);
+```
+= 44 255 3 0
+- 255 0 4 0
+- 44 255 4 251
+- !It panics
+> Between whole numbers, `as` keeps the lowest bits. From a decimal number, it cuts off the fraction and stops at the limits of the type. It never warns. Use `u8::try_from(n)` when it has to fit.
+
+== overflow-choices | output | 2 | Numbers
+```rs main
+let x = 255_u8;
+println!("{} {} {:?}", x.wrapping_add(2),
+    x.saturating_add(2), x.checked_add(2));
+```
+= 1 255 None
+- 1 255 Some(1)
+- 257 255 None
+- 2 255 None
+> Plain `x + 2` panics in a debug build and wraps in a release build. These methods say what you want in both.
+
+== empty-length | output | 2 | Numbers
+```rs main crash
+let v: Vec<i32> = Vec::new();
+let n = v.len() - 1;
+println!("{n}");
+```
+= !It panics
+- -1
+- 0
+- 18446744073709551615
+> `len` is a `usize`, which can’t be negative. Debug builds stop with “attempt to subtract with overflow”. Release builds would print the huge number.
+
+== string-length | output | 1 | Strings
+```rs main
+let s = "né";
+println!("{} {}", s.len(), s.chars().count());
+```
+= 3 2
+- 2 2
+- 2 3
+- 3 3
+> `len` counts bytes, and é takes two of them in UTF-8.
+
+== slice-inside-char | output | 3 | Strings
+```rs main crash
+let s = "né";
+println!("{}", &s[0..2]);
+```
+= !It panics
+- né
+- n
+- n?
+> Byte 2 is in the middle of the é. Slices of text have to start and end between characters. `char_indices` tells you where those places are, and `s.get(0..2)` gives an Option.
+
+== drop-order | output | 3 | Ownership
+```rs main
+struct D(&'static str);
+impl Drop for D {
+    fn drop(&mut self) {
+        print!("{} ", self.0);
+    }
+}
+---
+let _a = D("a");
+let _b = D("b");
+let _ = D("c");
+print!("end ");
+```
+= c end b a 
+- end a b c 
+- end c b a 
+- c end a b 
+> Variables are dropped in reverse order at the end of the block. `_a` is a real variable. A plain `_` isn’t, so its value is dropped at once. That matters for locks: `let _ = m.lock()` unlocks immediately.
+
+== lazy-map | output | 2 | Iterators
+```rs main
+let v = [1, 2, 3];
+let _it = v.iter().map(|x| print!("{x} "));
+println!("end");
+```
+= end
+- 1 2 3 end
+- end\n1 2 3
+- !It doesn’t compile
+> Iterators do nothing until something asks for items. Use a `for` loop or `for_each` for side effects.
+
+== one-by-one | output | 3 | Iterators
+```rs main
+let v: Vec<i32> = (1..4)
+    .map(|x| { print!("m{x} "); x })
+    .filter(|x| { print!("f{x} "); x % 2 == 1 })
+    .collect();
+println!("{:?}", v);
+```
+= m1 f1 m2 f2 m3 f3 [1, 3]
+- m1 m2 m3 f1 f2 f3 [1, 3]
+- m1 f1 m3 f3 [1, 3]
+- m1 m2 m3 f1 f3 [1, 3]
+> Each item travels through the whole chain before the next one starts. There’s no list in between.
+
+== debug-text | output | 1 | Basics
+```rs main
+println!("{} {:?}", "a", "a");
+println!("{:?}", Some("b"));
+```
+= a "a"\nSome("b")
+- a a\nSome(b)
+- a "a"\nb
+- "a" "a"\nSome("b")
+> `{}` is meant for people and `{:?}` for programmers, so it adds quotes. An `Option` has no `{}` format at all.
+
+== option-methods | output | 2 | Enums
+```rs main
+let a = Some(3);
+let b: Option<i32> = None;
+println!("{:?} {} {:?} {:?}", a.map(|x| x * 2),
+    b.unwrap_or(7), a.filter(|x| *x > 5), b.or(a));
+```
+= Some(6) 7 None Some(3)
+- 6 7 None 3
+- Some(6) Some(7) None Some(3)
+- Some(6) 7 Some(3) None
+> `map` and `filter` stay inside the Option, `unwrap_or` takes the value out, and `or` picks the first that isn’t `None`.
+
+== match-binding | output | 3 | Enums
+```rs main
+let x = Some(5);
+let y = 10;
+match x {
+    Some(50) => println!("fifty"),
+    Some(y) => println!("got {y}"),
+    _ => println!("other"),
+}
+println!("{y}");
+```
+= got 5\n10
+- other\n10
+- got 10\n10
+- got 5\n5
+> A name in a pattern is a new variable that matches anything. It doesn’t compare with the outer `y`. For that, write `Some(n) if n == y`.
+
+== match-first | output | 1 | Conditions
+```rs main
+let n = 15;
+let s = match n {
+    x if x % 3 == 0 => "fizz",
+    x if x % 5 == 0 => "buzz",
+    x if x % 15 == 0 => "fizzbuzz",
+    _ => "none",
+};
+println!("{s}");
+```
+= fizz
+- fizzbuzz
+- buzz
+- fizz buzz
+> The first arm that fits wins, and there’s no falling through. Put the most specific case first.
+
+== ranges | output | 1 | Loops
+```rs main
+println!("{} {} {}", (1..4).sum::<i32>(),
+    (1..=4).sum::<i32>(), (0..10).step_by(4).count());
+```
+= 6 10 3
+- 10 10 3
+- 6 10 2
+- 6 6 3
+> `1..4` is 1, 2, 3. `1..=4` adds the 4. Steps of 4 give 0, 4 and 8.
+
+== clone-vector | output | 1 | Ownership
+```rs main
+let a = vec![1, 2];
+let mut b = a.clone();
+b.push(3);
+println!("{} {}", a.len(), b.len());
+```
+= 2 3
+- 3 3
+- 2 2
+- !It doesn’t compile, a was moved
+> `clone` makes a full copy. Without it, `let mut b = a` would move the vector, and `a` couldn’t be used in the last line.
+
+== change-through-reference | output | 1 | Borrowing
+```rs main
+let mut x = 5;
+let r = &mut x;
+*r += 1;
+println!("{x}");
+```
+= 6
+- 5
+- !It doesn’t compile, x is borrowed
+> The borrow ends after its last use in the line before, so printing `x` is fine. If `r` were used again afterwards, it wouldn’t compile.
+
+== reference-count | output | 2 | Smart pointers
+```rs main
+let a = Rc::new(5);
+let b = Rc::clone(&a);
+{
+    let _c = a.clone();
+    print!("{} ", Rc::strong_count(&b));
+}
+drop(b);
+println!("{}", Rc::strong_count(&a));
+```
+= 3 1
+- 3 2
+- 2 1
+- 1 1
+> Every clone adds an owner, and every drop removes one. The 5 itself is never copied.
+
+== refcell-twice | output | 3 | Smart pointers
+```rs main crash
+let c = RefCell::new(1);
+let a = c.borrow_mut();
+let b = c.borrow();
+println!("{a} {b}");
+```
+= !It panics
+- 1 1
+- !It doesn’t compile
+- 1 0
+> `RefCell` checks the borrowing rules while the program runs, so this compiles and then stops. `try_borrow` returns a Result instead.
+
+== dedup | output | 2 | Vectors
+```rs main
+let mut v = vec![1, 1, 2, 1];
+v.dedup();
+println!("{:?}", v);
+```
+= [1, 2, 1]
+- [1, 2]
+- [2]
+- [1, 1, 2, 1]
+> `dedup` only removes repeats that are next to each other. Sort first to remove them all, or collect into a `HashSet`.
+
+== drain | output | 2 | Vectors
+```rs main
+let mut v = vec![1, 2, 3, 4];
+let d: Vec<i32> = v.drain(1..3).collect();
+println!("{:?} {:?}", d, v);
+```
+= [2, 3] [1, 4]
+- [2, 3] [1, 2, 3, 4]
+- [1, 2, 3] [4]
+- [2, 3] []
+> `drain` takes a range of items out of the vector and hands them to you.
+
+== swap-remove | output | 2 | Vectors
+```rs main
+let mut v = vec![1, 2, 3, 4];
+let x = v.swap_remove(0);
+println!("{x} {:?}", v);
+```
+= 1 [4, 2, 3]
+- 1 [2, 3, 4]
+- 4 [1, 2, 3]
+- 1 [4, 3, 2]
+> The last item fills the hole, so nothing has to move up. That’s constant time, while `remove(0)` shifts everything. Use it when the order doesn’t matter.
+
+== zip-short | output | 1 | Iterators
+```rs main
+let a = [1, 2, 3];
+let b = ["x", "y"];
+for (n, s) in a.iter().zip(b) {
+    print!("{n}{s} ");
+}
+println!();
+```
+= 1x 2y 
+- 1x 2y 3
+- !It panics
+- !It doesn’t compile
+> `zip` stops when the shorter one runs out, without telling you.
+
+== take-skip-while | output | 2 | Iterators
+```rs main
+let v = [1, 5, 2, 8];
+let a = v.iter().take_while(|x| **x < 5).count();
+let b = v.iter().filter(|x| **x < 5).count();
+let c = v.iter().skip_while(|x| **x < 5).count();
+println!("{a} {b} {c}");
+```
+= 1 2 3
+- 2 2 2
+- 1 2 2
+- 2 2 3
+> `take_while` stops at the first item that fails, even if later ones would pass. `skip_while` only skips at the start.
+
+== moved-counter | output | 3 | Closures
+```rs main
+let mut n = 0;
+let mut next = move || {
+    n += 1;
+    n
+};
+next();
+println!("{} {n}", next());
+```
+= 2 0
+- 2 2
+- 1 0
+- !It doesn’t compile
+> `move` gives the closure its own copy, because numbers are `Copy`. Without `move`, it would borrow `n`, and the original would be 2 in the end.
+
+== compare-text | output | 2 | Types
+```rs main
+println!("{} {} {}", "10" < "9", "Zoo" < "ant",
+    Some(1) > None);
+```
+= true true true
+- false true true
+- true false false
+- false false true
+> Text is compared byte by byte: 1 comes before 9, and capitals before small letters. `None` is declared first in the enum, so it’s less than any `Some`.
+
+== sizes | output | 3 | Memory
+```rs main
+println!("{} {} {}", size_of::<char>(),
+    size_of::<()>(), size_of::<Option<u8>>());
+```
+= 4 0 2
+- 1 0 1
+- 4 1 1
+- 2 0 2
+> A `char` is any Unicode character, so it needs 4 bytes. `()` holds nothing. A `u8` uses all its 256 values, so the Option needs an extra byte. `Option<&T>` needs none.
+
+== break-value | output | 1 | Loops
+```rs main
+let mut n = 1;
+let r = loop {
+    n *= 2;
+    if n > 20 {
+        break n + 1;
+    }
+};
+println!("{r}");
+```
+= 33
+- 32
+- 21
+- 17
+> n goes 2, 4, 8, 16, 32. Then `break` hands out 33 as the value of the loop. Only `loop` can do that, not `while` or `for`.
+
+== labels | output | 2 | Loops
+```rs main
+'outer: for i in 0..3 {
+    for j in 0..3 {
+        if j == 1 {
+            continue 'outer;
+        }
+        if i == 2 {
+            break 'outer;
+        }
+        print!("{i}{j} ");
+    }
+}
+println!();
+```
+= 00 10 
+- 00 10 20 
+- 00 
+- 00 01 10 11 
+> `continue 'outer` goes on with the next `i`. When `i` is 2, the `break` comes before the print.
+
+== windows-chunks | output | 2 | Vectors
+```rs main
+let a = [1, 2, 3, 4, 5];
+println!("{} {} {:?}", a.windows(2).count(),
+    a.chunks(2).count(), a.chunks(2).last());
+```
+= 4 3 Some([5])
+- 5 3 Some([5])
+- 4 2 Some([3, 4])
+- 2 2 Some([4, 5])
+> Windows overlap, chunks don’t. The last chunk may be shorter. `chunks_exact` leaves it out.
+
+== split-spaces | output | 2 | Strings
+```rs main
+let s = "a  b";
+println!("{} {}", s.split(' ').count(),
+    s.split_whitespace().count());
+```
+= 3 2
+- 2 2
+- 3 3
+- 4 2
+> There are two spaces, so `split(' ')` also finds an empty text between them. `split_whitespace` treats any amount of space as one gap.
+
+== char-numbers | output | 1 | Types
+```rs main
+println!("{} {} {:?}", 'a' as u8 + 1,
+    (b'a' + 1) as char, '7'.to_digit(10));
+```
+= 98 b Some(7)
+- b b 7
+- 98 98 Some(7)
+- a1 b Some(55)
+> `b'a'` is the byte 97. `to_digit` returns an Option, because not every character is a digit. The 10 is the number base.
+
+== mem-take | output | 3 | Ownership
+```rs main
+let mut v = vec![1, 2];
+let old = std::mem::take(&mut v);
+v.push(9);
+println!("{:?} {:?}", old, v);
+```
+= [1, 2] [9]
+- [1, 2] [1, 2, 9]
+- [1, 2, 9] [9]
+- !It doesn’t compile, v was moved
+> `take` moves the value out of a mutable reference and leaves the default behind, here an empty vector. It’s the usual way around “cannot move out of borrowed content”. `mem::replace` lets you choose what to leave.
+
+== struct-update | output | 2 | Structs
+```rs main
+#[derive(Debug)]
+struct P { x: i32, y: i32, z: i32 }
+---
+let a = P { x: 1, y: 2, z: 3 };
+let b = P { y: 9, ..a };
+println!("{} {} {} {}", b.x, b.y, b.z, a.y);
+```
+= 1 9 3 2
+- 1 2 3 2
+- 0 9 0 2
+- !It doesn’t compile, a was moved
+> `..a` fills in the remaining fields. Since they’re numbers, they’re copied. A `String` field would be moved out of `a`.
+
+== collect-results | output | 3 | Errors
+```rs main
+let parse = |s: &str| -> Option<Vec<u32>> {
+    s.chars().map(|c| c.to_digit(10)).collect()
+};
+println!("{:?} {:?}", parse("42"), parse("4x2"));
+```
+= Some([4, 2]) None
+- Some([4, 2]) Some([4, 2])
+- [Some(4), Some(2)] [Some(4), None, Some(2)]
+- Some([4, 2]) Some([4])
+> An iterator of Options can be collected into an Option of a list. One `None` makes the whole result `None`. It works the same way with `Result`.
+
+== trait-default | output | 2 | Traits
+```rs main
+trait Hello {
+    fn name(&self) -> String { "you".into() }
+    fn greet(&self) -> String {
+        format!("Hi {}", self.name())
+    }
+}
+struct A;
+struct B;
+impl Hello for A {}
+impl Hello for B {
+    fn name(&self) -> String { "B".into() }
+}
+---
+println!("{} {}", A.greet(), B.greet());
+```
+= Hi you Hi B
+- Hi you Hi you
+- Hi A Hi B
+- !It doesn’t compile, A has no methods
+> Methods with a body in the trait are defaults. They can call the others, and use the version of the actual type.
+
+== use-after-move | choice | 1 | Ownership
+Why doesn’t this compile?
+```rs main error
+let a = String::from("hi");
+let b = a;
+println!("{a} {b}");
+```
+= The text was moved to `b`, so `a` can’t be used any more
+- `a` has to be `mut`
+- Strings can’t be assigned
+> A value has one owner. Use `a.clone()` for a second copy, or `&a` if `b` only needs to look at it.
+
+== two-mutable | choice | 1 | Borrowing
+Why doesn’t this compile?
+```rs main error
+let mut s = String::from("a");
+let x = &mut s;
+let y = &mut s;
+x.push('b');
+y.push('c');
+```
+= There can only be one mutable reference at a time
+- `push` needs a `&str`
+- `x` has to be dropped by hand first
+> The first borrow is still in use when the second one starts. Swap lines 3 and 4 and it compiles, because a borrow ends with its last use.
+
+== push-while-borrowed | choice | 2 | Borrowing
+Which real problem does the compiler prevent here?
+```rs main error
+let mut v = vec![1, 2, 3];
+let first = &v[0];
+v.push(4);
+println!("{first}");
+```
+- The vector would be full
+= `push` may move the items, and `first` would point to freed memory
+- `first` might be changed
+> Growing can mean moving everything to a bigger block. Copy the number instead: `let first = v[0];`.
+
+== loop-takes-vector | choice | 1 | Ownership
+Why doesn’t the last line compile?
+```rs main error
+let v = vec![1, 2, 3];
+for x in v {
+    print!("{x} ");
+}
+println!("{}", v.len());
+```
+= The loop took ownership of `v`
+- `v` is empty after the loop
+- `len` needs a mutable vector
+> `for x in v` calls `into_iter`, which uses the vector up. Write `for x in &v`.
+
+== string-index | choice | 1 | Strings
+Why doesn’t `s[0]` work on a String?
+- Strings are private
+= Characters have different lengths in UTF-8, so a position isn’t clear
+- You need `s.at(0)`
+> Would it mean byte 0, character 0, or what people see as one letter? Rust makes you say it: `s.as_bytes()[0]` or `s.chars().next()`.
+
+== partial-move | choice | 3 | Ownership
+Which line doesn’t compile?
+```rs main error
+#[derive(Debug)]
+struct Person { name: String, age: u32 }
+---
+let p = Person { name: "Ada".into(), age: 36 };
+let n = p.name;
+println!("{n} {}", p.age);
+println!("{:?}", p);
+```
+- `let n = p.name;`
+- `println!("{n} {}", p.age);`
+= `println!("{:?}", p);`
+> Moving one field out is allowed, and the others can still be used. But `p` as a whole is no longer complete.
+
+== dangling-reference | choice | 2 | Lifetimes
+What does the compiler say?
+```rs main error
+let r;
+{
+    let x = 5;
+    r = &x;
+}
+println!("{r}");
+```
+= `x` does not live long enough
+- `r` was never given a value
+- `x` is moved
+> `x` is gone after the inner block, so `r` would point to nothing. Move `x` out of the block, or store the value and not a reference.
+
+== copy-or-clone | choice | 1 | Ownership
+What’s the difference between `Copy` and `Clone`?
+= `Copy` happens by itself and is cheap, `Clone` has to be called
+- `Copy` is for strings, `Clone` for numbers
+- None
+> Anything that owns memory on the heap, such as `String` or `Vec`, can’t be `Copy`. Every `Copy` type is also `Clone`.
+
+== string-or-str | choice | 1 | Strings
+A function only reads some text. What should its parameter be?
+- `String`
+- `&String`
+= `&str`
+> It accepts literals, parts of strings and `&my_string`. For lists, the same advice says `&[T]` rather than `&Vec<T>`.
+
+== return-trait | choice | 2 | Traits
+`fn shape(n: i32)` returns a Circle or a Square, depending on `n`. What’s the return type?
+- `impl Shape`
+- `dyn Shape`
+= `Box<dyn Shape>`
+> `impl Shape` stands for one fixed type. `dyn Shape` has no known size, so it needs a pointer around it. An enum would also work.
+
+== rc-thread | choice | 2 | Threads
+You want to share a value between threads with `Rc`. What happens?
+- It works, but slowly
+- It crashes sometimes
+= It doesn’t compile
+> `Rc` changes its counter without protection, so it isn’t `Send`. Use `Arc`, whose counter is atomic.
+
+== static-bound | choice | 3 | Lifetimes
+`thread::spawn` needs `F: 'static`. What does that mean?
+- The closure lives until the program ends
+= It doesn’t contain references that could become invalid
+- It has to be stored in a static variable
+> Owned data always qualifies. That’s why `move` helps. For borrowing from the current function, use `thread::scope`.
+
+== float-sort | choice | 2 | Sorting
+Why doesn’t this compile?
+```rs main error
+let mut v = vec![2.5, 1.0];
+v.sort();
+println!("{:?}", v);
+```
+= Decimal numbers have no complete order, because of NaN
+- `v` contains different types
+- `sort` only works on slices
+> `f64` implements `PartialOrd` but not `Ord`. Use `v.sort_by(f64::total_cmp)`.
+
+== cell-kinds | choice | 3 | Smart pointers
+Several threads have to change one shared map. What do you use?
+- `Rc<RefCell<HashMap>>`
+- `Arc<HashMap>`
+= `Arc<Mutex<HashMap>>`
+> `Arc` shares ownership between threads, and `Mutex` allows one at a time to change the contents. `RwLock` is an option if nearly everyone only reads.
+
+== poisoned | choice | 3 | Threads
+Why does `mutex.lock()` return a `Result`?
+- The lock may take too long
+= Another thread may have panicked while holding it
+- The mutex may already be dropped
+> The data could be half changed, so the mutex is marked as poisoned. Most programs just `unwrap()`. `into_inner()` on the error gets you the data anyway.
+
+== forgotten-mut | bug | 1 | Variables
+This doesn’t compile. Tap the line to change.
+```rs main error
+let v = Vec::new();
+v.push(1);
+v.push(2);
+println!("{:?}", v);
+```
+= @1
+```out
+[1, 2]
+```
+> Changing what a variable owns needs `let mut`. That counts for its contents too, unlike `final` in Java or `const` in JavaScript.
+```fix
+let mut v = Vec::new();
+v.push(1);
+v.push(2);
+println!("{:?}", v);
+```
+
+== taken-by-function | bug | 2 | Ownership
+This doesn’t compile. Which line should change so that `v` can be used twice?
+```rs main error
+fn total(v: Vec<i32>) -> i32 {
+    v.iter().sum()
+}
+---
+let v = vec![1, 2, 3];
+println!("{}", total(v));
+println!("{}", v.len());
+```
+= @1
+```out
+6
+3
+```
+> The function takes the vector and never gives it back. It only reads, so it should borrow: `v: &[i32]`, called with `total(&v)`.
+```fix
+fn total(v: &[i32]) -> i32 {
+    v.iter().sum()
+}
+---
+let v = vec![1, 2, 3];
+println!("{}", total(&v));
+println!("{}", v.len());
+```
+
+== loop-end | bug | 1 | Loops
+This panics. Tap the line.
+```rs main crash
+let v = vec![1, 2, 3];
+let mut sum = 0;
+for i in 0..=v.len() {
+    sum += v[i];
+}
+println!("{sum}");
+```
+= @3
+```out
+6
+```
+> `..=` includes the end, and there’s no item at position `v.len()`. Use `0..v.len()`, or better `for x in &v`.
+```fix
+let v = vec![1, 2, 3];
+let mut sum = 0;
+for x in &v {
+    sum += x;
+}
+println!("{sum}");
+```
+
+== remove-in-loop | bug | 2 | Vectors
+This should remove every 2. It panics instead. Where does the trouble start?
+```rs main crash
+let mut v = vec![1, 2, 2, 3];
+for i in 0..v.len() {
+    if v[i] == 2 {
+        v.remove(i);
+    }
+}
+println!("{:?}", v);
+```
+= @2,4
+```out
+[1, 3]
+```
+> The range is worked out once, with the old length. After removing something, the last positions don’t exist any more. Use `v.retain(|x| *x != 2)`.
+```fix
+let mut v = vec![1, 2, 2, 3];
+v.retain(|x| *x != 2);
+println!("{:?}", v);
+```
+
+== countdown | bug | 2 | Loops
+This should print `3 2 1` and stop. Which condition can never be false?
+```rs main crash
+let v = [1, 2, 3];
+let mut i = v.len() - 1;
+while i >= 0 {
+    print!("{} ", v[i]);
+    i -= 1;
+}
+println!();
+```
+= @3
+```out
+3 2 1 
+```
+> `i` is a `usize`, so it’s always at least 0, and `0 - 1` panics. Use `for x in v.iter().rev()`.
+```fix
+let v = [1, 2, 3];
+for x in v.iter().rev() {
+    print!("{x} ");
+}
+println!();
+```
+
+== missing-derive | bug | 2 | Maps
+This doesn’t compile. Which line is missing something?
+```rs main error
+#[derive(Debug, PartialEq)]
+struct Point { x: i32, y: i32 }
+---
+let mut seen = HashSet::new();
+seen.insert(Point { x: 1, y: 2 });
+println!("{}", seen.contains(&Point { x: 1, y: 2 }));
+```
+= @1
+```out
+true
+```
+> Keys in a HashMap or HashSet need `Eq` and `Hash`. Derive both.
+```fix
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct Point { x: i32, y: i32 }
+---
+let mut seen = HashSet::new();
+seen.insert(Point { x: 1, y: 2 });
+println!("{}", seen.contains(&Point { x: 1, y: 2 }));
+```
+
+== shadowed-count | bug | 2 | Variables
+This should print 2, but prints 0.
+```rs main
+let count = 0;
+for word in ["a", "b", "c"] {
+    if word != "b" {
+        let count = count + 1;
+    }
+}
+println!("{count}");
+```
+= @4
+```out
+2
+```
+> `let` creates a new variable that disappears at the end of the block. Declare `let mut count` and write `count += 1`. The compiler’s “unused variable” warning points to it.
+```fix
+let mut count = 0;
+for word in ["a", "b", "c"] {
+    if word != "b" {
+        count += 1;
+    }
+}
+println!("{count}");
+```
+
+== double-lock | bug | 3 | Threads
+This compiles, runs, and never finishes. Which line waits forever?
+```rs main norun
+let m = Mutex::new(1);
+let a = m.lock().unwrap();
+let b = m.lock().unwrap();
+println!("{}", *a + *b);
+```
+= @3
+```out
+2
+```
+> The first guard is still alive, so the second `lock` waits for a lock this same thread holds. Keep guards in a small block, or drop them early. Rust prevents data races, not deadlocks.
+```fix
+let m = Mutex::new(1);
+let a = *m.lock().unwrap();
+let b = *m.lock().unwrap();
+println!("{}", a + b);
+```
+
+== channel-hangs | bug | 3 | Threads
+This prints all the numbers and then hangs. Which line never ends?
+```rs main norun
+let (tx, rx) = mpsc::channel();
+for i in 0..2 {
+    let tx = tx.clone();
+    thread::spawn(move || tx.send(i).unwrap());
+}
+let sum: i32 = rx.iter().sum();
+println!("{sum}");
+```
+= @6
+```out
+1
+```
+> The receiver waits until every sender is gone, and the original `tx` still exists. Add `drop(tx);` before reading.
+```fix
+let (tx, rx) = mpsc::channel();
+for i in 0..2 {
+    let tx = tx.clone();
+    thread::spawn(move || tx.send(i).unwrap());
+}
+drop(tx);
+let sum: i32 = rx.iter().sum();
+println!("{sum}");
+```
+
+== explain-ownership | concept | 1 | Ownership
+Explain ownership to someone who knows Java or Python.
+> Every value has exactly one owner, a variable. When the owner goes out of scope, the value is freed. Assigning it or passing it to a function moves ownership, and the old name can’t be used any more.
+>
+> So there’s no garbage collector, no pauses, and no forgotten `free`. The compiler checks it all, and nothing happens at run time. If you only want to look at something, you borrow it with `&`.
+
+== explain-borrowing | concept | 2 | Borrowing
+What are the borrowing rules, and which bugs do they prevent?
+> At any time, either any number of shared references (`&T`) or exactly one mutable one (`&mut T`), and none may outlive the value.
+>
+> That rules out using freed memory, changing a collection while you loop over it, and data races between threads, all while compiling.
+>
+> If you need more freedom, `RefCell` and `Mutex` move the check to run time.
+
+== explain-strings | concept | 1 | Strings
+What’s the difference between `String` and `&str`?
+> `String` owns text on the heap and can grow. `&str` is a borrowed view, a pointer and a length, into text that’s somewhere else: a String, or the program file for a literal.
+>
+> Take `&str` as a parameter and return `String` if you create something new. `&my_string` turns into a `&str` by itself.
+
+== explain-dispatch | concept | 3 | Traits
+Generics or trait objects: how do you choose?
+> With generics (`T: Shape` or `impl Shape`), the compiler makes a copy of the function for each type. Calls are fast and can be inlined, but the program grows, and a list can only hold one type.
+>
+> With `dyn Shape`, there’s one copy, and the function is looked up in a table at run time. You can mix types in one list.
+>
+> Generics are the default. If all types are known, an enum is often the simplest.
+
+== explain-errors | concept | 2 | Errors
+When do you panic, and when do you return a `Result`?
+> Return a `Result` for anything that can go wrong in normal use: missing files, bad input, a lost connection. The caller decides what to do, and `?` keeps the code short.
+>
+> Panic when something happens that means the code itself is wrong, such as a broken invariant. `unwrap` is fine in tests and small examples. In real code, `expect("why this can't fail")` documents your reasoning.
+
+== explain-send-sync | concept | 3 | Threads
+What are `Send` and `Sync`?
+> Marker traits without methods. `Send`: a value may be moved to another thread. `Sync`: it may be used from several threads through `&T`.
+>
+> The compiler works them out from the fields. `Rc`, `RefCell` and raw pointers opt out, and everything containing them does too. `thread::spawn` asks for `Send`, so a mistake becomes a compile error and not a rare crash.
+
+== explain-null | concept | 1 | Enums
+How does Rust manage without null?
+> With `Option<T>`, an enum that’s either `Some(value)` or `None`. A plain `T` always has a value. To get at the value in an Option, you have to say what happens if there’s none: with `match`, `if let`, `?`, `unwrap_or`.
+>
+> For references and boxes it costs nothing, since `None` is stored as the null pointer.
+
+== explain-lifetimes | concept | 3 | Lifetimes
+What do lifetime annotations such as `'a` do?
+> They describe how long references are valid in relation to each other. `fn longer<'a>(a: &'a str, b: &'a str) -> &'a str` says the result may refer to either input, so it’s only valid while both are.
+>
+> They don’t change how long anything lives. The compiler uses them to check callers without looking inside the function. In most cases you can leave them out, because simple rules fill them in.
+
+== explain-zero-cost | concept | 3 | Performance
+What does “zero-cost abstraction” mean? Give an example.
+> You don’t pay at run time for using it, and you couldn’t write it better by hand. `v.iter().filter(...).map(...).sum()` compiles to the same machine code as a loop. Generics, newtypes and `Option<&T>` are other examples.
+>
+> The cost is in compile time, and sometimes in program size. Not everything is free: `Rc`, `dyn` and bounds checks do something at run time.
