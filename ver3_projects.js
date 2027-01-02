@@ -108,7 +108,7 @@ const P = [
     "i": "gps",
     "m": "car",
     "k": "Formula SAE · Data Acquisition (DAQ)",
-    "d": "When the tires slip, wheel speed can give a misleading reading of how fast the car is moving. I built a GPS system for Bronco Motorsports to track the car on course and compare ground speed against wheel speed. I chose real-time kinematic (RTK) positioning to target 2 cm accuracy, up from roughly 2 m with standard GPS. I wrote C++ software on a Raspberry Pi 5 to stream corrections from CRTN over the internet via NTRIP and forward them to a UM981 GNSS receiver. The receiver returned corrected positions in GGA messages over UART. The Pi then sent the data through a CAN HAT to the car’s ECU.",
+    "d": "To increase the precision of the GPS on Formula SAE’s car, I implemented a new system using RTK. This highly accurate GPS was used to validate other sensors, which gave us the vehicle’s speed and acceleration. The whole system consisted of a Raspberry Pi 5, a UM981 RTK module, and a CRTN base station. The base station and the UM981 would receive the same satellite signals, then the Raspberry Pi would be connected to the internet and receive correctional data from the base station. This data was then sent to the UM981 via UART, then the UM981 outputted corrected GPS frames. Those frames would go back to the Raspberry Pi, then get converted to CAN frames, which were then sent over CAN lines to the vehicle’s ECU.",
     "g": ["C++", "GNSS", "NTRIP", "GGA", "UART", "CAN"],
     "photos": [
       {
@@ -118,10 +118,10 @@ const P = [
         "shortLabel": "Without RTK · 2.5 m scale"
       },
       {
-        "src": "Images/projects/formula-sae/formula-sae-rtk-gps-gnss-trajectory-monitor-01.jpg",
-        "alt": "Live GNSS plot with RTK showing blue position samples and a 50 cm scale bar",
-        "caption": "With RTK, the positions cover a smaller area. The scale bar now represents 50 cm, one fifth of the original distance.",
-        "shortLabel": "With RTK · 50 cm scale"
+        "src": "Images/projects/formula-sae/formula-sae-rtk-gps-gnss-trajectory-5cm-scale.png",
+        "alt": "Live GNSS plot with RTK showing a tight cluster of blue position samples and a 5 cm scale bar",
+        "caption": "With RTK, the positions stay within a few centimeters. The scale bar now represents 5 cm.",
+        "shortLabel": "With RTK · 5 cm scale"
       }
     ]
   },

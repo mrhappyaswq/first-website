@@ -226,12 +226,12 @@
     "note": "Formula SAE team photo; belongs with About/team context, outside the 11 personal projects."
   },
   {
-    "source": "IMG_9807.HEIC",
-    "path": "Images/projects/formula-sae/formula-sae-rtk-gps-gnss-trajectory-monitor-01.jpg",
+    "source": "User-supplied PNG",
+    "path": "Images/projects/formula-sae/formula-sae-rtk-gps-gnss-trajectory-5cm-scale.png",
     "project": "formula-sae",
-    "alt": "GNSS trajectory monitor showing recorded positions at a 50 centimeter scale",
-    "width": 1800,
-    "height": 1350,
+    "alt": "GNSS trajectory monitor showing recorded positions at a 5 centimeter scale",
+    "width": 743,
+    "height": 561,
     "note": "User confirmed Formula SAE / RTK GPS."
   },
   {
