@@ -394,7 +394,7 @@ background:repeating-linear-gradient(135deg,var(--surface) 0 14px,var(--stripe,#
   <div class="work-head"><h2 id="wh">Things I’ve built</h2>
    <span class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3l14 7-6 2-2 6z"/></svg>Click a project to learn more</span></div>
   <div class="stage" id="stage"><svg class="track" id="track"><ellipse id="ell" pathLength="1"/></svg></div>
-  <div class="rail-wrap"><p class="swipe">Swipe to browse all 12 projects</p><div class="rail" id="rail" aria-label="Projects"></div></div>
+  <div class="rail-wrap"><p class="swipe">Swipe to browse all <span id="project-count"></span> projects</p><div class="rail" id="rail" aria-label="Projects"></div></div>
  </div>
 </section>
 
@@ -443,9 +443,10 @@ background:repeating-linear-gradient(135deg,var(--surface) 0 14px,var(--stripe,#
  <div class="lbin"><div class="lightbox-media"><div id="lbs"></div><button class="gb gp" id="lprev" aria-label="Previous photo">‹</button><button class="gb gn" id="lnext" aria-label="Next photo">›</button><div class="photo-tray" id="lightbox-tray" role="group" aria-label="Choose an enlarged photo"></div></div><p class="lbc" id="lbc" aria-live="polite"></p></div>
 </div>
 
-<script src="ver3_projects.js?v=6b96f2111310"></script>
+<script src="ver3_projects.js?v=rtk-gps-1"></script>
 <script>
 const IC={
+gps:'<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
 drone:'<path d="M6 6l12 12M18 6L6 18"/><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/>',
 dodeca:'<path d="M12 3l7.5 4.5v9L12 21l-7.5-4.5v-9z"/><path d="M12 3v6M4.5 7.5L12 12l7.5-4.5M12 12v9"/>',
 app:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10 7h4M10 11h4M10 15h2"/>',
@@ -458,6 +459,7 @@ kb:'<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10
 cpu:'<rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
 const $=s=>document.querySelector(s),N=P.length;
+$('#project-count').textContent=N;
 const stage=$('#stage'),work=$('#work'),panel=$('#panel'),ell=$('#ell');
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,photoAutoDelay=4000;
 let cur=-1,hover=false,started=false,t0=0,ang=Math.PI/2+3*Math.PI/N,speed=0,last=0,W=0,H=0,rx=0,ry=0;

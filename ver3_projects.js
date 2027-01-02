@@ -103,6 +103,29 @@ const P = [
     ]
   },
   {
+    "id": "rtk-gps",
+    "n": "RTK GPS",
+    "i": "gps",
+    "m": "car",
+    "k": "Formula SAE · Data Acquisition (DAQ)",
+    "d": "When the tires slip, wheel speed can give a misleading reading of how fast the car is moving. I built a GPS system for Bronco Motorsports to track the car on course and compare ground speed against wheel speed. I chose real-time kinematic (RTK) positioning to target 2 cm accuracy, up from roughly 2 m with standard GPS. I wrote C++ software on a Raspberry Pi 5 to stream corrections from CRTN over the internet via NTRIP and forward them to a UM981 GNSS receiver. The receiver returned corrected positions in GGA messages over UART. The Pi then sent the data through a CAN HAT to the car’s ECU.",
+    "g": ["C++", "GNSS", "NTRIP", "GGA", "UART", "CAN"],
+    "photos": [
+      {
+        "src": "Images/projects/formula-sae/formula-sae-rtk-gps-gnss-trajectory-monitor-02.jpg",
+        "alt": "Live GNSS plot without RTK showing a wandering blue trace and a 2.5 m scale bar",
+        "caption": "Without RTK, the position wandered several meters. The scale bar represents 2.5 m.",
+        "shortLabel": "Without RTK · 2.5 m scale"
+      },
+      {
+        "src": "Images/projects/formula-sae/formula-sae-rtk-gps-gnss-trajectory-monitor-01.jpg",
+        "alt": "Live GNSS plot with RTK showing blue position samples and a 50 cm scale bar",
+        "caption": "With RTK, the positions cover a smaller area. The scale bar now represents 50 cm, one fifth of the original distance.",
+        "shortLabel": "With RTK · 50 cm scale"
+      }
+    ]
+  },
+  {
     "id": "weather-station",
     "n": "ESP32 Weather Station",
     "i": "wx",
@@ -419,7 +442,7 @@ const P = [
 ];
 const SKILLS = [
   { name: "Embedded firmware", projects: ["weather-station", "ps2-keyboard", "led-lamp"] },
-  { name: "Electronics & prototyping", projects: ["brake-light-pcb", "drone", "led-lamp", "pc-build"] },
+  { name: "Electronics & prototyping", projects: ["brake-light-pcb", "drone", "rtk-gps", "led-lamp", "pc-build"] },
   { name: "Digital logic", projects: ["risc-v-cpu"] },
   { name: "Swift app development", projects: ["northstar", "swift-apps"] },
   { name: "Python & automation", projects: ["car-finder", "stock-neural-network"] },
@@ -439,18 +462,6 @@ const A = {
       "alt": "Formula SAE race car being worked on in the team workshop",
       "label": "Formula SAE",
       "caption": "Formula SAE race car being worked on in the team workshop"
-    },
-    {
-      "src": "Images/projects/formula-sae/formula-sae-rtk-gps-gnss-trajectory-monitor-01.jpg",
-      "alt": "GNSS trajectory monitor showing recorded positions at a 50 centimeter scale",
-      "label": "RTK GPS",
-      "caption": "GNSS trajectory monitor showing recorded positions at a 50 centimeter scale"
-    },
-    {
-      "src": "Images/projects/formula-sae/formula-sae-rtk-gps-gnss-trajectory-monitor-02.jpg",
-      "alt": "GNSS trajectory monitor showing recorded positions at a 2.5 meter scale",
-      "label": "RTK GPS",
-      "caption": "GNSS trajectory monitor showing recorded positions at a 2.5 meter scale"
     }
   ]
 };
